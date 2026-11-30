@@ -47,6 +47,14 @@ python3 scripts/build_snapshot.py
   Zotero), put the record's key in `zotero_key`.
 - Flags: tag a record `Unprocessed` in Zotero to flag it on the site (also shown: `ISSUE` as
   "Open issue", `TO ADD` as "To add"). Configured in `FLAG_TAGS`.
+- Open issues and working notes: for records tagged `ISSUE`, the text of their child notes is
+  copied into the snapshot (links lose their query strings, so session tokens aren't
+  republished). Notes on other records are not published. On an article page, such records get
+  a "!" on their tile and an entry in the "Open issues" sidebar right of the map (ref, last
+  updated, record, first lines of the newest note), which also has a "Show only these tiles"
+  toggle. The
+  tile detail and the work page show the notes in full. An `ISSUE` record that isn't tagged to
+  an article only shows on its work page and through Browse's Flags filter.
 - Archive-copy status: "Archive copy" (a Wayback, archive.org or Open Library attachment; Open
   Library is the Internet Archive's book catalogue, so a book there counts), "No copy found"
   (an archive pass looked and found none), or "Not checked yet" (no archive pass for that way
@@ -65,9 +73,9 @@ python3 scripts/build_snapshot.py
   "unknown" (blocked, rate limited, timed out). Soft 404s (redirects to a home page) still
   count as live.
 - Preservation map states (tile colour answers only "is there an Archive copy?"):
-  ● Archived (green, has a copy), ◌ At risk (amber, no copy; link works or unknown),
+  ● Archived (green, has a copy), ◌ At risk/Uncertain (amber, no copy; link works or unknown),
   ✕ Lost (red, no copy and the link is gone), – Not checked yet (grey, no archive pass for that
-  way in). A small red ✕ in a tile's corner marks an archived record whose original link is
+  way in). A small red ✖ in a tile's corner marks an archived record whose original link is
   gone. Ways in without an archive pass stay "Not checked yet", whatever their links do.
 
 ### Preview locally

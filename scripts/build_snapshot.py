@@ -13,10 +13,14 @@ Never put a full-access key there.
 Inputs besides Zotero: data/refs/<article>.tsv, the numbered reference list of an article
 (columns n, title, doi_or_id), used to lay out the preservation map in article order; and
 data/linkcheck.json (from scripts/check_links.py, optional), whether each original URL still
-works, which splits the map into Live / Rescued / Endangered / Vanished.
+works, shown on the map as the "original link gone" mark and the Lost state.
+
+Working notes: on records tagged ISSUE, the text of their child notes is copied into the
+snapshot (as plain text) so the site can list open issues. Notes on other records stay in Zotero.
 """
 import csv
 import datetime
+import html
 import json
 import os
 import re
@@ -208,6 +212,39 @@ def strip_html(s):
     return re.sub(r"<[^>]+>", " ", s or "")
 
 
+def strip_query(url):
+    """Drop the query string and fragment from a URL.
+
+    Notes sometimes hold links copied from a logged-in session, e.g. a ScienceDirect PDF with an
+    X-Amz-Security-Token in its query; the site shouldn't republish those.
+    """
+    parts = urllib.parse.urlsplit(url)
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+
+
+def note_text(note_html):
+    """Turn a Zotero note (HTML) into plain text for the site.
+
+    Paragraphs, headings and list items become lines ("- " for list items); a link becomes
+    its text followed by its URL (without query string) unless the text already is the URL.
+    Args:
+        note_html: the note's HTML as stored in Zotero.
+    Returns:
+        Plain text with "\\n" between lines, trimmed; "" for an empty note.
+    """
+    def link(m):
+        href, label = strip_query(html.unescape(m.group(1))), html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
+        label = strip_query(label) if label.startswith(("http://", "https://")) else label
+        return href if not label or label == href else f"{label} ({href})"
+
+    s = re.sub(r'<a\b[^>]*href="([^"]*)"[^>]*>(.*?)</a>', link, note_html or "", flags=re.S | re.I)
+    s = re.sub(r"<li\b[^>]*>", "\n- ", s, flags=re.I)
+    s = re.sub(r"<br\s*/?>|</(p|div|h\d|li|ul|ol|blockquote|tr)>", "\n", s, flags=re.I)
+    s = html.unescape(re.sub(r"<[^>]+>", "", s))
+    lines = [re.sub(r"[ \t]+", " ", line).strip() for line in s.splitlines()]
+    return "\n".join(line for line in lines if line)
+
+
 def read_linkcheck():
     """Return data/linkcheck.json as {"checked": date, "results": {url: result}}, or None if absent."""
     if not os.path.exists(LINKCHECK):
@@ -279,6 +316,13 @@ def build(raw, version, linkcheck=None):
             "refs": sorted(ref_numbers(" ".join(text))),
             "accessed": accessed_dates([k.get("title") or "" for k in children]),
         })
+        if "ISSUE" in tags:
+            # Working notes, newest first, only for records flagged as an open issue.
+            notes = [{"text": note_text(k.get("note")), "modified": (k.get("dateModified") or "")[:10]}
+                     for k in children if k["itemType"] == "note"]
+            items[-1]["notes"] = sorted([n for n in notes if n["text"]], key=lambda n: n["modified"], reverse=True)
+            # Latest change to the record or its notes, for sorting the open-issues list.
+            items[-1]["updated"] = max([(d.get("dateModified") or "")[:10]] + [n["modified"] for n in notes])
         check = checks.get(d.get("url") or "")
         if check:
             # "live" | "gone" | "unknown"; the code and note explain an unknown on the work page.

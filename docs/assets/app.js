@@ -38,7 +38,7 @@ const WEB_TYPES = new Set(["webpage", "blogPost", "newspaperArticle", "magazineA
  */
 const STATES = {
   archived: { symbol: "●", label: "Archived", copied: true },
-  atrisk: { symbol: "◌", label: "At risk" },
+  atrisk: { symbol: "◌", label: "At risk/Uncertain" },
   lost: { symbol: "✕", label: "Lost" },
   unchecked: { symbol: "–", label: "Not checked yet" },
   unmatched: { symbol: "?", label: "Not matched yet" },
@@ -56,6 +56,25 @@ const STATE_MEANINGS = {
 /** True when the link check found the record's original URL gone (404/410, or no such host). */
 function linkGone(item) {
   return Boolean(item && item.link && item.link.status === "gone");
+}
+
+/** True when the record is tagged ISSUE in Zotero (shown as "Open issue"). */
+function hasIssue(item) {
+  return Boolean(item && item.flags.includes("Open issue"));
+}
+
+/**
+ * One working note as page elements: a paragraph per line, with bare URLs made into links.
+ * Note text comes from Zotero (plain text, made by build_snapshot.note_text), so it goes in
+ * as text nodes, never HTML.
+ * @param {{text: string, modified: string}} note
+ * @returns {HTMLElement}
+ */
+function noteBlock(note) {
+  const linkify = (line) => line.split(/(https?:\/\/[^\s)]+)/).map((part, i) => (i % 2 ? extLink(part, part) : part));
+  return h("div", { class: "note" },
+    note.text.split("\n").map((line) => h("p", {}, linkify(line))),
+    note.modified ? h("p", { class: "quiet note-date" }, `Updated ${note.modified}`) : null);
 }
 
 /**
@@ -326,6 +345,10 @@ function renderArticle(snap, main) {
       item.copies.map((c) => h("p", {}, extLink(c.url, c.title || "Archive copy"))),
       sameItem.length ? h("p", {}, `Same record as ref ${sameItem.join(", ")}: one work, several citations.`) : null,
       item.flags.length ? h("p", {}, "Tagged: ", item.flags.map((f) => h("span", { class: "flag" }, f))) : null,
+      hasIssue(item)
+        ? [h("h4", {}, "Working notes"),
+          item.notes && item.notes.length ? item.notes.map(noteBlock) : h("p", { class: "quiet" }, "No note yet; see the Zotero record.")]
+        : null,
       h("p", { class: "card-links" },
         h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, "Open work page →"),
         extLink(ZOTERO_ITEM(snap, item.key), "Zotero record"),
@@ -341,28 +364,68 @@ function renderArticle(snap, main) {
       const name = t.ref ? `Ref ${t.ref.n}` : (t.item ? t.item.title : "");
       // Lost tiles are already red, so the "original gone" mark goes only on archived ones.
       const gone = linkGone(t.item) && state !== "lost";
+      const issue = hasIssue(t.item);
       const button = h("button", {
-        class: `tile tile-${state}`, type: "button", "aria-pressed": "false",
-        "aria-label": `${name}: ${STATES[state].label}${gone ? ", original link gone" : ""}${web ? ", web source" : ""}`,
+        class: `tile tile-${state}${issue ? " has-issue" : ""}`, type: "button", "aria-pressed": "false",
+        "aria-label": `${name}: ${STATES[state].label}${gone ? ", original link gone" : ""}${issue ? ", open issue" : ""}${web ? ", web source" : ""}`,
         title: t.item ? t.item.title : (t.ref ? t.ref.title : ""),
       }, `${t.label} `, h("span", { class: "sym", "aria-hidden": "true" }, STATES[state].symbol),
-      gone ? h("span", { class: "gone-mark", "aria-hidden": "true" }, "✕") : null,
+      gone ? h("span", { class: "gone-mark", "aria-hidden": "true" }, "✖") : null,
+      issue ? h("span", { class: "issue-mark", "aria-hidden": "true" }, "!") : null,
       web ? h("span", { class: "web-dot", "aria-hidden": "true" }) : null);
       button.addEventListener("click", () => showTile(t, button));
+      t.button = button; // the open-issues table selects tiles through this
       return button;
     }));
 
-  // Legend on the right, as in the sketch: only the states that appear on this map.
+  // Legend in one row under the tiles: only the states that appear on this map.
   const legend = h("div", { class: "legend" },
     h("ul", {},
       Object.keys(STATES).filter((s) => count(s)).map((s) =>
         h("li", { title: STATE_MEANINGS[s] }, h("span", { class: `swatch tile-${s}`, "aria-hidden": "true" }), `${STATES[s].symbol} ${STATES[s].label}`)),
       tiles.some((t) => linkGone(t.item) && stateOf(t.item) !== "lost")
         ? h("li", { title: "The original link answered 404/410, or its site no longer exists" },
-          h("span", { class: "gone-mark static", "aria-hidden": "true" }, "✕"), "Original link gone")
+          h("span", { class: "gone-mark static", "aria-hidden": "true" }, "✖"), "Original link gone")
+        : null,
+      tiles.some((t) => hasIssue(t.item))
+        ? h("li", { title: "Tagged ISSUE in Zotero: something we're working on or keeping track of" },
+          h("span", { class: "issue-mark static", "aria-hidden": "true" }, "!"), "Open issue")
         : null,
       h("li", {}, h("span", { class: "web-dot static", "aria-hidden": "true" }), "Web source (fragile)")),
     h("p", { class: "quiet" }, way.refs ? "Each tile is one Wikipedia ref number." : "Each tile is one Zotero record, in title order."));
+
+  // Open issues, in the right sidebar: one entry per record tagged ISSUE (a record
+  // cited twice lists both refs), most recently updated first. Clicking a ref selects its tile.
+  const issueRows = new Map();
+  for (const t of tiles) {
+    if (!hasIssue(t.item)) continue;
+    if (!issueRows.has(t.item.key)) issueRows.set(t.item.key, { item: t.item, tiles: [] });
+    issueRows.get(t.item.key).tiles.push(t);
+  }
+  const issues = [...issueRows.values()].sort((a, b) => (b.item.updated || "").localeCompare(a.item.updated || ""));
+  const issueToggle = h("button", { type: "button", class: "toggle", "aria-pressed": "false" }, "Show only these tiles");
+  issueToggle.addEventListener("click", () => {
+    const on = issueToggle.getAttribute("aria-pressed") !== "true";
+    issueToggle.setAttribute("aria-pressed", String(on));
+    grid.classList.toggle("issues-only", on);
+  });
+  const issuesPanel = issues.length
+    ? h("section", { class: "issues-panel", "aria-label": "Open issues" },
+      h("h2", { class: "column-title" }, `! Open issues (${issues.length})`),
+      issueToggle,
+      h("ol", {}, issues.map(({ item, tiles: ts }) => {
+        const first = item.notes && item.notes[0];
+        const more = first && (item.notes.length > 1 || first.text.includes("\n"));
+        return h("li", {},
+          // flatMap: h() flattens only one level of nested children.
+          h("p", { class: "issue-refs" }, way.refs ? "Ref " : "Tile ", ts.flatMap((t, i) => [i ? ", " : "", h("button", { type: "button", class: "linklike",
+            onclick: () => { t.button.click(); t.button.scrollIntoView({ block: "center", behavior: "smooth" }); } }, t.label)]),
+          item.updated ? h("span", { class: "quiet" }, ` · ${item.updated}`) : null),
+          h("p", { class: "issue-title" }, h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, item.title)),
+          h("p", { class: first ? "issue-note" : "issue-note quiet" }, first ? first.text.split("\n")[0] : "No note yet",
+            more ? h("span", { class: "quiet" }, " …more on the work page") : null));
+      })))
+    : null;
 
   const rev = revisionUrl(way);
   main.append(
@@ -380,20 +443,27 @@ function renderArticle(snap, main) {
     return;
   }
   const copied = Object.keys(STATES).filter((s) => STATES[s].copied).reduce((n, s) => n + count(s), 0);
-  // "56 Archived · 4 At risk · …" in legend order, skipping states with no tiles.
+  // "56 Archived · 4 At risk/Uncertain · …" in legend order, skipping states with no tiles.
   const gone = tiles.filter((t) => linkGone(t.item)).length;
   const breakdown = [...Object.keys(STATES).filter((s) => count(s)).map((s) => `${count(s)} ${STATES[s].label}`),
     gone ? `original link gone for ${gone}` : ""].filter(Boolean).join(" · ");
+  // Left column: "Preservation status", the headline, its summary lines, the tiles and the
+  // legend under them. Right column: "Open issues", its title level with "Preservation
+  // status" (no issues: the left column takes the width).
   main.append(
-    count("unchecked") === tiles.length
-      ? h("h2", { class: "headline" }, `Archive copies not checked yet for these ${tiles.length} ${unit}`)
-      : h("h2", { class: "headline" }, `${copied} of ${tiles.length} ${unit} have an Archive copy`),
-    h("p", { class: "quiet" },
-      count("unchecked") === tiles.length ? "No archive pass has been run for this article yet." : breakdown),
-    snap.linksCheckedOn
-      ? h("p", { class: "quiet" }, `Original links checked on ${snap.linksCheckedOn}. Some sites block automated checks; click a tile for its result.`)
-      : h("p", { class: "quiet" }, "Original links haven't been checked yet."),
-    h("div", { class: "map" }, grid, legend),
+    h("div", { class: `map${issuesPanel ? "" : " map-full"}` },
+      h("section", { "aria-label": "Preservation status" },
+        h("h2", { class: "column-title" }, "Preservation status"),
+        count("unchecked") === tiles.length
+          ? h("p", { class: "headline" }, `Archive copies not checked yet for these ${tiles.length} ${unit}`)
+          : h("p", { class: "headline" }, `${copied} of ${tiles.length} ${unit} have an Archive copy`),
+        h("p", { class: "quiet" },
+          count("unchecked") === tiles.length ? "No archive pass has been run for this article yet." : breakdown),
+        snap.linksCheckedOn
+          ? h("p", { class: "quiet" }, `Original links checked on ${snap.linksCheckedOn}. Some sites block automated checks; click a tile for its result.`)
+          : h("p", { class: "quiet" }, "Original links haven't been checked yet."),
+        grid, legend),
+      issuesPanel),
     detail,
     h("p", {}, h("a", { href: `browse.html?way=${way.id}` }, `Browse all ${way.count} items as cards →`)),
   );
@@ -518,6 +588,10 @@ function renderWork(snap, main) {
         h("p", {}, citedIn.length ? `Cited in: ${citedIn.map((w) => w.name).join(", ")}` : "Not cited by an article in this collection"),
         item.refs.length ? h("p", {}, `${item.refs.length > 1 ? `${item.refs.length} citations resolve here: ` : ""}ref ${item.refs.join(", ")}`) : null),
       tile("Reach", h("p", {}, `${forms.length} form${forms.length > 1 ? "s" : ""} in the collection · ${langText}`))),
+    hasIssue(item)
+      ? h("section", { class: "issues" }, h("h2", {}, "Open issue: working notes"),
+        item.notes && item.notes.length ? item.notes.map(noteBlock) : h("p", { class: "quiet" }, "No note yet; see the Zotero record."))
+      : null,
     h("h2", {}, "Archive copies"),
     item.copies.length
       ? h("ul", {}, item.copies.map((c) => h("li", {}, extLink(c.url, c.title || c.url))))

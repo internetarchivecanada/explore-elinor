@@ -122,13 +122,22 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 
 /*
  * Article page: the preservation map, laid out as in the original sketch: ten numbered tiles
- * to a row, each with its status symbol, the legend on the right. Tiles look like the sketch's
+ * to a row, each with its status symbol, the legend in a row underneath, and the open issues in
+ * the right column (when there are any). Tiles look like the sketch's
  * (a 16% tint of the status colour with a solid outline in it); the colour says only whether
  * there is an Archive copy: green archived, amber at risk, red lost.
  */
 .crumbs { font-size: 0.9rem; }
 .headline { font-size: 1.25rem; margin: 0.8em 0 0.2em; }
-.map { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 24px; align-items: start; margin: 20px 0; }
+/* Right column: the open-issues panel, wide enough for a line of note text */
+.map { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; margin: 20px 0; }
+.map-full { grid-template-columns: minmax(0, 1fr); }
+/* Both columns open with a title in the same style ("Preservation status", "Open issues"),
+   so the two line up; the top margin sits on the grid instead. */
+.map { margin-top: 1.2em; }
+.column-title { font-size: 1.35rem; margin: 0 0 6px; line-height: 1.3; }
+.map .headline { margin-top: 0; font-weight: 600; }
+.map .tiles { margin-top: 16px; }
 .tiles { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
 .tiles-small { grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
 .tile {
@@ -141,10 +150,11 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 .tile-archived, .swatch.tile-archived { background: color-mix(in srgb, var(--st-live) 16%, var(--bg)); border-color: var(--st-live); }
 .tile-atrisk, .swatch.tile-atrisk { background: color-mix(in srgb, var(--st-none) 16%, var(--bg)); border-color: var(--st-none); }
 .tile-lost, .swatch.tile-lost { background: color-mix(in srgb, var(--st-gone) 16%, var(--bg)); border-color: var(--st-gone); }
-/* Original link gone: a small red ✕ in the tile's top-left corner (the web-source dot is top-right) */
-.gone-mark { position: absolute; top: 2px; left: 4px; font-size: 0.65rem; line-height: 1; color: var(--st-gone); font-weight: 700; }
-.tiles-small .gone-mark { top: 1px; left: 2px; font-size: 0.5rem; }
-.gone-mark.static { position: static; display: inline-block; margin: 0 8px 0 2px; font-size: 0.8rem; }
+/* Original link gone: a heavy red ✖ in the tile's top-left corner (the web-source dot is top-right).
+   The heavy glyph, not the thin ✕ of the Lost state, so it reads at this small size. */
+.gone-mark { position: absolute; top: 3px; left: 4px; font-size: 0.8rem; line-height: 1; color: var(--st-gone); font-weight: 900; }
+.tiles-small .gone-mark { top: 1px; left: 2px; font-size: 0.6rem; }
+.gone-mark.static { position: static; display: inline-block; margin: 0 8px 0 2px; font-size: 0.95rem; }
 /* Not checked yet: neutral grey, so it doesn't read as "at risk" */
 .tile-unchecked, .swatch.tile-unchecked { background: var(--soft); border-color: var(--line); color: var(--quiet); }
 .bar-unchecked { background: repeating-linear-gradient(45deg, var(--soft) 0 6px, transparent 6px 12px); }
@@ -154,8 +164,38 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 .web-dot { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
 .tiles-small .web-dot { top: 2px; right: 2px; width: 4px; height: 4px; }
 .web-dot.static { position: static; display: inline-block; margin: 0 10px 0 4px; }
-.legend ul { list-style: none; padding: 0; margin: 0 0 12px; }
-.legend li { margin: 0 0 10px; }
+
+/*
+ * Open issues (records tagged ISSUE): a "!" in the tile's bottom-right corner (the other
+ * corners hold the gone mark and the web dot), the right-hand sidebar with a toggle that dims
+ * every other tile, and working notes in the detail card and on the work page.
+ */
+.issue-mark {
+  position: absolute; bottom: 2px; right: 3px; min-width: 12px; height: 12px; padding: 0 2px;
+  border-radius: 6px; background: var(--ink); color: var(--bg); font-size: 0.6rem; font-weight: 700; line-height: 12px;
+}
+.tiles-small .issue-mark { bottom: 1px; right: 1px; min-width: 8px; height: 8px; font-size: 0.45rem; line-height: 8px; padding: 0 1px; }
+.issue-mark.static { position: static; display: inline-block; margin: 0 8px 0 2px; text-align: center; }
+.tiles.issues-only .tile:not(.has-issue) { opacity: 0.2; }
+.issues-panel { border-left: 1px solid var(--line); padding-left: 20px; }
+.issues-panel .column-title { margin-bottom: 10px; }
+.issues-panel ol { list-style: none; padding: 0; margin: 12px 0 0; }
+.issues-panel li { border-left: 3px solid var(--ink); padding: 2px 0 2px 10px; margin: 0 0 14px; font-size: 0.88rem; }
+.issues-panel li p { margin: 0.15em 0; overflow-wrap: anywhere; }
+.issue-title { font-weight: 600; }
+.issue-title a { color: var(--ink); }
+/* Keep each note to three lines in the sidebar; the work page has the rest */
+.issue-note { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.toggle { font: inherit; font-size: 0.9rem; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); cursor: pointer; }
+.toggle[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.linklike { font: inherit; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.note { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 8px 0; }
+.note p { margin: 0.3em 0; overflow-wrap: anywhere; }
+.note-date { font-size: 0.85rem; }
+/* Legend: one wrapping row under the tiles */
+.legend { margin-top: 14px; }
+.legend ul { list-style: none; padding: 0; margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 0.9rem; }
+.legend li { margin: 0; }
 .legend p { font-size: 0.85rem; margin: 0.4em 0; }
 .swatch { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -4px; border-radius: 4px; border: 1.5px solid; }
 .detail { margin: 16px 0; }
@@ -163,6 +203,7 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 .detail .card-links a { margin-right: 16px; }
 @media (max-width: 720px) {
   .map { grid-template-columns: 1fr; }
+  .issues-panel { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 12px; }
   .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .tiles-small { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 }
