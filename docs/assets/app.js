@@ -29,19 +29,34 @@ const WEB_TYPES = new Set(["webpage", "blogPost", "newspaperArticle", "magazineA
 
 /**
  * Preservation states, each with a symbol and a word so colour is never the only signal.
- * These follow the original preservation-map sketch (● Live, ◐ Rescued, ◌ Endangered,
- * ✕ Vanished), but only what we know without a link check: whether a copy exists. "copy" covers
- * live-or-rescued, "none" covers endangered-or-vanished; the link check will split them.
+ * The state answers one question: is there an Archive copy? (Wayback, archive.org or Open
+ * Library.) Whether the original link still works (scripts/check_links.py) is a separate fact,
+ * shown as a corner mark on the tile (see linkGone) and in the details, except that a record
+ * with no copy whose original is gone is "lost".
  * "unchecked" means nobody has looked for a copy yet (no archive pass for that way in), so we
- * don't claim one is missing.
+ * don't claim one is missing. `copied` marks states that have a copy, for the headline.
  */
 const STATES = {
-  copy: { symbol: "◐", label: "Archive copy" },
-  openlibrary: { symbol: "◔", label: "Open Library only" },
-  none: { symbol: "◌", label: "No copy found" },
+  archived: { symbol: "●", label: "Archived", copied: true },
+  atrisk: { symbol: "◌", label: "At risk" },
+  lost: { symbol: "✕", label: "Lost" },
   unchecked: { symbol: "–", label: "Not checked yet" },
   unmatched: { symbol: "?", label: "Not matched yet" },
 };
+
+/** What each state means, for the legend's tooltips and the work page. */
+const STATE_MEANINGS = {
+  archived: "There is an Archive copy (Wayback, archive.org or Open Library)",
+  atrisk: "No Archive copy yet; the original still works, or we couldn't tell",
+  lost: "No Archive copy, and the original link is gone",
+  unchecked: "No archive pass has looked for a copy yet",
+  unmatched: "This reference isn't matched to a Zotero record yet",
+};
+
+/** True when the link check found the record's original URL gone (404/410, or no such host). */
+function linkGone(item) {
+  return Boolean(item && item.link && item.link.status === "gone");
+}
 
 /**
  * Link to the exact Wikipedia revision a way in was collected from.
@@ -109,20 +124,35 @@ function extLink(url, text) {
 /**
  * The preservation state of one record.
  * @param {Object|undefined} item - snapshot item, or undefined for an unmatched ref.
- * @returns {"copy"|"openlibrary"|"none"|"unchecked"|"unmatched"}
+ * @returns {string} a key of STATES.
  */
 function stateOf(item) {
   if (!item) return "unmatched";
-  if (item.copies.length) return "copy";
+  if (item.copies.length) return "archived";
   if (!item.archiveChecked) return "unchecked";
-  if (item.links.some((l) => l.kind === "openlibrary")) return "openlibrary";
-  return "none";
+  // No copy: an unknown link (blocked, timed out, no URL) counts as at risk, not lost.
+  return linkGone(item) ? "lost" : "atrisk";
 }
 
-/** A small "● Archive copy" badge for a state. */
+/** A small "● Archived" badge for a state, with its meaning as a tooltip. */
 function stateBadge(state) {
   const s = STATES[state];
-  return h("span", { class: `state state-${state}` }, `${s.symbol} ${s.label}`);
+  return h("span", { class: `state state-${state}`, title: STATE_MEANINGS[state] }, `${s.symbol} ${s.label}`);
+}
+
+/**
+ * One line on the original URL's link check, for the work page and the tile detail.
+ * @param {Object} item - snapshot item.
+ * @param {string|null} checkedOn - snapshot.linksCheckedOn (YYYY-MM-DD).
+ * @returns {string|null} null when the item has no URL.
+ */
+function linkLine(item, checkedOn) {
+  if (!item.url) return null;
+  const when = checkedOn ? ` (checked ${checkedOn})` : "";
+  if (!item.link) return "Original link: not checked yet.";
+  if (item.link.status === "live") return `Original link: works${when}.`;
+  if (item.link.status === "gone") return `Original link: gone${item.link.code ? `, ${item.link.code}` : ""}${when}.`;
+  return `Original link: couldn't tell${item.link.code ? ` (${item.link.code})` : ""}; the site may block automated checks${when}.`;
 }
 
 /** Read one query-string parameter. */
@@ -201,6 +231,17 @@ function archivedCount(snap, wayId) {
   return snap.items.filter((i) => i.ways.includes(wayId) && i.copies.length).length;
 }
 
+/**
+ * Item count of a way in, as shown on the page.
+ * A way with no records yet (its citations aren't tagged in Zotero yet) reads "TBD", not
+ * "0 items", which would suggest the article cites nothing.
+ * @param {object} w a way from the snapshot
+ * @returns {string} "TBD" or e.g. "74 items"
+ */
+function itemCountLabel(w) {
+  return w.count ? `${w.count} items` : "TBD";
+}
+
 // ---------------------------------------------------------------------------------------------
 // Pages
 
@@ -211,9 +252,12 @@ function renderHome(snap, main) {
     const pct = w.count ? Math.round((100 * archived) / w.count) : 0;
     return h("a", { class: `card way-card ${w.kind === "beyond" ? "way-beyond" : ""}`, href: `article.html?id=${w.id}` },
       h("h3", {}, w.name),
-      h("p", { class: "quiet" }, `${w.count} items`),
+      h("p", { class: "quiet" }, itemCountLabel(w)),
       w.kind === "beyond"
         ? h("p", {}, "Ostrom works found on archive.org that no article cites")
+        // No records yet: no bar or archive line, just the TBD above.
+        : !w.count
+          ? null
         // A way with no archive pass gets no bar: an empty bar would read as "none are safe".
         : w.archiveChecked
           ? [h("div", { class: "bar", role: "img", "aria-label": `${archived} of ${w.count} with an Archive copy` },
@@ -276,6 +320,8 @@ function renderArticle(snap, main) {
       h("h3", {}, t.ref ? `Ref ${t.ref.n} · ` : "", item.title),
       h("p", { class: "quiet" }, [TYPE_LABELS[item.type] || item.type, item.source, item.year].filter(Boolean).join(" · ")),
       h("p", {}, stateBadge(state), WEB_TYPES.has(item.type) ? h("span", { class: "state state-web" }, "Web source (fragile)") : null),
+      h("p", { class: "quiet" }, STATE_MEANINGS[state]),
+      linkLine(item, snap.linksCheckedOn) ? h("p", {}, linkLine(item, snap.linksCheckedOn)) : null,
       dates.length ? h("p", {}, `Wikipedia accessed: ${[...new Set(dates)].join(", ")}`) : null,
       item.copies.map((c) => h("p", {}, extLink(c.url, c.title || "Archive copy"))),
       sameItem.length ? h("p", {}, `Same record as ref ${sameItem.join(", ")}: one work, several citations.`) : null,
@@ -293,24 +339,30 @@ function renderArticle(snap, main) {
       const state = stateOf(t.item);
       const web = t.item && WEB_TYPES.has(t.item.type);
       const name = t.ref ? `Ref ${t.ref.n}` : (t.item ? t.item.title : "");
+      // Lost tiles are already red, so the "original gone" mark goes only on archived ones.
+      const gone = linkGone(t.item) && state !== "lost";
       const button = h("button", {
         class: `tile tile-${state}`, type: "button", "aria-pressed": "false",
-        "aria-label": `${name}: ${STATES[state].label}${web ? ", web source" : ""}`,
+        "aria-label": `${name}: ${STATES[state].label}${gone ? ", original link gone" : ""}${web ? ", web source" : ""}`,
         title: t.item ? t.item.title : (t.ref ? t.ref.title : ""),
       }, `${t.label} `, h("span", { class: "sym", "aria-hidden": "true" }, STATES[state].symbol),
+      gone ? h("span", { class: "gone-mark", "aria-hidden": "true" }, "✕") : null,
       web ? h("span", { class: "web-dot", "aria-hidden": "true" }) : null);
       button.addEventListener("click", () => showTile(t, button));
       return button;
     }));
 
-  // Legend on the right, as in the sketch; Live and Vanished are shown as still to come.
+  // Legend on the right, as in the sketch: only the states that appear on this map.
   const legend = h("div", { class: "legend" },
     h("ul", {},
-      Object.keys(STATES).filter((s) => tiles.some((t) => stateOf(t.item) === s)).map((s) =>
-        h("li", {}, h("span", { class: `swatch tile-${s}`, "aria-hidden": "true" }), `${STATES[s].symbol} ${STATES[s].label}`)),
+      Object.keys(STATES).filter((s) => count(s)).map((s) =>
+        h("li", { title: STATE_MEANINGS[s] }, h("span", { class: `swatch tile-${s}`, "aria-hidden": "true" }), `${STATES[s].symbol} ${STATES[s].label}`)),
+      tiles.some((t) => linkGone(t.item) && stateOf(t.item) !== "lost")
+        ? h("li", { title: "The original link answered 404/410, or its site no longer exists" },
+          h("span", { class: "gone-mark static", "aria-hidden": "true" }, "✕"), "Original link gone")
+        : null,
       h("li", {}, h("span", { class: "web-dot static", "aria-hidden": "true" }), "Web source (fragile)")),
-    h("p", { class: "quiet" }, way.refs ? "Each tile is one Wikipedia ref number." : "Each tile is one Zotero record, in title order."),
-    h("p", { class: "quiet" }, "After the link check: ● Live and ✕ Vanished will be told apart."));
+    h("p", { class: "quiet" }, way.refs ? "Each tile is one Wikipedia ref number." : "Each tile is one Zotero record, in title order."));
 
   const rev = revisionUrl(way);
   main.append(
@@ -320,17 +372,27 @@ function renderArticle(snap, main) {
       rev ? ["English Wikipedia · ", extLink(rev, `revision ${way.revision} (${way.revisionDate})`), `, ${way.revisionNote}`]
         : "Found by the archive pass, not cited by any article",
       ` · data as of ${snap.asOf}`),
+  );
+  // No records yet: say so instead of an empty map and "0 of 0" headlines.
+  if (!tiles.length) {
+    main.append(h("h2", { class: "headline" }, "Items: TBD"),
+      h("p", { class: "quiet" }, "This article's citations aren't in the collection yet."));
+    return;
+  }
+  const copied = Object.keys(STATES).filter((s) => STATES[s].copied).reduce((n, s) => n + count(s), 0);
+  // "56 Archived · 4 At risk · …" in legend order, skipping states with no tiles.
+  const gone = tiles.filter((t) => linkGone(t.item)).length;
+  const breakdown = [...Object.keys(STATES).filter((s) => count(s)).map((s) => `${count(s)} ${STATES[s].label}`),
+    gone ? `original link gone for ${gone}` : ""].filter(Boolean).join(" · ");
+  main.append(
     count("unchecked") === tiles.length
       ? h("h2", { class: "headline" }, `Archive copies not checked yet for these ${tiles.length} ${unit}`)
-      : h("h2", { class: "headline" }, `${count("copy")} of ${tiles.length} ${unit} have an Archive copy`),
+      : h("h2", { class: "headline" }, `${copied} of ${tiles.length} ${unit} have an Archive copy`),
     h("p", { class: "quiet" },
-      [count("none") ? `${count("none")} have no copy found` : "",
-        count("openlibrary") ? `${count("openlibrary")} only an Open Library link` : "",
-        count("unchecked") && count("unchecked") < tiles.length ? `${count("unchecked")} not checked yet` : "",
-        count("unmatched") ? `${count("unmatched")} aren't matched to a record yet` : ""].filter(Boolean).join(", "),
-      count("unchecked") === tiles.length
-        ? "No archive pass has been run for this article yet."
-        : ". Original links haven't been checked yet."),
+      count("unchecked") === tiles.length ? "No archive pass has been run for this article yet." : breakdown),
+    snap.linksCheckedOn
+      ? h("p", { class: "quiet" }, `Original links checked on ${snap.linksCheckedOn}. Some sites block automated checks; click a tile for its result.`)
+      : h("p", { class: "quiet" }, "Original links haven't been checked yet."),
     h("div", { class: "map" }, grid, legend),
     detail,
     h("p", {}, h("a", { href: `browse.html?way=${way.id}` }, `Browse all ${way.count} items as cards →`)),
@@ -343,6 +405,8 @@ function renderBrowse(snap, main) {
     { id: "way", label: "Way in", values: (i) => i.ways, name: (v) => (snap.ways.find((w) => w.id === v) || {}).name || v },
     { id: "copy", label: "Archive copy", values: (i) => [i.copies.length ? "copy" : i.archiveChecked ? "nocopy" : "unchecked"],
       name: (v) => ({ copy: "Yes", nocopy: "No copy found", unchecked: "Not checked yet" })[v] || v },
+    { id: "link", label: "Original link", values: (i) => [!i.url ? "nourl" : i.link ? i.link.status : "unchecked"],
+      name: (v) => ({ live: "Works", gone: "Gone", unknown: "Couldn't tell", unchecked: "Not checked yet", nourl: "No URL" })[v] || v },
     { id: "type", label: "Type", values: (i) => [i.type], name: (v) => TYPE_LABELS[v] || v },
     { id: "lang", label: "Language", values: (i) => [i.language || "Not recorded"], name: (v) => v },
     { id: "flag", label: "Flags", values: (i) => i.flags, name: (v) => v },
@@ -447,6 +511,8 @@ function renderWork(snap, main) {
       " · ", extLink(ZOTERO_ITEM(snap, item.key), "Zotero record")),
     h("div", { class: "grid-3" },
       tile("Preservation", stateBadge(stateOf(item)),
+        h("p", { class: "quiet" }, STATE_MEANINGS[stateOf(item)]),
+        linkLine(item, snap.linksCheckedOn) ? h("p", {}, linkLine(item, snap.linksCheckedOn)) : null,
         WEB_TYPES.has(item.type) ? h("p", { class: "quiet" }, "A web source: the original can vanish.") : null),
       tile("Resolution",
         h("p", {}, citedIn.length ? `Cited in: ${citedIn.map((w) => w.name).join(", ")}` : "Not cited by an article in this collection"),
@@ -462,7 +528,7 @@ function renderWork(snap, main) {
       h("tbody", {}, forms.map((f) => h("tr", {},
         h("td", {}, f === item ? `${f.title}${f.year ? `, ${f.year}` : ""} (this record)` : h("a", { href: `work.html?key=${encodeURIComponent(f.key)}` }, `${f.title}${f.year ? `, ${f.year}` : ""}`)),
         h("td", {}, f.language || "Not recorded"),
-        h("td", {}, f.copies.length ? f.copies.map((c) => extLink(c.url, c.kind === "wayback" ? "Wayback" : "archive.org")) : "None yet"),
+        h("td", {}, f.copies.length ? f.copies.map((c) => [extLink(c.url, ({ wayback: "Wayback", openlibrary: "Open Library" })[c.kind] || "archive.org"), " "]) : "None yet"),
         h("td", {}, f.links.length ? f.links.map((l) => [extLink(l.url, l.title || l.kind), " "]) : "None"))))),
     outside.length ? h("p", { class: "quiet" }, `${outside.length} related record(s) are outside this collection: see the Zotero record.`) : null,
     h("p", { class: "quiet" }, "Other editions and languages not yet checked."),

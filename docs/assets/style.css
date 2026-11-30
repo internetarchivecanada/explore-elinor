@@ -15,12 +15,13 @@
   --accent-mid: #a8c5f0;
   --warn: #f0a500;
   --warn-soft: #fdf1d6;
-  /* Preservation-map status colours, from the original sketch */
+  /* Preservation-map status colours, from the original sketch's palette: green archived,
+     amber at risk, red lost (--st-copy blue is unused for now). Tiles tint the background
+     with 16% of each (see .tile-*). */
+  --st-live: #2e8540;
   --st-copy: #2a6fd6;
-  --st-copy-bg: #dbe7fa;
-  --st-ol-bg: #eef3fb;
   --st-none: #e0a100;
-  --st-none-bg: #fdf1d6;
+  --st-gone: #d0393e;
   --radius: 8px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--ink);
@@ -39,11 +40,10 @@
     --accent-mid: #3c5f94;
     --warn: #e6a92a;
     --warn-soft: #3d3220;
+    --st-live: #5cc178;
     --st-copy: #7eaaf0;
-    --st-copy-bg: #233651;
-    --st-ol-bg: #1f2735;
     --st-none: #e6a92a;
-    --st-none-bg: #3d3220;
+    --st-gone: #f07a7a;
   }
 }
 
@@ -122,9 +122,9 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 
 /*
  * Article page: the preservation map, laid out as in the original sketch: ten numbered tiles
- * to a row, each with its status symbol, the legend on the right. Colours follow the sketch
- * (blue = rescued/copy, amber = endangered/no copy; green "live" and red "vanished" wait for
- * the link check).
+ * to a row, each with its status symbol, the legend on the right. Tiles look like the sketch's
+ * (a 16% tint of the status colour with a solid outline in it); the colour says only whether
+ * there is an Archive copy: green archived, amber at risk, red lost.
  */
 .crumbs { font-size: 0.9rem; }
 .headline { font-size: 1.25rem; margin: 0.8em 0 0.2em; }
@@ -138,9 +138,13 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 }
 .tiles-small .tile { height: 30px; font-size: 0.62rem; border-radius: 4px; }
 .tile .sym { margin-left: 2px; }
-.tile-copy, .swatch.tile-copy { background: var(--st-copy-bg); border-color: var(--st-copy); }
-.tile-openlibrary, .swatch.tile-openlibrary { background: var(--st-ol-bg); border-color: var(--st-copy); border-style: dashed; }
-.tile-none, .swatch.tile-none { background: var(--st-none-bg); border-color: var(--st-none); }
+.tile-archived, .swatch.tile-archived { background: color-mix(in srgb, var(--st-live) 16%, var(--bg)); border-color: var(--st-live); }
+.tile-atrisk, .swatch.tile-atrisk { background: color-mix(in srgb, var(--st-none) 16%, var(--bg)); border-color: var(--st-none); }
+.tile-lost, .swatch.tile-lost { background: color-mix(in srgb, var(--st-gone) 16%, var(--bg)); border-color: var(--st-gone); }
+/* Original link gone: a small red ✕ in the tile's top-left corner (the web-source dot is top-right) */
+.gone-mark { position: absolute; top: 2px; left: 4px; font-size: 0.65rem; line-height: 1; color: var(--st-gone); font-weight: 700; }
+.tiles-small .gone-mark { top: 1px; left: 2px; font-size: 0.5rem; }
+.gone-mark.static { position: static; display: inline-block; margin: 0 8px 0 2px; font-size: 0.8rem; }
 /* Not checked yet: neutral grey, so it doesn't read as "at risk" */
 .tile-unchecked, .swatch.tile-unchecked { background: var(--soft); border-color: var(--line); color: var(--quiet); }
 .bar-unchecked { background: repeating-linear-gradient(45deg, var(--soft) 0 6px, transparent 6px 12px); }

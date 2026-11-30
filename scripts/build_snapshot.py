@@ -11,7 +11,9 @@ no key is needed; if secrets/zotero_readonly_key exists it is sent anyway (highe
 Never put a full-access key there.
 
 Inputs besides Zotero: data/refs/<article>.tsv, the numbered reference list of an article
-(columns n, title, doi_or_id), used to lay out the preservation map in article order.
+(columns n, title, doi_or_id), used to lay out the preservation map in article order; and
+data/linkcheck.json (from scripts/check_links.py, optional), whether each original URL still
+works, which splits the map into Live / Rescued / Endangered / Vanished.
 """
 import csv
 import datetime
@@ -28,6 +30,7 @@ COLLECTION = "2NDJ8JJA"
 API = f"https://api.zotero.org/groups/{GROUP}"
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "docs", "data", "snapshot.json")
+LINKCHECK = os.path.join(REPO, "data", "linkcheck.json")
 
 # The ways into the collection. Each Wikipedia article is a Zotero tag on the items it cites;
 # "beyond" is the archive pass that found Ostrom works no article cites. The site links each
@@ -37,7 +40,7 @@ OUT = os.path.join(REPO, "docs", "data", "snapshot.json")
 # checked on 2026-11-23 with the Wikipedia API).
 #
 # archiveChecked: True once the way's records have been through an archive pass (someone looked
-# for Wayback / archive.org copies). Records with no copy then read "No copy found"; in ways
+# for Wayback / archive.org / Open Library copies). Records with no copy then read "No copy found"; in ways
 # not yet checked they read "Not checked yet", so the site never claims a copy is missing when
 # nobody has looked.
 WAYS = [
@@ -205,15 +208,26 @@ def strip_html(s):
     return re.sub(r"<[^>]+>", " ", s or "")
 
 
-def build(raw, version):
+def read_linkcheck():
+    """Return data/linkcheck.json as {"checked": date, "results": {url: result}}, or None if absent."""
+    if not os.path.exists(LINKCHECK):
+        return None
+    with open(LINKCHECK) as f:
+        return json.load(f)
+
+
+def build(raw, version, linkcheck=None):
     """Turn raw Zotero items into the snapshot structure.
 
     Args:
         raw: list of Zotero API item objects for the whole group.
         version: the library version the items were read at.
+        linkcheck: read_linkcheck() output, or None. URLs added to Zotero since the last link
+            check get no "link" field, so the site treats them as not checked.
     Returns:
         The snapshot dict (see docs/assets/app.js for how each field is used).
     """
+    checks = (linkcheck or {}).get("results", {})
     data = [r["data"] for r in raw]
     kids = {}
     for d in data:
@@ -236,7 +250,9 @@ def build(raw, version):
                 continue
             kind = classify_link(url)
             entry = {"kind": kind, "url": url, "title": k.get("title") or ""}
-            (copies if kind in ("wayback", "archive") else links).append(entry)
+            # Open Library is the Internet Archive's book catalogue, so a book there counts as
+            # an Archive copy, like a Wayback snapshot or an archive.org item.
+            (copies if kind in ("wayback", "archive", "openlibrary") else links).append(entry)
         rel = d.get("relations", {}).get("dc:relation") or []
         rel = [rel] if isinstance(rel, str) else rel
         lang = (d.get("language") or "").strip()
@@ -263,6 +279,11 @@ def build(raw, version):
             "refs": sorted(ref_numbers(" ".join(text))),
             "accessed": accessed_dates([k.get("title") or "" for k in children]),
         })
+        check = checks.get(d.get("url") or "")
+        if check:
+            # "live" | "gone" | "unknown"; the code and note explain an unknown on the work page.
+            items[-1]["link"] = {"status": check["status"], "code": check.get("code"),
+                                 "note": check.get("note") or ""}
 
     by_key = {i["key"]: i for i in items}
     ways = []
@@ -277,6 +298,7 @@ def build(raw, version):
     return {
         "asOf": datetime.date.today().isoformat(),
         "libraryVersion": version,
+        "linksCheckedOn": (linkcheck or {}).get("checked"),
         "group": {"id": GROUP, "name": "Wiki ReCite",
                   "url": f"https://www.zotero.org/groups/{GROUP}/{GROUP_SLUG}"},
         "collection": {"key": COLLECTION, "name": "Elinor - under construction"},
@@ -287,41 +309,55 @@ def build(raw, version):
     }
 
 
+def norm_url(url):
+    """Reduce a URL to host + path for loose matching: no scheme, no "www.", no trailing slash."""
+    url = re.sub(r"^https?://", "", (url or "").strip().lower())
+    return re.sub(r"^www\.", "", url).rstrip("/")
+
+
 def match_refs(path, candidates, by_key):
     """Match an article's numbered references to Zotero items.
 
-    In order: by a ref number found in an item's attachment titles or notes, by DOI, then by
-    exact (normalized) title. Title matching is guarded because titles repeat: several refs are
-    titled just "Elinor Ostrom" (different sources), and refs 2 and 3 share a title but are a
-    Nature and a Science piece. So a title match is skipped when the item already carries
-    other ref numbers, or when the ref's DOI and the item's DOI disagree. This is a first
-    pass: unmatched refs are kept with item None.
+    In order: a Zotero key written in the TSV's optional zotero_key column (for refs nothing
+    else can match), a ref number found in an item's attachment titles or notes, DOI, URL,
+    then exact (normalized) title. Title matching is guarded because titles repeat: several
+    refs are titled just "Elinor Ostrom" (different sources), and refs 2 and 3 share a title
+    but are a Nature and a Science piece. So a title match is skipped when the item already
+    carries other ref numbers, or when the ref and the item both have a DOI, or both a URL,
+    and they disagree. Unmatched refs are kept with item None.
 
     Args:
-        path: TSV with columns n, title, doi_or_id.
+        path: TSV with columns n, title, doi_or_id (a DOI, ISBN or URL) and optionally zotero_key.
         candidates: items tagged with this article.
-        by_key: all items by key (unused today, kept for later cross-article matching).
+        by_key: all items by key, for zotero_key lookups.
     Returns:
         A list of {"n", "title", "item"} in article order.
     """
     with open(path) as f:
-        rows = [(int(r["n"]), r["title"], (r.get("doi_or_id") or "").strip().lower())
+        rows = [(int(r["n"]), r["title"], (r.get("doi_or_id") or "").strip().lower(),
+                 (r.get("zotero_key") or "").strip())
                 for r in csv.DictReader(f, delimiter="\t")]
-    by_ref, by_doi, by_title = {}, {}, {}
+    by_ref, by_doi, by_url, by_title = {}, {}, {}, {}
     for i in candidates:
         for n in i["refs"]:
             by_ref.setdefault(n, i)
         if i["doi"]:
             by_doi.setdefault(i["doi"].strip().lower(), i)
+        if i["url"]:
+            by_url.setdefault(norm_url(i["url"]), i)
         if not i["refs"]:
             by_title.setdefault(norm(i["title"]), i)
     out = []
-    for n, title, doi in rows:
-        item = by_ref.get(n) or (by_doi.get(doi) if doi else None)
+    for n, title, ident, key in rows:
+        url = norm_url(ident) if ident.startswith(("http://", "https://")) else ""
+        item = (by_key.get(key) if key else None) or by_ref.get(n) \
+            or (by_doi.get(ident) if ident else None) or (by_url.get(url) if url else None)
         if not item:
             guess = by_title.get(norm(title))
-            # A DOI on both sides that disagrees means a different work with the same title.
-            if guess and not (doi.startswith("10.") and guess["doi"] and guess["doi"].strip().lower() != doi):
+            # A DOI or URL on both sides that disagrees means a different work with the same title.
+            doi_clash = ident.startswith("10.") and guess and guess["doi"] and guess["doi"].strip().lower() != ident
+            url_clash = url and guess and guess["url"] and norm_url(guess["url"]) != url
+            if guess and not doi_clash and not url_clash:
                 item = guess
         out.append({"n": n, "title": title, "item": item["key"] if item else None})
     return out
@@ -330,7 +366,7 @@ def match_refs(path, candidates, by_key):
 def main():
     """Fetch the group, build the snapshot and write docs/data/snapshot.json."""
     raw, version = get_all("/items", read_key())
-    snap = build(raw, version)
+    snap = build(raw, version, read_linkcheck())
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(snap, f, ensure_ascii=False, separators=(",", ":"))

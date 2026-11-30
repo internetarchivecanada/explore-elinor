@@ -39,17 +39,36 @@ python3 scripts/build_snapshot.py
   Wikipedia revision each article page links to. Ostrom's is the reviewed revision; Arendt's
   Westin's and Sen's weren't recorded, so they are the revisions live on the tag date
   (2026-11-23). To add an article: tag its citations in Zotero, add an entry to `WAYS`, rebuild.
+  A way in with no tagged records yet (today: Sen) shows "TBD" instead of "0 items".
 - Reference order for the preservation map comes from `data/refs/<article>.tsv` (today only
-  Ostrom has one). Refs are matched to records by ref number in
-  attachment titles and notes, then DOI, then title: a first pass, so a few may be wrong.
+  Ostrom has one). Refs are matched to records by a Zotero key in the optional `zotero_key`
+  column, then ref number in attachment titles and notes, then DOI, then URL (in `doi_or_id`),
+  then title. When a ref can't be matched automatically (no DOI or URL, a different title in
+  Zotero), put the record's key in `zotero_key`.
 - Flags: tag a record `Unprocessed` in Zotero to flag it on the site (also shown: `ISSUE` as
   "Open issue", `TO ADD` as "To add"). Configured in `FLAG_TAGS`.
-- Archive-copy status: "Archive copy" (a Wayback or archive.org attachment), "No copy found"
+- Archive-copy status: "Archive copy" (a Wayback, archive.org or Open Library attachment; Open
+  Library is the Internet Archive's book catalogue, so a book there counts), "No copy found"
   (an archive pass looked and found none), or "Not checked yet" (no archive pass for that way
   in). Set `archiveChecked: True` on a way in `WAYS` once its archive pass is done; today only
   Ostrom has it.
-- "Archive copy" means a Wayback or archive.org attachment. Link status (live, vanished) is
-  not checked yet.
+- Link check: `scripts/check_links.py` requests each record's original URL once (GET, read-only,
+  https only; http URLs are tried over https) and writes `data/linkcheck.json`, which the
+  snapshot build folds in. Run it before the build when you want fresh link statuses:
+
+  ```sh
+  python3 scripts/check_links.py
+  python3 scripts/build_snapshot.py
+  ```
+
+  Results are "live" (2xx), "gone" (404/410 on the cited URL, or the host no longer exists) or
+  "unknown" (blocked, rate limited, timed out). Soft 404s (redirects to a home page) still
+  count as live.
+- Preservation map states (tile colour answers only "is there an Archive copy?"):
+  ● Archived (green, has a copy), ◌ At risk (amber, no copy; link works or unknown),
+  ✕ Lost (red, no copy and the link is gone), – Not checked yet (grey, no archive pass for that
+  way in). A small red ✕ in a tile's corner marks an archived record whose original link is
+  gone. Ways in without an archive pass stay "Not checked yet", whatever their links do.
 
 ### Preview locally
 

@@ -1,0 +1,2375 @@
+{
+ "checked": "2026-11-30",
+ "results": {
+  "http://beyondostrom.blog.rosalux.de/files/2013/07/I-2013a-Introduction-to-Ostrom.pdf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://beyondostrom.blog.rosalux.de/files/2013/07/I-2013a-Introduction-to-Ostrom.pdf"
+  },
+  "http://biography.yourdictionary.com/hannah-arendt": {
+   "code": 404,
+   "note": "404 over https; the http original wasn't reachable from here",
+   "status": "unknown",
+   "tried": "https://biography.yourdictionary.com/hannah-arendt"
+  },
+  "http://blog.nibrinternational.no/#post9": {
+   "code": null,
+   "note": "host not found",
+   "status": "gone",
+   "tried": "https://blog.nibrinternational.no/#post9"
+  },
+  "http://blogs.bard.edu/arendtcollection/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://blogs.bard.edu/arendtcollection/"
+  },
+  "http://contemporarythinkers.org/hannah-arendt/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://contemporarythinkers.org/hannah-arendt/"
+  },
+  "http://cups.cs.cmu.edu/soups/2014/workshops/privacy/s1p2.pdf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://cups.cs.cmu.edu/soups/2014/workshops/privacy/s1p2.pdf"
+  },
+  "http://digitool.library.mcgill.ca/R/?func=dbin-jump-full&object_id=99925&local_base=GEN01-MCG02": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://digitool.library.mcgill.ca/R/?func=dbin-jump-full&object_id=99925&local_base=GEN01-MCG02"
+  },
+  "http://espacocriticonaescola.blogspot.com/2018/12/hannah-arendt-em-lisboa.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://espacocriticonaescola.blogspot.com/2018/12/hannah-arendt-em-lisboa.html"
+  },
+  "http://falschzitate.blogspot.com/2017/07/niemand-hat-das-recht-zu-gehorchen.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://falschzitate.blogspot.com/2017/07/niemand-hat-das-recht-zu-gehorchen.html"
+  },
+  "http://hac.bard.edu/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://hac.bard.edu/"
+  },
+  "http://hac.bard.edu/about/works/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://hac.bard.edu/about/works/"
+  },
+  "http://learningspaces.org/forgotten/little_rock1.pdf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://learningspaces.org/forgotten/little_rock1.pdf"
+  },
+  "http://memory.loc.gov/ammem/arendthtml/arendthome.html": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://memory.loc.gov/ammem/arendthtml/arendthome.html"
+  },
+  "http://miscellaneousmaterial.blogspot.com/2011/08/hannah-arendt-sonning-prize-acceptance.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://miscellaneousmaterial.blogspot.com/2011/08/hannah-arendt-sonning-prize-acceptance.html"
+  },
+  "http://newsinfo.iu.edu/news-archive/22741.html": {
+   "code": 404,
+   "note": "404 over https; the http original wasn't reachable from here",
+   "status": "unknown",
+   "tried": "https://newsinfo.iu.edu/news-archive/22741.html"
+  },
+  "http://ovpes.org/wp-content/uploads/2012/01/pickett2009.pdf": {
+   "code": 404,
+   "note": "404 over https; the http original wasn't reachable from here",
+   "status": "unknown",
+   "tried": "https://ovpes.org/wp-content/uploads/2012/01/pickett2009.pdf"
+  },
+  "http://shareable.net/blog/no-panaceas-a-qa-with-elinor-ostrom": {
+   "code": 404,
+   "note": "404 over https; the http original wasn't reachable from here",
+   "status": "unknown",
+   "tried": "https://shareable.net/blog/no-panaceas-a-qa-with-elinor-ostrom"
+  },
+  "http://skytteprize.statsvet.uu.se/PrizeWinners/tabid/1953/language/en-US/Default.aspx": {
+   "code": null,
+   "note": "host not found",
+   "status": "gone",
+   "tried": "https://skytteprize.statsvet.uu.se/PrizeWinners/tabid/1953/language/en-US/Default.aspx"
+  },
+  "http://stateimpact.npr.org/indiana/2012/06/13/how-iu-nobel-laureate-elinor-ostrom-changed-the-world/": {
+   "code": null,
+   "note": "[Errno 111] Connection refused",
+   "status": "unknown",
+   "tried": "https://stateimpact.npr.org/indiana/2012/06/13/how-iu-nobel-laureate-elinor-ostrom-changed-the-world/"
+  },
+  "http://theamericanreader.com/24-april-1925-martin-heidegger-to-hannah-arendt/": {
+   "code": null,
+   "note": "RemoteDisconnected",
+   "status": "unknown",
+   "tried": "https://theamericanreader.com/24-april-1925-martin-heidegger-to-hannah-arendt/"
+  },
+  "http://vgmu.hse.ru/data/2010/12/31/1208184461/%D0%9E%D1%81%D1%82%D1%80%D0%BE%D0%BC%205-52.pdf": {
+   "code": 404,
+   "note": "404 over https; the http original wasn't reachable from here",
+   "status": "unknown",
+   "tried": "https://vgmu.hse.ru/data/2010/12/31/1208184461/%D0%9E%D1%81%D1%82%D1%80%D0%BE%D0%BC%205-52.pdf"
+  },
+  "http://ww.heraldtimesonline.com//stories/2009/12/06/news.qp-7916285.sto?code=d9341e1a-e395-11e4-a7e0-10604b9f2f2e": {
+   "code": null,
+   "note": "timed out",
+   "status": "unknown",
+   "tried": "https://ww.heraldtimesonline.com//stories/2009/12/06/news.qp-7916285.sto?code=d9341e1a-e395-11e4-a7e0-10604b9f2f2e"
+  },
+  "http://www-leland.stanford.edu/dept/DLCL/files/pdf/hannah_arendt_we_refugees.pdf": {
+   "code": 404,
+   "note": "404 over https; the http original wasn't reachable from here",
+   "status": "unknown",
+   "tried": "https://www-leland.stanford.edu/dept/DLCL/files/pdf/hannah_arendt_we_refugees.pdf"
+  },
+  "http://www.annecheller.com/hannah-arendt-chronology/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.annecheller.com/hannah-arendt-chronology/"
+  },
+  "http://www.annecheller.com/test-3/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.annecheller.com/test-3/"
+  },
+  "http://www.anotherpanacea.com/2017/09/how-the-schocken-books-collections-changed-arendt-scholarship/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.anotherpanacea.com/2017/09/how-the-schocken-books-collections-changed-arendt-scholarship/"
+  },
+  "http://www.arendtcenter.it/en/": {
+   "code": 404,
+   "note": "404 over https; the http original wasn't reachable from here",
+   "status": "unknown",
+   "tried": "https://www.arendtcenter.it/en/"
+  },
+  "http://www.bard.edu/library/archive/arendt/kettler.htm": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.bard.edu/library/archive/arendt/kettler.htm"
+  },
+  "http://www.bard.edu/news/events/event/?eid=135371&date=1542327300": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.bard.edu/news/events/event/?eid=135371&date=1542327300"
+  },
+  "http://www.bbfc.co.uk/releases/hannah-arendt-film": {
+   "code": 410,
+   "note": "410 over https; the http original wasn't reachable from here",
+   "status": "unknown",
+   "tried": "https://www.bbfc.co.uk/releases/hannah-arendt-film"
+  },
+  "http://www.cio.com/article/print/29756": {
+   "code": 404,
+   "note": "404 over https; the http original wasn't reachable from here",
+   "status": "unknown",
+   "tried": "https://www.cio.com/article/print/29756"
+  },
+  "http://www.critical-theory.com/wrong-hannah-arendt/": {
+   "code": null,
+   "note": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1085)",
+   "status": "unknown",
+   "tried": "https://www.critical-theory.com/wrong-hannah-arendt/"
+  },
+  "http://www.dictionaryofeconomics.com/article?id=pde2010_O000109": {
+   "code": null,
+   "note": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.diction",
+   "status": "unknown",
+   "tried": "https://www.dictionaryofeconomics.com/article?id=pde2010_O000109"
+  },
+  "http://www.dw.com/en/why-the-world-is-turning-to-hannah-arendt-to-explain-trump/a-37371699": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.dw.com/en/why-the-world-is-turning-to-hannah-arendt-to-explain-trump/a-37371699"
+  },
+  "http://www.elinorostrom.com/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.elinorostrom.com/"
+  },
+  "http://www.guenther-anders-gesellschaft.org/en/vita-guenther-anders/": {
+   "code": 404,
+   "note": "404 over https; the http original wasn't reachable from here",
+   "status": "unknown",
+   "tried": "https://www.guenther-anders-gesellschaft.org/en/vita-guenther-anders/"
+  },
+  "http://www.hag-berlin.net/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.hag-berlin.net/"
+  },
+  "http://www.hannaharendt.net/index.php/han/article/view/114/194": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.hannaharendt.net/index.php/han/article/view/114/194"
+  },
+  "http://www.hannaharendt.net/index.php/han/article/view/143/252": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.hannaharendt.net/index.php/han/article/view/143/252"
+  },
+  "http://www.hannaharendt.net/index.php/han/article/view/64/84": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.hannaharendt.net/index.php/han/article/view/64/84"
+  },
+  "http://www.hannaharendt.net/index.php/han/article/view/87/140": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.hannaharendt.net/index.php/han/article/view/87/140"
+  },
+  "http://www.hannaharendt.net/index.php/han/article/view/99/164": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.hannaharendt.net/index.php/han/article/view/99/164"
+  },
+  "http://www.hannaharendt.net/index.php/han/index": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.hannaharendt.net/index.php/han/index"
+  },
+  "http://www.iep.utm.edu/wp-content/media/arendt-257x300.jpg": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.iep.utm.edu/wp-content/media/arendt-257x300.jpg"
+  },
+  "http://www.indiana.edu/~workshop": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.indiana.edu/~workshop"
+  },
+  "http://www.indiana.edu/~workshop/publications/materials/reprints/R73_4.pdf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.indiana.edu/~workshop/publications/materials/reprints/R73_4.pdf"
+  },
+  "http://www.indiana.edu/~workshop/publications/materials/seidmanweb.htm": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.indiana.edu/~workshop/publications/materials/seidmanweb.htm"
+  },
+  "http://www.indiana.edu/~workshop/publications/materials/volume2.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.indiana.edu/~workshop/publications/materials/volume2.html"
+  },
+  "http://www.law.nyu.edu/sites/default/files/upload_documents/NYU_%20David%20Luban.pdf": {
+   "code": 404,
+   "note": "404 over https; the http original wasn't reachable from here",
+   "status": "unknown",
+   "tried": "https://www.law.nyu.edu/sites/default/files/upload_documents/NYU_%20David%20Luban.pdf"
+  },
+  "http://www.nasonline.org/site/PageServer?pagename=AWARDS_carty": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.nasonline.org/site/PageServer?pagename=AWARDS_carty"
+  },
+  "http://www.newyorker.com/magazine/2009/01/12/beware-of-pity": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.newyorker.com/magazine/2009/01/12/beware-of-pity"
+  },
+  "http://www.nobelprize.org/prizes/lists/nobel-prize-awarded-women/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.nobelprize.org/prizes/lists/nobel-prize-awarded-women/"
+  },
+  "http://www.ntnu.edu/phd/honorary-doctors": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.ntnu.edu/phd/honorary-doctors"
+  },
+  "http://www.project-syndicate.org/commentary/green-from-the-grassroots": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.project-syndicate.org/commentary/green-from-the-grassroots"
+  },
+  "http://www.societyforthestudyofwomenphilosophers.org/Hannah_Arendt.html": {
+   "code": null,
+   "note": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.society",
+   "status": "unknown",
+   "tried": "https://www.societyforthestudyofwomenphilosophers.org/Hannah_Arendt.html"
+  },
+  "http://www.swedishwire.com/business/1985-the-story-of-non-economist-elinor-ostrom": {
+   "code": 520,
+   "note": "<none>",
+   "status": "unknown",
+   "tried": "https://www.swedishwire.com/business/1985-the-story-of-non-economist-elinor-ostrom"
+  },
+  "http://www.tikkun.org/nextgen/hannah-arendt-from-iconoclast-to-icon": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.tikkun.org/nextgen/hannah-arendt-from-iconoclast-to-icon"
+  },
+  "http://www.tnc-online.net/page/2010NO2/index.php": {
+   "code": null,
+   "note": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.tnc-onl",
+   "status": "unknown",
+   "tried": "https://www.tnc-online.net/page/2010NO2/index.php"
+  },
+  "http://www.unhcr.org/ceu/9423-arendt-hannah.html": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.unhcr.org/ceu/9423-arendt-hannah.html"
+  },
+  "http://www.unhcr.org/ceu/wp-content/uploads/sites/17/2017/08/BM-Hannah-Arendt2006.jpg": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.unhcr.org/ceu/wp-content/uploads/sites/17/2017/08/BM-Hannah-Arendt2006.jpg"
+  },
+  "http://www.utne.com/Politics/Utne-Reader-Visionaries-Elinor-Ostrom-Commons.aspx": {
+   "code": null,
+   "note": "[Errno 111] Connection refused",
+   "status": "unknown",
+   "tried": "https://www.utne.com/Politics/Utne-Reader-Visionaries-Elinor-Ostrom-Commons.aspx"
+  },
+  "http://www.vtnews.vt.edu/articles/2009/10/2009-789.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.vtnews.vt.edu/articles/2009/10/2009-789.html"
+  },
+  "http://www.zeno.org/Literatur/M/Rilke, Rainer Maria/Gedichte/Duineser Elegien": {
+   "code": null,
+   "note": "timed out",
+   "status": "unknown",
+   "tried": "https://www.zeno.org/Literatur/M/Rilke,%20Rainer%20Maria/Gedichte/Duineser%20Elegien"
+  },
+  "http://www.zfl-berlin.org/event/we-refugees-75-years-later-hannah-arendts-reflections-on-human-rights-and-the-human-condition.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.zfl-berlin.org/event/we-refugees-75-years-later-hannah-arendts-reflections-on-human-rights-and-the-human-condition.html"
+  },
+  "http://www7.tau.ac.il/ojs/index.php/til/article/view/1581": {
+   "code": null,
+   "note": "RemoteDisconnected",
+   "status": "unknown",
+   "tried": "https://www7.tau.ac.il/ojs/index.php/til/article/view/1581"
+  },
+  "http://yosukeyanase.blogspot.com/2008/05/hannah-arendts-major-works.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://yosukeyanase.blogspot.com/2008/05/hannah-arendts-major-works.html"
+  },
+  "https://api.semanticscholar.org/CorpusID:144235220#id-name=S2CID": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://api.semanticscholar.org/CorpusID:144235220#id-name=S2CID"
+  },
+  "https://api.semanticscholar.org/CorpusID:144753542#id-name=S2CID": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://api.semanticscholar.org/CorpusID:144753542#id-name=S2CID"
+  },
+  "https://api.semanticscholar.org/CorpusID:145642201#id-name=S2CID": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://api.semanticscholar.org/CorpusID:145642201#id-name=S2CID"
+  },
+  "https://api.semanticscholar.org/CorpusID:153671519#id-name=S2CID": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://api.semanticscholar.org/CorpusID:153671519#id-name=S2CID"
+  },
+  "https://api.semanticscholar.org/CorpusID:154060595#id-name=S2CID": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://api.semanticscholar.org/CorpusID:154060595#id-name=S2CID"
+  },
+  "https://api.semanticscholar.org/CorpusID:162242781#id-name=S2CID": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://api.semanticscholar.org/CorpusID:162242781#id-name=S2CID"
+  },
+  "https://api.semanticscholar.org/CorpusID:170122103#id-name=S2CID": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://api.semanticscholar.org/CorpusID:170122103#id-name=S2CID"
+  },
+  "https://api.semanticscholar.org/CorpusID:201796942#id-name=S2CID": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://api.semanticscholar.org/CorpusID:201796942#id-name=S2CID"
+  },
+  "https://api.semanticscholar.org/CorpusID:206544072#id-name=S2CID": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://api.semanticscholar.org/CorpusID:206544072#id-name=S2CID"
+  },
+  "https://api.semanticscholar.org/CorpusID:232175146#id-name=S2CID": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://api.semanticscholar.org/CorpusID:232175146#id-name=S2CID"
+  },
+  "https://archive.org/details/LosBienesComunesDelConocimiento": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/LosBienesComunesDelConocimiento"
+  },
+  "https://archive.org/details/TrabajarJuntos.AccionColectivaBienesComunes": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/TrabajarJuntos.AccionColectivaBienesComunes"
+  },
+  "https://archive.org/details/betweenfriendsco00aren": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/betweenfriendsco00aren"
+  },
+  "https://archive.org/details/cambridgecompani00vill": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/cambridgecompani00vill"
+  },
+  "https://archive.org/details/classicsoforgani0000shaf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/classicsoforgani0000shaf"
+  },
+  "https://archive.org/details/commongoodsreinv0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/commongoodsreinv0000unse"
+  },
+  "https://archive.org/details/commonsinnewmill0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/commonsinnewmill0000unse"
+  },
+  "https://archive.org/details/competitioncoope0000unse_z0t9": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/competitioncoope0000unse_z0t9"
+  },
+  "https://archive.org/details/craftinginstitut0000ostr": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/craftinginstitut0000ostr"
+  },
+  "https://archive.org/details/crimejusticeinam0000obri": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/crimejusticeinam0000obri"
+  },
+  "https://archive.org/details/crisesofrepublic00aren": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/crisesofrepublic00aren"
+  },
+  "https://archive.org/details/deliveryofurbans0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/deliveryofurbans0000unse"
+  },
+  "https://archive.org/details/dramaofcommons0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/dramaofcommons0000unse"
+  },
+  "https://archive.org/details/economicsinnatur0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/economicsinnatur0000unse"
+  },
+  "https://archive.org/details/environmentsocie0000unse_x4v3": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/environmentsocie0000unse_x4v3"
+  },
+  "https://archive.org/details/evaluatingperfor0019unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/evaluatingperfor0019unse"
+  },
+  "https://archive.org/details/frontierjusticeg0000lame": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/frontierjusticeg0000lame"
+  },
+  "https://archive.org/details/gonggongshiwudez0000ostr": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/gonggongshiwudez0000ostr"
+  },
+  "https://archive.org/details/governingcommons0000ostr/page/n5/mode/2up": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/governingcommons0000ostr/page/n5/mode/2up"
+  },
+  "https://archive.org/details/inequalitycooper0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/inequalitycooper0000unse"
+  },
+  "https://archive.org/details/institutionalinc0000ostr/page/n3/mode/2up": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/institutionalinc0000ostr/page/n3/mode/2up"
+  },
+  "https://archive.org/details/iseconomicgrowth0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/iseconomicgrowth0000unse"
+  },
+  "https://archive.org/details/localgovernmenti0000ostr": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/localgovernmenti0000ostr"
+  },
+  "https://archive.org/details/lovesaintaugusti00aren": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/lovesaintaugusti00aren"
+  },
+  "https://archive.org/details/managingcommons0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/managingcommons0000unse"
+  },
+  "https://archive.org/details/marginofhopeint00howe": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/marginofhopeint00howe"
+  },
+  "https://archive.org/details/menindarktimes0000aren": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/menindarktimes0000aren"
+  },
+  "https://archive.org/details/micro_IA41152840_0506": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/micro_IA41152840_0506"
+  },
+  "https://archive.org/details/micro_IA41153361_0849": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/micro_IA41153361_0849"
+  },
+  "https://archive.org/details/micro_IA41153511_0065": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/micro_IA41153511_0065"
+  },
+  "https://archive.org/details/normslaw0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/normslaw0000unse"
+  },
+  "https://archive.org/details/ostrom-e.-el-gobierno-de-los-bienes-comunes.-la-evolucion-de-las-instituciones": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/ostrom-e.-el-gobierno-de-los-bienes-comunes.-la-evolucion-de-las-instituciones"
+  },
+  "https://archive.org/details/patternsofmetrop0000ostr": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/patternsofmetrop0000ostr"
+  },
+  "https://archive.org/details/portablehannahar00aren": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/portablehannahar00aren"
+  },
+  "https://archive.org/details/protectingcommon0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/protectingcommon0000unse"
+  },
+  "https://archive.org/details/questionofcommon0000unse_a0u7": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/questionofcommon0000unse_a0u7"
+  },
+  "https://archive.org/details/rulesgamescommon0000ostr": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/rulesgamescommon0000ostr"
+  },
+  "https://archive.org/details/sciencemagazines0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/sciencemagazines0000unse"
+  },
+  "https://archive.org/details/socialcapitalmul0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/socialcapitalmul0000unse"
+  },
+  "https://archive.org/details/strategiesofpoli0000unse": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/strategiesofpoli0000unse"
+  },
+  "https://archive.org/details/sustainableresou0000unse_a5f5": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/sustainableresou0000unse_a5f5"
+  },
+  "https://archive.org/details/tannerlectureson0000unse_q9j0": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/tannerlectureson0000unse_q9j0"
+  },
+  "https://archive.org/details/understandingins0000ostr/page/n5/mode/2up": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/understandingins0000ostr/page/n5/mode/2up"
+  },
+  "https://archive.org/search.php?query=subject%3A%22Hannah Arendt%22&page=2": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/search.php?query=subject%3A%22Hannah%20Arendt%22&page=2"
+  },
+  "https://archive.org/stream/religionwithinb00kantgoog#page/n139": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/stream/religionwithinb00kantgoog#page/n139"
+  },
+  "https://artsandletters.org/academy-members/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://artsandletters.org/academy-members/"
+  },
+  "https://betweentruthandhope.wordpress.com/2016/10/30/hannah-arendt-the-university-of-heidelberg/": {
+   "code": 410,
+   "note": "Gone",
+   "status": "gone",
+   "tried": "https://betweentruthandhope.wordpress.com/2016/10/30/hannah-arendt-the-university-of-heidelberg/"
+  },
+  "https://blogs.helsinki.fi/401-arendt/?page_id=41": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://blogs.helsinki.fi/401-arendt/?page_id=41"
+  },
+  "https://blogs.wsj.com/economics/2012/06/12/elinor-ostrom-only-female-nobel-laureate-in-economics-dies/": {
+   "code": 401,
+   "note": "HTTP Forbidden",
+   "status": "unknown",
+   "tried": "https://blogs.wsj.com/economics/2012/06/12/elinor-ostrom-only-female-nobel-laureate-in-economics-dies/"
+  },
+  "https://books.google.com/books?id=1UaRXIFHULcC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=1UaRXIFHULcC"
+  },
+  "https://books.google.com/books?id=2kMWAQAAIAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=2kMWAQAAIAAJ"
+  },
+  "https://books.google.com/books?id=3W0NAQAAMAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=3W0NAQAAMAAJ"
+  },
+  "https://books.google.com/books?id=3opVDQEACAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=3opVDQEACAAJ"
+  },
+  "https://books.google.com/books?id=4tRfDwAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=4tRfDwAAQBAJ"
+  },
+  "https://books.google.com/books?id=50oyBgAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=50oyBgAAQBAJ"
+  },
+  "https://books.google.com/books?id=5872U7QQl8oC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=5872U7QQl8oC"
+  },
+  "https://books.google.com/books?id=7WsP4f1bi9kC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=7WsP4f1bi9kC"
+  },
+  "https://books.google.com/books?id=7ox9AgAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=7ox9AgAAQBAJ"
+  },
+  "https://books.google.com/books?id=8-b8gGEy34YC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=8-b8gGEy34YC"
+  },
+  "https://books.google.com/books?id=8NmLBQAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=8NmLBQAAQBAJ"
+  },
+  "https://books.google.com/books?id=98_1qCvDoAQC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=98_1qCvDoAQC"
+  },
+  "https://books.google.com/books?id=9BeSAAAAIAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=9BeSAAAAIAAJ"
+  },
+  "https://books.google.com/books?id=9GPdCgAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=9GPdCgAAQBAJ"
+  },
+  "https://books.google.com/books?id=9gCTBgAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=9gCTBgAAQBAJ"
+  },
+  "https://books.google.com/books?id=ARBJAgAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=ARBJAgAAQBAJ"
+  },
+  "https://books.google.com/books?id=ARBJAgAAQBAJ&pg=PP1": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=ARBJAgAAQBAJ&pg=PP1"
+  },
+  "https://books.google.com/books?id=BCN42NuXGd0C": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=BCN42NuXGd0C"
+  },
+  "https://books.google.com/books?id=CPnkAgAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=CPnkAgAAQBAJ"
+  },
+  "https://books.google.com/books?id=DGZ_BAAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=DGZ_BAAAQBAJ"
+  },
+  "https://books.google.com/books?id=GD5dDgAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=GD5dDgAAQBAJ"
+  },
+  "https://books.google.com/books?id=I3ttQgAACAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=I3ttQgAACAAJ"
+  },
+  "https://books.google.com/books?id=IW4NAQAAMAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=IW4NAQAAMAAJ"
+  },
+  "https://books.google.com/books?id=JTxCDwAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=JTxCDwAAQBAJ"
+  },
+  "https://books.google.com/books?id=JhmDAAAAMAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=JhmDAAAAMAAJ"
+  },
+  "https://books.google.com/books?id=KwjhDgAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=KwjhDgAAQBAJ"
+  },
+  "https://books.google.com/books?id=L1b8CQAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=L1b8CQAAQBAJ"
+  },
+  "https://books.google.com/books?id=LkKVAAAACAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=LkKVAAAACAAJ"
+  },
+  "https://books.google.com/books?id=MILOksrhgrYC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=MILOksrhgrYC"
+  },
+  "https://books.google.com/books?id=MbiFMcwSPOEC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=MbiFMcwSPOEC"
+  },
+  "https://books.google.com/books?id=NZewdr8pci0C": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=NZewdr8pci0C"
+  },
+  "https://books.google.com/books?id=NhJADwAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=NhJADwAAQBAJ"
+  },
+  "https://books.google.com/books?id=OMsZKAE-_1sC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=OMsZKAE-_1sC"
+  },
+  "https://books.google.com/books?id=PafEDAAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=PafEDAAAQBAJ"
+  },
+  "https://books.google.com/books?id=QR1mAwAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=QR1mAwAAQBAJ"
+  },
+  "https://books.google.com/books?id=RIE2KKIXhLQC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=RIE2KKIXhLQC"
+  },
+  "https://books.google.com/books?id=RyhIAAAAMAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=RyhIAAAAMAAJ"
+  },
+  "https://books.google.com/books?id=SD3zAAAAMAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=SD3zAAAAMAAJ"
+  },
+  "https://books.google.com/books?id=SXqxJnS2mnAC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=SXqxJnS2mnAC"
+  },
+  "https://books.google.com/books?id=SzvxAAAAMAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=SzvxAAAAMAAJ"
+  },
+  "https://books.google.com/books?id=Tf-VEAAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=Tf-VEAAAQBAJ"
+  },
+  "https://books.google.com/books?id=TxpPa1zjcXUC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=TxpPa1zjcXUC"
+  },
+  "https://books.google.com/books?id=Ue57eLTxMVsC&pg=PR15": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=Ue57eLTxMVsC&pg=PR15"
+  },
+  "https://books.google.com/books?id=UkgoAQAAMAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=UkgoAQAAMAAJ"
+  },
+  "https://books.google.com/books?id=VKV-AAAAMAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=VKV-AAAAMAAJ"
+  },
+  "https://books.google.com/books?id=VZrpAgAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=VZrpAgAAQBAJ"
+  },
+  "https://books.google.com/books?id=VeRS-8jYGDgC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=VeRS-8jYGDgC"
+  },
+  "https://books.google.com/books?id=VeRS-8jYGDgC&pg=PA79": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=VeRS-8jYGDgC&pg=PA79"
+  },
+  "https://books.google.com/books?id=VkXeQCR38JUC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=VkXeQCR38JUC"
+  },
+  "https://books.google.com/books?id=VsbCymMbcvoC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=VsbCymMbcvoC"
+  },
+  "https://books.google.com/books?id=WVaRUV7jOzUC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=WVaRUV7jOzUC"
+  },
+  "https://books.google.com/books?id=X-NBDwAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=X-NBDwAAQBAJ"
+  },
+  "https://books.google.com/books?id=Xmt2QgAACAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=Xmt2QgAACAAJ"
+  },
+  "https://books.google.com/books?id=Y9CD65m42-YC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=Y9CD65m42-YC"
+  },
+  "https://books.google.com/books?id=Ys-FAAAAMAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=Ys-FAAAAMAAJ"
+  },
+  "https://books.google.com/books?id=Z7SEv6DmoDkC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=Z7SEv6DmoDkC"
+  },
+  "https://books.google.com/books?id=beoPAQAAIAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=beoPAQAAIAAJ"
+  },
+  "https://books.google.com/books?id=dZkSrPdPWfQC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=dZkSrPdPWfQC"
+  },
+  "https://books.google.com/books?id=e2yPEAAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=e2yPEAAAQBAJ"
+  },
+  "https://books.google.com/books?id=efMYsPjCH8UC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=efMYsPjCH8UC"
+  },
+  "https://books.google.com/books?id=fUoRDQAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=fUoRDQAAQBAJ"
+  },
+  "https://books.google.com/books?id=g8UPAQAAMAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=g8UPAQAAMAAJ"
+  },
+  "https://books.google.com/books?id=gDWYBwAAQBAJ&pg=PT943": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=gDWYBwAAQBAJ&pg=PT943"
+  },
+  "https://books.google.com/books?id=gEj0oLYK10sC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=gEj0oLYK10sC"
+  },
+  "https://books.google.com/books?id=gPTuAAAACAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=gPTuAAAACAAJ"
+  },
+  "https://books.google.com/books?id=gt26WR1zSxIC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=gt26WR1zSxIC"
+  },
+  "https://books.google.com/books?id=idqyngEACAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=idqyngEACAAJ"
+  },
+  "https://books.google.com/books?id=jBRcAAAAMAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=jBRcAAAAMAAJ"
+  },
+  "https://books.google.com/books?id=jXDYAAAAMAAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=jXDYAAAAMAAJ"
+  },
+  "https://books.google.com/books?id=jiadBAAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=jiadBAAAQBAJ"
+  },
+  "https://books.google.com/books?id=jtOcOHcpDzIC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=jtOcOHcpDzIC"
+  },
+  "https://books.google.com/books?id=mQn-AAAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=mQn-AAAAQBAJ"
+  },
+  "https://books.google.com/books?id=mQn-AAAAQBAJ&pg=PA65": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=mQn-AAAAQBAJ&pg=PA65"
+  },
+  "https://books.google.com/books?id=nw2wCwAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=nw2wCwAAQBAJ"
+  },
+  "https://books.google.com/books?id=nwAvDwAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=nwAvDwAAQBAJ"
+  },
+  "https://books.google.com/books?id=oIro7MtiFuYC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=oIro7MtiFuYC"
+  },
+  "https://books.google.com/books?id=qpPeBQAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=qpPeBQAAQBAJ"
+  },
+  "https://books.google.com/books?id=t8k5EAAAQBAJ&q=samantha rose hill": {
+   "code": 429,
+   "note": "Too Many Requests",
+   "status": "unknown",
+   "tried": "https://books.google.com/books?id=t8k5EAAAQBAJ&q=samantha%20rose%20hill"
+  },
+  "https://books.google.com/books?id=uN__U6VdHEgC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=uN__U6VdHEgC"
+  },
+  "https://books.google.com/books?id=vIJKWaGgG5QC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=vIJKWaGgG5QC"
+  },
+  "https://books.google.com/books?id=vZ3OCR40NuEC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=vZ3OCR40NuEC"
+  },
+  "https://books.google.com/books?id=vlw_DwAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=vlw_DwAAQBAJ"
+  },
+  "https://books.google.com/books?id=vp7W56sVUeUC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=vp7W56sVUeUC"
+  },
+  "https://books.google.com/books?id=yDpOBQAAQBAJ": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=yDpOBQAAQBAJ"
+  },
+  "https://books.google.com/books?id=yGoxZEdw36oC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=yGoxZEdw36oC"
+  },
+  "https://books.google.com/books?id=yGoxZEdw36oC&pg=PT18": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=yGoxZEdw36oC&pg=PT18"
+  },
+  "https://books.google.com/books?id=yNcryZnvlQ0C": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=yNcryZnvlQ0C"
+  },
+  "https://books.google.com/books?id=zEE4yN-jSG8C": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=zEE4yN-jSG8C"
+  },
+  "https://books.google.com/books?id=zLrKGGxBKjAC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=zLrKGGxBKjAC"
+  },
+  "https://books.google.com/books?id=zd1bO5b8EiIC": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://books.google.com/books?id=zd1bO5b8EiIC"
+  },
+  "https://commons.pacificu.edu/eip/vol3/iss1/2/": {
+   "code": 404,
+   "note": "Not Found",
+   "status": "gone",
+   "tried": "https://commons.pacificu.edu/eip/vol3/iss1/2/"
+  },
+  "https://criticallegalthinking.com/2019/07/12/hannah-arendt-right-to-have-rights/": {
+   "code": null,
+   "note": "host not found",
+   "status": "gone",
+   "tried": "https://criticallegalthinking.com/2019/07/12/hannah-arendt-right-to-have-rights/"
+  },
+  "https://desperadophilosophy.net/2017/12/22/obedience-and-dictatorship/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://desperadophilosophy.net/2017/12/22/obedience-and-dictatorship/"
+  },
+  "https://doi.org/10.1038%2F487172a": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://doi.org/10.1038%2F487172a"
+  },
+  "https://doi.org/10.1057/s41296-025-00771-y": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://doi.org/10.1057/s41296-025-00771-y"
+  },
+  "https://doi.org/10.1146%2Fannurev.polisci.090808.123259": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://doi.org/10.1146%2Fannurev.polisci.090808.123259"
+  },
+  "https://doi.org/10.1257%2Faer.100.3.641": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://doi.org/10.1257%2Faer.100.3.641"
+  },
+  "https://doi.org/10.18352%2Fijc.252": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://doi.org/10.18352%2Fijc.252"
+  },
+  "https://doi.org/10.3917%2Fredp.203.0441": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://doi.org/10.3917%2Fredp.203.0441"
+  },
+  "https://doi.org/10.5070%2FT832007081": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://doi.org/10.5070%2FT832007081"
+  },
+  "https://en.wikipedia.org/w/index.php?title=Alan_F._Westin&oldid=1368886387": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://en.wikipedia.org/w/index.php?title=Alan_F._Westin&oldid=1368886387"
+  },
+  "https://en.wikipedia.org/w/index.php?title=Amartya_Sen&oldid=1384153814": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://en.wikipedia.org/w/index.php?title=Amartya_Sen&oldid=1384153814"
+  },
+  "https://en.wikipedia.org/w/index.php?title=Elinor_Ostrom&oldid=1386574334": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://en.wikipedia.org/w/index.php?title=Elinor_Ostrom&oldid=1386574334"
+  },
+  "https://en.wikipedia.org/w/index.php?title=Hannah_Arendt&oldid=1386106467": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://en.wikipedia.org/w/index.php?title=Hannah_Arendt&oldid=1386106467"
+  },
+  "https://eric-weil-recherche.univ-lille3.fr/biographieEW_angl.html": {
+   "code": 404,
+   "note": "Not Found",
+   "status": "gone",
+   "tried": "https://eric-weil-recherche.univ-lille3.fr/biographieEW_angl.html"
+  },
+  "https://grattoncourses.files.wordpress.com/2017/07/arendt-personal-responsibility-under-a-dictatorship.pdf": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://grattoncourses.files.wordpress.com/2017/07/arendt-personal-responsibility-under-a-dictatorship.pdf"
+  },
+  "https://grattoncourses.files.wordpress.com/2017/08/karin-fry-natality-hannah-arendt-key-terms.pdf": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://grattoncourses.files.wordpress.com/2017/08/karin-fry-natality-hannah-arendt-key-terms.pdf"
+  },
+  "https://hac.bard.edu/about/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://hac.bard.edu/about/"
+  },
+  "https://hac.bard.edu/amor-mundi/a-meditation-on-arendt-rilke-guns-2015-12-06": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://hac.bard.edu/amor-mundi/a-meditation-on-arendt-rilke-guns-2015-12-06"
+  },
+  "https://hac.bard.edu/amor-mundi/mrs-stern-wanders-the-prussian-state-library-2019-10-22": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://hac.bard.edu/amor-mundi/mrs-stern-wanders-the-prussian-state-library-2019-10-22"
+  },
+  "https://hac.bard.edu/amor-mundi/the-cherry-battle-2012-02-13": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://hac.bard.edu/amor-mundi/the-cherry-battle-2012-02-13"
+  },
+  "https://hagh.net/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://hagh.net/"
+  },
+  "https://hait.tu-dresden.de/open/Mediensuche/Einfache-Suche?search=zionismus&top=y&pagesize=20&detail=7": {
+   "code": null,
+   "note": "TimeoutError",
+   "status": "unknown",
+   "tried": "https://hait.tu-dresden.de/open/Mediensuche/Einfache-Suche?search=zionismus&top=y&pagesize=20&detail=7"
+  },
+  "https://hasp.ub.uni-heidelberg.de/journals/bunron/article/view/28457": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://hasp.ub.uni-heidelberg.de/journals/bunron/article/view/28457"
+  },
+  "https://helda.helsinki.fi/bitstream/handle/10138/25815/008_06_Ojakangas.pdf?sequence=1": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://helda.helsinki.fi/bitstream/handle/10138/25815/008_06_Ojakangas.pdf?sequence=1"
+  },
+  "https://histories.newschool.edu/people/hannah-arendt": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://histories.newschool.edu/people/hannah-arendt"
+  },
+  "https://iasc-commons.org/about-commons/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://iasc-commons.org/about-commons/"
+  },
+  "https://jewish-history-online.net/source/jgo:source-126": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://jewish-history-online.net/source/jgo:source-126"
+  },
+  "https://jewishreviewofbooks.com/articles/78/between-new-york-and-jerusalem/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://jewishreviewofbooks.com/articles/78/between-new-york-and-jerusalem/"
+  },
+  "https://jezebel.com/amazon-needs-to-restock-hannah-arendts-the-origins-of-t-1791754980": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://jezebel.com/amazon-needs-to-restock-hannah-arendts-the-origins-of-t-1791754980"
+  },
+  "https://journals.uair.arizona.edu/index.php/UAHISTJRNL/article/view/20145/19770": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://journals.uair.arizona.edu/index.php/UAHISTJRNL/article/view/20145/19770"
+  },
+  "https://kar.kent.ac.uk/53565/7/Conscious%20Pariah%20Arendt-authors%20copy.pdf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://kar.kent.ac.uk/53565/7/Conscious%20Pariah%20Arendt-authors%20copy.pdf"
+  },
+  "https://korpora.zim.uni-duisburg-essen.de/kant/aa06/": {
+   "code": null,
+   "note": "timed out",
+   "status": "unknown",
+   "tried": "https://korpora.zim.uni-duisburg-essen.de/kant/aa06/"
+  },
+  "https://kuenste-im-exil.de/KIE/Content/EN/Objects/stein-portraet-hannah-arendt-en.html?single=1": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://kuenste-im-exil.de/KIE/Content/EN/Objects/stein-portraet-hannah-arendt-en.html?single=1"
+  },
+  "https://lareviewofbooks.org/article/hannah-arendts-female-friends/#!": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://lareviewofbooks.org/article/hannah-arendts-female-friends/#!"
+  },
+  "https://lareviewofbooks.org/article/heritage-girl-crush-on-hannah-arendt": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://lareviewofbooks.org/article/heritage-girl-crush-on-hannah-arendt"
+  },
+  "https://lithub.com/woman-jew-intellectual-how-the-nazi-state-saw-hannah-arendt/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://lithub.com/woman-jew-intellectual-how-the-nazi-state-saw-hannah-arendt/"
+  },
+  "https://markkukoivusalo.files.wordpress.com/2017/01/arendtsaturday.png": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://markkukoivusalo.files.wordpress.com/2017/01/arendtsaturday.png"
+  },
+  "https://medium.com/@T_Coombes/6-vital-lessons-for-our-time-people-are-missing-from-hannah-arendt-482fb3081c4d": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://medium.com/@T_Coombes/6-vital-lessons-for-our-time-people-are-missing-from-hannah-arendt-482fb3081c4d"
+  },
+  "https://medium.com/@arendt_center": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://medium.com/@arendt_center"
+  },
+  "https://medium.com/amor-mundi": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://medium.com/amor-mundi"
+  },
+  "https://monoskop.org/File:Arendt_Hannah_Der_Liebesbegriff_bei_Augustin_1929.pdf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://monoskop.org/File:Arendt_Hannah_Der_Liebesbegriff_bei_Augustin_1929.pdf"
+  },
+  "https://monoskop.org/Hannah_Arendt": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://monoskop.org/Hannah_Arendt"
+  },
+  "https://mrkaminski.weebly.com/uploads/2/3/1/6/23161936/ideology_and_terror_1953--hannah_arendt.pdf": {
+   "code": 404,
+   "note": "Not Found",
+   "status": "gone",
+   "tried": "https://mrkaminski.weebly.com/uploads/2/3/1/6/23161936/ideology_and_terror_1953--hannah_arendt.pdf"
+  },
+  "https://muse.jhu.edu/article/594093/pdf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://muse.jhu.edu/article/594093/pdf"
+  },
+  "https://news.bbc.co.uk/2/hi/business/8302662.stm": {
+   "code": null,
+   "note": "[Errno 111] Connection refused",
+   "status": "unknown",
+   "tried": "https://news.bbc.co.uk/2/hi/business/8302662.stm"
+  },
+  "https://news.iu.edu/stories/2019/07/iub/inside/09-news-roundup.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://news.iu.edu/stories/2019/07/iub/inside/09-news-roundup.html"
+  },
+  "https://opinionator.blogs.nytimes.com/2013/07/07/misreading-hannah-arendts-eichmann-in-jerusalem/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://opinionator.blogs.nytimes.com/2013/07/07/misreading-hannah-arendts-eichmann-in-jerusalem/"
+  },
+  "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=966657#id-name=SSRN": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=966657#id-name=SSRN"
+  },
+  "https://pbs.twimg.com/media/DuEFXzZXcAEVH9N.jpg": {
+   "code": 404,
+   "note": "Not Found",
+   "status": "gone",
+   "tried": "https://pbs.twimg.com/media/DuEFXzZXcAEVH9N.jpg"
+  },
+  "https://pensarelespaciopublico.wordpress.com/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://pensarelespaciopublico.wordpress.com/"
+  },
+  "https://philpapers.org/rec/ALLHAE": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://philpapers.org/rec/ALLHAE"
+  },
+  "https://plato.stanford.edu/archives/sum2018/entries/republicanism/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://plato.stanford.edu/archives/sum2018/entries/republicanism/"
+  },
+  "https://plato.stanford.edu/entries/arendt/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://plato.stanford.edu/entries/arendt/"
+  },
+  "https://scholarship.law.berkeley.edu/facpubs/2395/": {
+   "code": null,
+   "note": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1085)",
+   "status": "unknown",
+   "tried": "https://scholarship.law.berkeley.edu/facpubs/2395/"
+  },
+  "https://scroll.in/article/856549/ten-things-hannah-arendt-said-that-are-eerily-relevant-in-todays-political-times": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://scroll.in/article/856549/ten-things-hannah-arendt-said-that-are-eerily-relevant-in-todays-political-times"
+  },
+  "https://search.amphilsoc.org/memhist/search?creator=Elinor%20Ostrom&title=&subject=&subdiv=&mem=&year=&year-max=&dead=&keyword=&smode=advanced": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://search.amphilsoc.org/memhist/search?creator=Elinor%20Ostrom&title=&subject=&subdiv=&mem=&year=&year-max=&dead=&keyword=&smode=advanced"
+  },
+  "https://sk.sagepub.com/reference/libertarianism/n225.xml": {
+   "code": 302,
+   "note": "The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\nFound",
+   "status": "unknown",
+   "tried": "https://sk.sagepub.com/reference/libertarianism/n225.xml"
+  },
+  "https://static1.squarespace.com/static/599112efcd39c3b3ad2118b0/t/59bdb6bbf7e0abb9af99c283/1505605322777/Hannah Arendt%2C %E2%80%9CLying in Politics%2C%E2%80%9D Crises of the Republic%2C 3%E2%80%9313.pdf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://static1.squarespace.com/static/599112efcd39c3b3ad2118b0/t/59bdb6bbf7e0abb9af99c283/1505605322777/Hannah%20Arendt%2C%20%E2%80%9CLying%20in%20Politics%2C%E2%80%9D%20Crises%20of%20the%20Republic%2C%203%E2%80%9313.pdf"
+  },
+  "https://tripleampersand.org/zionism-reconsidered/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://tripleampersand.org/zionism-reconsidered/"
+  },
+  "https://wilsonquarterly.com/quarterly/looking-back-moving-forward/pariah-can-hannah-arendt-help-us-rethink-our-global-refugee-crisis/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://wilsonquarterly.com/quarterly/looking-back-moving-forward/pariah-can-hannah-arendt-help-us-rethink-our-global-refugee-crisis/"
+  },
+  "https://wjudaism.library.utoronto.ca/index.php/wjudaism/article/view/15801/12871": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://wjudaism.library.utoronto.ca/index.php/wjudaism/article/view/15801/12871"
+  },
+  "https://www.59e59.org/media/filer_public/6a/ec/6aeca848-f9cc-41f3-9b98-dc25835a992d/59e59_mrs_stern_program_-_digital.pdf": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.59e59.org/media/filer_public/6a/ec/6aeca848-f9cc-41f3-9b98-dc25835a992d/59e59_mrs_stern_program_-_digital.pdf"
+  },
+  "https://www.academia.edu/1643260": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.academia.edu/1643260"
+  },
+  "https://www.academia.edu/248496": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.academia.edu/248496"
+  },
+  "https://www.academia.edu/36926745": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.academia.edu/36926745"
+  },
+  "https://www.ahdictionary.com/word/search.html?q=Arendt": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.ahdictionary.com/word/search.html?q=Arendt"
+  },
+  "https://www.amacad.org/multimedia/pdfs/publications/bookofmembers/ChapterA.pdf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.amacad.org/multimedia/pdfs/publications/bookofmembers/ChapterA.pdf"
+  },
+  "https://www.bbc.co.uk/programmes/b08c2ljg": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.bbc.co.uk/programmes/b08c2ljg"
+  },
+  "https://www.collinsdictionary.com/dictionary/english/arendt": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.collinsdictionary.com/dictionary/english/arendt"
+  },
+  "https://www.commentarymagazine.com/articles/crises-of-the-republic-by-hannah-arendt/": {
+   "code": 523,
+   "note": "<none>",
+   "status": "unknown",
+   "tried": "https://www.commentarymagazine.com/articles/crises-of-the-republic-by-hannah-arendt/"
+  },
+  "https://www.commentarymagazine.com/articles/the-jew-as-pariah-by-hannah-arendt-edited-by-ron-h-feldman/": {
+   "code": 523,
+   "note": "<none>",
+   "status": "unknown",
+   "tried": "https://www.commentarymagazine.com/articles/the-jew-as-pariah-by-hannah-arendt-edited-by-ron-h-feldman/"
+  },
+  "https://www.commentarymagazine.com/articles/the-origins-of-totalitarianism-by-hannah-arendt/": {
+   "code": 523,
+   "note": "<none>",
+   "status": "unknown",
+   "tried": "https://www.commentarymagazine.com/articles/the-origins-of-totalitarianism-by-hannah-arendt/"
+  },
+  "https://www.dissentmagazine.org/article/a-reply-to-critics": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.dissentmagazine.org/article/a-reply-to-critics"
+  },
+  "https://www.dissentmagazine.org/online_articles/banality-and-brilliance-irving-howe-on-hannah-arendt": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.dissentmagazine.org/online_articles/banality-and-brilliance-irving-howe-on-hannah-arendt"
+  },
+  "https://www.dw.com/en/remembering-the-theorist-of-the-banality-of-evil/a-2201434": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.dw.com/en/remembering-the-theorist-of-the-banality-of-evil/a-2201434"
+  },
+  "https://www.e-periodica.ch/cntmng?pid=alp-004:1930:0::1236": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.e-periodica.ch/cntmng?pid=alp-004:1930:0::1236"
+  },
+  "https://www.economist.com/obituary/2012/06/30/elinor-ostrom": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.economist.com/obituary/2012/06/30/elinor-ostrom"
+  },
+  "https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/conference-jewish-social-studies": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/conference-jewish-social-studies"
+  },
+  "https://www.ft.com/content/afc5377e-1026-11e3-a258-00144feabdc0": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.ft.com/content/afc5377e-1026-11e3-a258-00144feabdc0"
+  },
+  "https://www.gdw-berlin.de/en/recess/topics/16-exile-and-resistance/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.gdw-berlin.de/en/recess/topics/16-exile-and-resistance/"
+  },
+  "https://www.giffordlectures.org/lecturers/hannah-arendt": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.giffordlectures.org/lecturers/hannah-arendt"
+  },
+  "https://www.goethe.de/resources/files/pdf51/HannahArendt_Broschuere_dt1.pdf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.goethe.de/resources/files/pdf51/HannahArendt_Broschuere_dt1.pdf"
+  },
+  "https://www.google.ca/maps/search/Rue Hannah Arendt/@48.5861841,7.706846,17z/data=!3m1!4b1": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.google.ca/maps/search/Rue%20Hannah%20Arendt/@48.5861841,7.706846,17z/data=!3m1!4b1"
+  },
+  "https://www.haaretz.com/1.4818842": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.haaretz.com/1.4818842"
+  },
+  "https://www.haaretz.com/dear-hannah-1.245518": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.haaretz.com/dear-hannah-1.245518"
+  },
+  "https://www.haaretz.com/human-citizen-jew-1.202946": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.haaretz.com/human-citizen-jew-1.202946"
+  },
+  "https://www.hannover.de/Wirtschaft-Wissenschaft/Wissenschaft/Initiative-Wissenschaft-Hannover/HANNAH-ARENDT-TAGE": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.hannover.de/Wirtschaft-Wissenschaft/Wissenschaft/Initiative-Wissenschaft-Hannover/HANNAH-ARENDT-TAGE"
+  },
+  "https://www.hannover.de/Wirtschaft-Wissenschaft/Wissenschaft/Initiative-Wissenschaft-Hannover/HANNAH-ARENDT-TAGE/Hannah-Arendt-in-Hannover": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.hannover.de/Wirtschaft-Wissenschaft/Wissenschaft/Initiative-Wissenschaft-Hannover/HANNAH-ARENDT-TAGE/Hannah-Arendt-in-Hannover"
+  },
+  "https://www.iep.utm.edu/arendt/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.iep.utm.edu/arendt/"
+  },
+  "https://www.imf.org/external/pubs/ft/fandd/2011/09/pdf/people.pdf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.imf.org/external/pubs/ft/fandd/2011/09/pdf/people.pdf"
+  },
+  "https://www.isanet.org/Programs/Awards/Harold-Margaret-Sprout": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.isanet.org/Programs/Awards/Harold-Margaret-Sprout"
+  },
+  "https://www.jewishvirtuallibrary.org/hannah-arendt": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jewishvirtuallibrary.org/hannah-arendt"
+  },
+  "https://www.jstor.org/stable/192171#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/192171#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/20486747#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/20486747#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/2082975#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/2082975#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/2127387#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/2127387#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/2129914#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/2129914#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/23955552#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/23955552#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/2504547#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/2504547#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/25655783#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/25655783#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/260982#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/260982#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/26294065#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/26294065#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/29790091#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/29790091#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/30129073#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/30129073#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/40244828#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/40244828#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/42896812#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/42896812#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/4464588#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/4464588#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/4465809#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/4465809#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/44807600": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/44807600"
+  },
+  "https://www.jstor.org/stable/4615201#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/4615201#id-name=JSTOR"
+  },
+  "https://www.jstor.org/stable/i40043622#id-name=JSTOR": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.jstor.org/stable/i40043622#id-name=JSTOR"
+  },
+  "https://www.kulturreise-ideen.de/wissenschaft/personen-3/Tour-hannah-arendt.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.kulturreise-ideen.de/wissenschaft/personen-3/Tour-hannah-arendt.html"
+  },
+  "https://www.kunstgeschichtliche-gesellschaft-berlin.de/2018/08/05/orte-des-erinnerns-denkmal-im-bayerischen-viertel-1993-berlin-sch%C3%B6neberg/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.kunstgeschichtliche-gesellschaft-berlin.de/2018/08/05/orte-des-erinnerns-denkmal-im-bayerischen-viertel-1993-berlin-sch%C3%B6neberg/"
+  },
+  "https://www.latimes.com/local/obituaries/la-me-elinor-ostrom-20120613-story.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.latimes.com/local/obituaries/la-me-elinor-ostrom-20120613-story.html"
+  },
+  "https://www.litencyc.com/php/speople.php?rec=true&UID=143": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.litencyc.com/php/speople.php?rec=true&UID=143"
+  },
+  "https://www.lrb.co.uk/v29/n09/judith-butler/i-merely-belong-to-them": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.lrb.co.uk/v29/n09/judith-butler/i-merely-belong-to-them"
+  },
+  "https://www.lyrikline.org/de/gedichte/die-nachgeborenen-740": {
+   "code": null,
+   "note": "TimeoutError",
+   "status": "unknown",
+   "tried": "https://www.lyrikline.org/de/gedichte/die-nachgeborenen-740"
+  },
+  "https://www.merriam-webster.com/dictionary/Arendt": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.merriam-webster.com/dictionary/Arendt"
+  },
+  "https://www.nasonline.org/wp-content/uploads/2024/06/ostrom-elinor.pdf": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.nasonline.org/wp-content/uploads/2024/06/ostrom-elinor.pdf"
+  },
+  "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1748208": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1748208"
+  },
+  "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3421197": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3421197"
+  },
+  "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3473022": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3473022"
+  },
+  "https://www.newschool.edu/nssr/centers-special-programs/?id=104447": {
+   "code": 429,
+   "note": "Too Many Requests",
+   "status": "unknown",
+   "tried": "https://www.newschool.edu/nssr/centers-special-programs/?id=104447"
+  },
+  "https://www.newyorker.com/contributors/hannah-arendt/page/2": {
+   "code": 404,
+   "note": "Not Found",
+   "status": "gone",
+   "tried": "https://www.newyorker.com/contributors/hannah-arendt/page/2"
+  },
+  "https://www.nobelprize.org/nobel_prizes/economic-sciences/laureates/2009/ostrom-bio.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.nobelprize.org/nobel_prizes/economic-sciences/laureates/2009/ostrom-bio.html"
+  },
+  "https://www.nobelprize.org/prizes/economic-sciences/2009/ostrom/biographical/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.nobelprize.org/prizes/economic-sciences/2009/ostrom/biographical/"
+  },
+  "https://www.nobelprize.org/prizes/economic-sciences/2009/ostrom/facts/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.nobelprize.org/prizes/economic-sciences/2009/ostrom/facts/"
+  },
+  "https://www.nybooks.com/articles/1971/10/21/martin-heidegger-at-eighty/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.nybooks.com/articles/1971/10/21/martin-heidegger-at-eighty/"
+  },
+  "https://www.nybooks.com/articles/1982/10/21/feminism-hannah-arendt/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.nybooks.com/articles/1982/10/21/feminism-hannah-arendt/"
+  },
+  "https://www.nybooks.com/articles/1996/03/21/the-arendtheidegger-affair/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.nybooks.com/articles/1996/03/21/the-arendtheidegger-affair/"
+  },
+  "https://www.nybooks.com/articles/1999/06/10/hannah-arendtsintegrity/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.nybooks.com/articles/1999/06/10/hannah-arendtsintegrity/"
+  },
+  "https://www.nybooks.com/articles/1999/11/18/menage-a-trois/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.nybooks.com/articles/1999/11/18/menage-a-trois/"
+  },
+  "https://www.nybooks.com/contributors/hannah-arendt/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.nybooks.com/contributors/hannah-arendt/"
+  },
+  "https://www.nytimes.com/1960/05/26/archives/killer-of-6000000-adolf-eichmann.html": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.nytimes.com/1960/05/26/archives/killer-of-6000000-adolf-eichmann.html"
+  },
+  "https://www.nytimes.com/1960/05/28/archives/show-trial-promised.html": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.nytimes.com/1960/05/28/archives/show-trial-promised.html"
+  },
+  "https://www.nytimes.com/1975/12/06/archives/hannah-arendt-political-scientist-dead.html": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.nytimes.com/1975/12/06/archives/hannah-arendt-political-scientist-dead.html"
+  },
+  "https://www.nytimes.com/2012/06/13/business/elinor-ostrom-winner-of-nobel-in-economics-dies-at-78.html": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.nytimes.com/2012/06/13/business/elinor-ostrom-winner-of-nobel-in-economics-dies-at-78.html"
+  },
+  "https://www.nytimes.com/2016/04/06/movies/vita-activa-the-spirit-of-hannah-arendt-review.html": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.nytimes.com/2016/04/06/movies/vita-activa-the-spirit-of-hannah-arendt-review.html"
+  },
+  "https://www.nytimes.com/2018/06/20/opinion/why-read-hannah-arendt-now.html": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.nytimes.com/2018/06/20/opinion/why-read-hannah-arendt-now.html"
+  },
+  "https://www.nytimes.com/2018/07/18/books/review/michiko-kakutani-death-of-truth.html": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.nytimes.com/2018/07/18/books/review/michiko-kakutani-death-of-truth.html"
+  },
+  "https://www.nytimes.com/search?dropmab=false&endDate=19791231&query=Hannah%20arendt&sort=best&startDate=19700101": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.nytimes.com/search?dropmab=false&endDate=19791231&query=Hannah%20arendt&sort=best&startDate=19700101"
+  },
+  "https://www.openculture.com/2017/05/the-love-letters-of-hannah-arendt-and-martin-heidegger.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.openculture.com/2017/05/the-love-letters-of-hannah-arendt-and-martin-heidegger.html"
+  },
+  "https://www.opendemocracy.net/transformation/samantha-rose-hill/what-does-it-mean-to-love-world-hannah-arendt-and-amor-mundi": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.opendemocracy.net/transformation/samantha-rose-hill/what-does-it-mean-to-love-world-hannah-arendt-and-amor-mundi"
+  },
+  "https://www.pbs.org/wnet/americanmasters/hannah-arendt-documentary/36135/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.pbs.org/wnet/americanmasters/hannah-arendt-documentary/36135/"
+  },
+  "https://www.pdcnet.org/arendtstudies": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.pdcnet.org/arendtstudies"
+  },
+  "https://www.peterlang.com/view/serial/HAAS": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.peterlang.com/view/serial/HAAS"
+  },
+  "https://www.philosophersmag.com/opinion/187-the-urgent-relevance-of-hannah-arendt": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.philosophersmag.com/opinion/187-the-urgent-relevance-of-hannah-arendt"
+  },
+  "https://www.pnn.de/potsdam/potsdam-gedenktafel-fuer-hannah-arendt-in-babelsberg/21363902.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.pnn.de/potsdam/potsdam-gedenktafel-fuer-hannah-arendt-in-babelsberg/21363902.html"
+  },
+  "https://www.privacyassociation.org/publications/2013_02_19_westins_privacy_scholarship_research_influenced_a_generation": {
+   "code": 404,
+   "note": "Not Found",
+   "status": "gone",
+   "tried": "https://www.privacyassociation.org/publications/2013_02_19_westins_privacy_scholarship_research_influenced_a_generation"
+  },
+  "https://www.publico.pt/2017/12/23/local/noticia/hannah-arendt-a-passagem-por-lisboa-a-caminho-da-liberdade-1797052#gs.V15BBHWX": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.publico.pt/2017/12/23/local/noticia/hannah-arendt-a-passagem-por-lisboa-a-caminho-da-liberdade-1797052#gs.V15BBHWX"
+  },
+  "https://www.publico.pt/2018/12/10/sociedade/opiniao/hannah-arendt-lisboa-1854140#gs.qRhQzI2S": {
+   "code": 202,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.publico.pt/2018/12/10/sociedade/opiniao/hannah-arendt-lisboa-1854140#gs.qRhQzI2S"
+  },
+  "https://www.rbb-online.de/zurperson/interview_archiv/arendt_hannah.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.rbb-online.de/zurperson/interview_archiv/arendt_hannah.html"
+  },
+  "https://www.researchgate.net/publication/311183935": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.researchgate.net/publication/311183935"
+  },
+  "https://www.researchgate.net/publication/33435891": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.researchgate.net/publication/33435891"
+  },
+  "https://www.rollingstone.com/tv-movies/tv-movie-reviews/transatlantic-netflix-european-rescue-committee-jews-nazis-world-war-2-holocaust-mary-jayne-gold-varian-fry-1234705148/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.rollingstone.com/tv-movies/tv-movie-reviews/transatlantic-netflix-european-rescue-committee-jews-nazis-world-war-2-holocaust-mary-jayne-gold-varian-fry-1234705148/"
+  },
+  "https://www.scribd.com/document/79857100/Hannah-Arendt-Aufklarung-und-Judenfrage-1932": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.scribd.com/document/79857100/Hannah-Arendt-Aufklarung-und-Judenfrage-1932"
+  },
+  "https://www.spiegel.de/kultur/gesellschaft/fotografien-von-fred-stein-im-juedischen-museum-berlin-a-934199.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.spiegel.de/kultur/gesellschaft/fotografien-von-fred-stein-im-juedischen-museum-berlin-a-934199.html"
+  },
+  "https://www.sueddeutsche.de/kultur/edition-die-geschiedenen-1.3196948": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.sueddeutsche.de/kultur/edition-die-geschiedenen-1.3196948"
+  },
+  "https://www.tabletmag.com/jewish-arts-and-culture/books/133293/arendts-affair": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.tabletmag.com/jewish-arts-and-culture/books/133293/arendts-affair"
+  },
+  "https://www.telegraph.co.uk/news/obituaries/9329881/Elinor-Ostrom.html": {
+   "code": 402,
+   "note": "Payment Required",
+   "status": "unknown",
+   "tried": "https://www.telegraph.co.uk/news/obituaries/9329881/Elinor-Ostrom.html"
+  },
+  "https://www.theguardian.com/books/2018/jul/14/the-death-of-truth-how-we-gave-up-on-facts-and-ended-up-with-trump": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.theguardian.com/books/2018/jul/14/the-death-of-truth-how-we-gave-up-on-facts-and-ended-up-with-trump"
+  },
+  "https://www.theguardian.com/books/2025/may/19/the-book-of-records-by-madeleine-thien-review-a-dazzling-fable-of-migration": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.theguardian.com/books/2025/may/19/the-book-of-records-by-madeleine-thien-review-a-dazzling-fable-of-migration"
+  },
+  "https://www.theguardian.com/commentisfree/2011/aug/29/hannah-arendt-adolf-eichmann-banality-of-evil": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.theguardian.com/commentisfree/2011/aug/29/hannah-arendt-adolf-eichmann-banality-of-evil"
+  },
+  "https://www.theguardian.com/commentisfree/2017/dec/06/bolzano-italian-town-defuse-controversial-monuments": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.theguardian.com/commentisfree/2017/dec/06/bolzano-italian-town-defuse-controversial-monuments"
+  },
+  "https://www.theguardian.com/science/2012/jun/13/elinor-ostrom": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.theguardian.com/science/2012/jun/13/elinor-ostrom"
+  },
+  "https://www.theguardian.com/us-news/2017/feb/01/totalitarianism-in-age-donald-trump-lessons-from-hannah-arendt-protests": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.theguardian.com/us-news/2017/feb/01/totalitarianism-in-age-donald-trump-lessons-from-hannah-arendt-protests"
+  },
+  "https://www.thenation.com/article/metaphysical-couple/": {
+   "code": 404,
+   "note": "Not Found",
+   "status": "gone",
+   "tried": "https://www.thenation.com/article/metaphysical-couple/"
+  },
+  "https://www.timesofisrael.com/the-jewish-history-behind-the-wwii-rescue-that-inspired-netflixs-transatlantic/": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.timesofisrael.com/the-jewish-history-behind-the-wwii-rescue-that-inspired-netflixs-transatlantic/"
+  },
+  "https://www.ubs.com/microsites/nobel-perspectives/en/laureates/elinor-ostrom.html": {
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.ubs.com/microsites/nobel-perspectives/en/laureates/elinor-ostrom.html"
+  },
+  "https://www.uni-heidelberg.de/uniarchiv/bdm2015-11.html": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.uni-heidelberg.de/uniarchiv/bdm2015-11.html"
+  },
+  "https://www.uni-oldenburg.de/en/philosophy/research/hannah-arendt-centre/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.uni-oldenburg.de/en/philosophy/research/hannah-arendt-centre/"
+  },
+  "https://www.uni-oldenburg.de/philosophie/forschung/forschungsstelle-hannah-arendt-zentrum/hannah-arendt-archiv/": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.uni-oldenburg.de/philosophie/forschung/forschungsstelle-hannah-arendt-zentrum/hannah-arendt-archiv/"
+  },
+  "https://www.washingtonpost.com/outlook/postmodernism-didnt-cause-trump-it-explains-him/2018/08/30/0939f7c4-9b12-11e8-843b-36e177f3081c_story.html?noredirect=on": {
+   "code": null,
+   "note": "TimeoutError",
+   "status": "unknown",
+   "tried": "https://www.washingtonpost.com/outlook/postmodernism-didnt-cause-trump-it-explains-him/2018/08/30/0939f7c4-9b12-11e8-843b-36e177f3081c_story.html?noredirect=on"
+  },
+  "https://www.wesleyan.edu/libr/schome/FAs/ce1000-137.xml": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.wesleyan.edu/libr/schome/FAs/ce1000-137.xml"
+  },
+  "https://www.williampaulsimmons.com/uploads/8/6/4/9/8649834/simmons_arendt_and_little_rock.pdf": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.williampaulsimmons.com/uploads/8/6/4/9/8649834/simmons_arendt_and_little_rock.pdf"
+  },
+  "https://www.youtube.com/watch?v=ByXM47Ri1Kc": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.youtube.com/watch?v=ByXM47Ri1Kc"
+  },
+  "https://www.youtube.com/watch?v=Qr5Q3VvpI7w": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.youtube.com/watch?v=Qr5Q3VvpI7w"
+  },
+  "https://www.youtube.com/watch?v=dsoImQfVsO4": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://www.youtube.com/watch?v=dsoImQfVsO4"
+  },
+  "https://zeitgeistfilms.com/film/vitaactivathespiritofhannaharendt": {
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://zeitgeistfilms.com/film/vitaactivathespiritofhannaharendt"
+  }
+ }
+}
