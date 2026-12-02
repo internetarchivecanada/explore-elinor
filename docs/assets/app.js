@@ -5,9 +5,11 @@
  * snapshot (data/snapshot.json, written by scripts/build_snapshot.py), draws the shared chrome
  * (menu bar, "Under development" ribbon, footer) and then the page itself:
  *   home    - the collection and its four ways in
- *   article - one way in, with the preservation map (?id=ostrom)
+ *   article - one way in, with the preservation map (?id=ostrom); a selected tile's record box
+ *             shows its links at a glance beside a small link-fan icon
  *   browse  - the card catalog with search and filters (?q=&way=&copy=&type=&lang=&flag=)
- *   work    - one record, its copies and its forms (?key=ZOTEROKEY)
+ *   work    - one record through the four questions: Wikipedia citations, Preservation,
+ *             Convergence (link fan) and Versions (Related editions, translations) (?key=ZOTEROKEY)
  *   about   - the warning, the ReCite project, the data
  *
  * All text from Zotero is inserted with textContent (never innerHTML), and only http(s) links
@@ -167,8 +169,10 @@ function stateBadge(state) {
  */
 function linkLine(item, checkedOn) {
   if (!item.url) return null;
-  const when = checkedOn ? ` (checked ${checkedOn})` : "";
   if (!item.link) return "Original link: not checked yet.";
+  // A link checked later than the rest (check_links.py --new) carries its own date.
+  const date = item.link.checked || checkedOn;
+  const when = date ? ` (checked ${date})` : "";
   if (item.link.status === "live") return `Original link: works${when}.`;
   if (item.link.status === "gone") return `Original link: gone${item.link.code ? `, ${item.link.code}` : ""}${when}.`;
   return `Original link: couldn't tell${item.link.code ? ` (${item.link.code})` : ""}; the site may block automated checks${when}.`;
@@ -291,7 +295,7 @@ function renderHome(snap, main) {
     h("section", { class: "hero" },
       h("h1", {}, "Explore Elinor: a study in reusable citations for the knowledge commons"),
       h("p", { class: "quiet" },
-        `${snap.items.length} items behind ${numberWord(articles(snap).length)} Wikipedia articles, and beyond them. How well are they preserved and referenced?`)),
+        `${snap.items.length} items behind ${numberWord(articles(snap).length)} Wikipedia articles, and beyond them. Where are they cited, are they safe, do their links converge on one work, and what versions exist?`)),
     h("section", {}, h("h2", {}, "Start from a Wikipedia article"), h("div", { class: "grid-4" }, cards)),
     h("section", { class: "browse-by" }, h("span", { class: "quiet" }, "Or browse by "),
       chip("Archive copy", "browse.html?copy=copy"), chip("Type", "browse.html#filters"),
@@ -335,7 +339,8 @@ function renderArticle(snap, main) {
     const sameItem = t.ref ? way.refs.filter((r) => r.item === item.key && r.n !== t.ref.n).map((r) => r.n) : [];
     // A date with no ref number applies to every ref of the item.
     const dates = item.accessed.filter((a) => !t.ref || !a.refs.length || a.refs.includes(t.ref.n)).map((a) => a.date);
-    fill(detail,
+    // Two parts: the record's details, and on the right its links at a glance (linkSummary).
+    fill(detail, h("div", { class: "detail-main" },
       h("h3", {}, t.ref ? `Ref ${t.ref.n} · ` : "", item.title),
       h("p", { class: "quiet" }, [TYPE_LABELS[item.type] || item.type, item.source, item.year].filter(Boolean).join(" · ")),
       h("p", {}, stateBadge(state), WEB_TYPES.has(item.type) ? h("span", { class: "state state-web" }, "Web source (fragile)") : null),
@@ -353,7 +358,8 @@ function renderArticle(snap, main) {
         h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, "Open work page →"),
         extLink(ZOTERO_ITEM(snap, item.key), "Zotero record"),
         // No copy yet: offer to make one. Save Page Now takes the original URL after /save/.
-        !item.copies.length && /^https?:\/\//.test(item.url) ? extLink(`https://web.archive.org/save/${item.url}`, "Save Page Now") : null),
+        !item.copies.length && /^https?:\/\//.test(item.url) ? extLink(`https://web.archive.org/save/${item.url}`, "Save Page Now") : null)),
+      linkSummary(item),
     );
   }
 
@@ -447,6 +453,10 @@ function renderArticle(snap, main) {
   const gone = tiles.filter((t) => linkGone(t.item)).length;
   const breakdown = [...Object.keys(STATES).filter((s) => count(s)).map((s) => `${count(s)} ${STATES[s].label}`),
     gone ? `original link gone for ${gone}` : ""].filter(Boolean).join(" · ");
+  // An article with no archive pass reads "not checked yet" even when some records already
+  // have a copy (e.g. an archive.org original): "10 of 325 have a copy" would suggest someone
+  // looked and the rest have none (user's call, 2026-12-02). Beyond Wikipedia keeps its count.
+  const notChecked = count("unchecked") === tiles.length || (way.kind === "article" && !way.archiveChecked);
   // Left column: "Preservation status", the headline, its summary lines, the tiles and the
   // legend under them. Right column: "Open issues", its title level with "Preservation
   // status" (no issues: the left column takes the width).
@@ -454,11 +464,13 @@ function renderArticle(snap, main) {
     h("div", { class: `map${issuesPanel ? "" : " map-full"}` },
       h("section", { "aria-label": "Preservation status" },
         h("h2", { class: "column-title" }, "Preservation status"),
-        count("unchecked") === tiles.length
+        notChecked
           ? h("p", { class: "headline" }, `Archive copies not checked yet for these ${tiles.length} ${unit}`)
           : h("p", { class: "headline" }, `${copied} of ${tiles.length} ${unit} have an Archive copy`),
-        h("p", { class: "quiet" },
-          count("unchecked") === tiles.length ? "No archive pass has been run for this article yet." : breakdown),
+        h("p", { class: "quiet" }, notChecked
+          ? ["No archive pass has been run for this article yet.",
+            copied ? ` ${copied} already ${copied > 1 ? "have" : "has"} an Archive copy (green tiles).` : ""].join("")
+          : breakdown),
         snap.linksCheckedOn
           ? h("p", { class: "quiet" }, `Original links checked on ${snap.linksCheckedOn}. Some sites block automated checks; click a tile for its result.`)
           : h("p", { class: "quiet" }, "Original links haven't been checked yet."),
@@ -553,7 +565,251 @@ function itemCard(snap, item) {
   );
 }
 
-/** Work: one record, where it is cited, its copies, and its forms (itself + Related links). */
+/**
+ * Labels for attachment link kinds (build_snapshot.classify_link): `label` for the work page's
+ * link fan, `short` for the at-a-glance summary in the article page's record box. A null
+ * short label means "use the link's site name" (see siteName), since "Attached link" says
+ * nothing at a glance.
+ */
+const LINK_KINDS = {
+  wayback: { label: "Wayback copy", short: "Wayback" },
+  archive: { label: "archive.org copy", short: "archive.org" },
+  openlibrary: { label: "Open Library copy", short: "Open Library" },
+  wikidata: { label: "Wikidata", short: "Wikidata" },
+  openalex: { label: "OpenAlex", short: "OpenAlex" },
+  other: { label: "Attached link", short: null },
+};
+
+/** A URL's host without "www." ("https://www.medra.org/x" → "medra.org"); "" if unparseable. */
+function siteName(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./i, "");
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Every URL that stands for this one record: the original link, the DOI, its Archive copies
+ * and its other attachment links, each once.
+ * @param {Object} item - snapshot item.
+ * @returns {{label: string, short: string, text: string, url: string, tone: string}[]} label
+ *   for the work page, short for the record box summary, text to show as the link on the work
+ *   page's fan (an Archive copy's attachment title, e.g. "Wayback Machine snapshot
+ *   (2018-03-04); Wikipedia accessed 2015-04-15"; otherwise the short URL); tone is a CSS
+ *   suffix: "copy" for Archive copies, "gone"/"live" for the original by its link check,
+ *   "other" for the rest.
+ */
+function recordLinks(item) {
+  const out = [];
+  const seen = new Set();
+  const add = (label, short, url, tone, text) => {
+    if (!safeHref(url) || !/^https?:\/\//i.test(url) || seen.has(url)) return;
+    seen.add(url);
+    out.push({ label, short: short || siteName(url) || label, text: text || shortUrl(url), url, tone });
+  };
+  if (item.url) {
+    const status = item.link ? item.link.status : null;
+    const label = status === "gone" ? "Original (gone)" : "Original";
+    add(label, label, item.url, status === "gone" ? "gone" : status === "live" ? "live" : "other");
+  }
+  // Zotero stores a bare DOI ("10.1/x"); some records hold a full doi.org URL instead.
+  if (item.doi) add("DOI", "DOI", /^https?:\/\//i.test(item.doi) ? item.doi : `https://doi.org/${item.doi.trim()}`, "other");
+  for (const c of item.copies) {
+    const k = LINK_KINDS[c.kind] || { label: "Archive copy", short: "Archive copy" };
+    // Use the attachment's title only when it says more than the label (some are just "Open Library").
+    const informative = c.title && !k.label.toLowerCase().includes(c.title.trim().toLowerCase());
+    add(k.label, k.short, c.url, "copy", informative ? c.title : null);
+  }
+  for (const l of item.links) {
+    const k = LINK_KINDS[l.kind] || LINK_KINDS.other;
+    add(k.label, k.short, l.url, "other");
+  }
+  return out;
+}
+
+/**
+ * True when a URL is on the Internet Archive: Wayback, an archive.org item or Open Library.
+ * Mirrors build_snapshot.classify_link's "copy" kinds (scholar.archive.org is a search
+ * engine, not a copy), so the work page can list an original link that is itself an archive
+ * link alongside the attached copies.
+ * @param {string} url
+ * @returns {boolean}
+ */
+function isArchiveUrl(url) {
+  const host = siteName(url).toLowerCase();
+  return host === "archive.org" || (host.endsWith(".archive.org") && host !== "scholar.archive.org")
+    || host === "openlibrary.org" || host.endsWith(".openlibrary.org");
+}
+
+/** A URL without its scheme or trailing slash, for compact display ("web.archive.org/web/…"). */
+function shortUrl(url) {
+  return url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+}
+
+/**
+ * A small link-fan icon for the article page's record box: one short line per link (up to
+ * six) converging on a dot for the record, coloured by tone like the work page's fan.
+ * @param {string[]} tones - CSS tone suffixes, one per link (see recordLinks).
+ * @returns {SVGSVGElement} decorative (aria-hidden); the summary next to it says it in words.
+ */
+function fanIcon(tones) {
+  const SVG = "http://www.w3.org/2000/svg";
+  const shown = tones.slice(0, 6);
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("class", "fan-icon");
+  svg.setAttribute("viewBox", "0 0 40 24");
+  svg.setAttribute("aria-hidden", "true");
+  shown.forEach((tone, i) => {
+    // Spread the line starts evenly down the left edge; one link sits in the middle.
+    const y = shown.length === 1 ? 12 : 2 + (20 * i) / (shown.length - 1);
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("d", `M1 ${y} C18 ${y} 14 12 31 12`);
+    path.setAttribute("class", `fan-line fan-${tone}`);
+    svg.append(path);
+  });
+  const dot = document.createElementNS(SVG, "circle");
+  dot.setAttribute("cx", "34");
+  dot.setAttribute("cy", "12");
+  dot.setAttribute("r", "4");
+  dot.setAttribute("class", "fan-icon-dot");
+  svg.append(dot);
+  return svg;
+}
+
+/**
+ * The right-hand panel of the article page's record box: the fan icon and the record's links
+ * at a glance (e.g. "Original · DOI · Wayback · OpenAlex · medra.org"), plus a count of
+ * Related records, leading to the full fan on the work page.
+ * @param {Object} item - snapshot item.
+ * @returns {HTMLElement}
+ */
+function linkSummary(item) {
+  const links = recordLinks(item);
+  const work = `work.html?key=${encodeURIComponent(item.key)}`;
+  const nRel = item.related.length;
+  return h("aside", { class: "detail-links", "aria-label": "Links for this record" },
+    h("a", { href: work, class: "fan-icon-link", title: "See the link fan on the work page" },
+      fanIcon(links.length ? links.map((l) => l.tone) : []),
+      h("span", {}, links.length ? `${links.length} link${links.length > 1 ? "s" : ""}` : "No links yet")),
+    links.length
+      ? h("ul", { class: "link-chips" }, links.map((l) => h("li", { class: `fan-${l.tone}`, title: l.url }, l.short)))
+      : null,
+    nRel ? h("p", { class: "quiet" }, `+ ${nRel} version${nRel > 1 ? "s" : ""} (editions, translations)`) : null);
+}
+
+/**
+ * The curved lines from a column of link rows into the citation record, for the link fan.
+ * The SVG is sized to the column's height (fixed-height rows; preserveAspectRatio="none", one
+ * viewBox unit per row), so the lines meet the rows without measuring the layout;
+ * non-scaling-stroke keeps them from thickening as the SVG stretches.
+ * @param {string[]} tones - one CSS tone suffix per row, top to bottom.
+ * @returns {SVGSVGElement}
+ */
+function fanLines(tones) {
+  const SVG = "http://www.w3.org/2000/svg";
+  const n = tones.length;
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("class", "fan-lines");
+  svg.setAttribute("viewBox", `0 0 100 ${n}`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  // Set through the CSSOM, not a style="" attribute, which the Content-Security-Policy blocks.
+  // 2.6rem matches .fan-rows li in style.css.
+  svg.style.height = `${n * 2.6}rem`;
+  tones.forEach((tone, i) => {
+    const y = i + 0.5;
+    const mid = n / 2;
+    const path = document.createElementNS(SVG, "path");
+    // A smooth S-curve between the row's centre and the middle of the record node.
+    path.setAttribute("d", `M0 ${y} C55 ${y} 45 ${mid} 100 ${mid}`);
+    path.setAttribute("class", `fan-line fan-${tone}`);
+    path.setAttribute("vector-effect", "non-scaling-stroke");
+    svg.append(path);
+  });
+  return svg;
+}
+
+/**
+ * The "link fan" for the work page: each URL that represents this record, in a column, with
+ * a line from each into a single node for the citation record (many to one).
+ * This is the work page's Convergence section (the Convergence box links to #convergence).
+ * Versions (Related editions, translations) are not drawn, to keep the figure narrow; the node
+ * points down to the Versions table (#versions, relatedTable).
+ * The rows, the SVG and the record node are all vertically centred in one grid row, so every
+ * line meets the node's middle even when the node is taller than the list.
+ * @param {Object} snap - the snapshot (for the Zotero link).
+ * @param {Object} item - snapshot item.
+ * @returns {HTMLElement} a <section id="convergence"> with the figure, or a short note when
+ *   there are no links.
+ */
+function linkFan(snap, item) {
+  const links = recordLinks(item);
+  const heading = h("h2", {}, "Convergence: one work, its links");
+  const nRel = item.related.length;
+  const toVersions = nRel ? h("p", {}, h("a", { href: "#versions" }, `${nRel} version${nRel > 1 ? "s" : ""} (editions, translations) ↓`)) : null;
+  if (!links.length) {
+    return h("section", { id: "convergence" }, heading, h("p", { class: "quiet" }, "No URLs or attachments on this record yet."), toVersions);
+  }
+  const n = links.length;
+  return h("section", { id: "convergence" }, heading,
+    h("figure", { class: "fan" },
+      h("ol", { class: "fan-rows" }, links.map((l) =>
+        // fan-on-archive: the grey-green background for anything on the Archive, including an
+        // original link that is itself an archive link (its line keeps the original's tone).
+        h("li", { class: `fan-${l.tone}${isArchiveUrl(l.url) ? " fan-on-archive" : ""}` },
+          h("span", { class: "fan-kind" }, l.label),
+          // Rows are one line, so a long copy title is cut off: the tooltip carries it in full.
+          h("a", { href: l.url, target: "_blank", rel: "noopener", title: l.text === shortUrl(l.url) ? l.url : `${l.text}\n${l.url}` }, l.text)))),
+      fanLines(links.map((l) => l.tone)),
+      h("div", { class: "fan-target" },
+        h("p", { class: "fan-kind" }, "Citation record"),
+        h("p", { class: "fan-title" }, item.title),
+        h("p", {}, extLink(ZOTERO_ITEM(snap, item.key), "Zotero record")),
+        toVersions),
+      h("figcaption", { class: "quiet" },
+        `${n} link${n > 1 ? "s" : ""} on the left all stand for this one record. `,
+        "Green lines are Archive copies; a red dashed line is an original link that's gone.")));
+}
+
+/**
+ * The work page's Versions table: each Related record (editions, translations), with type and
+ * year, language, Archive copies and other links. This record itself isn't a row: the link fan
+ * above already shows it. Related keys that aren't in this collection get a row linking to
+ * Zotero, as we have no details for them.
+ * @param {Object} snap - the snapshot (for Zotero links).
+ * @param {Object} item - snapshot item for this page.
+ * @param {Map<string, Object>} items - all snapshot items by key (byKey).
+ * @returns {HTMLElement} a <section id="versions"> (the Versions box and the link fan's "↓"
+ *   links jump here), with a short note instead of the table when there are no versions.
+ */
+function relatedTable(snap, item, items) {
+  const heading = h("h2", {}, "Versions: related editions and translations");
+  if (!item.related.length) {
+    return h("section", { id: "versions" }, heading,
+      h("p", { class: "quiet" }, "None recorded yet. Other editions and languages not yet checked."));
+  }
+  const name = (f) => `${f.title}${f.year ? `, ${f.year}` : ""}`;
+  const row = (f) => h("tr", {},
+    h("td", {}, h("a", { href: `work.html?key=${encodeURIComponent(f.key)}` }, name(f))),
+    h("td", {}, [TYPE_LABELS[f.type] || f.type, f.year].filter(Boolean).join(", ")),
+    h("td", {}, f.language || "Not recorded"),
+    h("td", {}, f.copies.length ? f.copies.map((c) => [extLink(c.url, ({ wayback: "Wayback", openlibrary: "Open Library" })[c.kind] || "archive.org"), " "]) : "None yet"),
+    h("td", {}, f.links.length ? f.links.map((l) => [extLink(l.url, l.title || l.kind), " "]) : "None"));
+  const outsideRow = (key) => h("tr", {},
+    h("td", {}, extLink(ZOTERO_ITEM(snap, key), `Zotero record ${key}`)),
+    h("td", { colspan: "4", class: "quiet" }, "Outside this collection: details on Zotero"));
+  return h("section", { id: "versions" }, heading,
+    h("table", {},
+      h("thead", {}, h("tr", {}, ["Edition", "Type, year", "Language", "Archive copy", "Other links"].map((t) => h("th", {}, t)))),
+      h("tbody", {}, item.related.map((k) => (items.has(k) ? row(items.get(k)) : outsideRow(k))))),
+    h("p", { class: "quiet" }, "Other editions and languages not yet checked."));
+}
+
+/**
+ * Work: one record, through the project's four questions: Wikipedia citations, Preservation,
+ * Convergence (the link fan) and Versions (the Related table).
+ */
 function renderWork(snap, main) {
   const items = byKey(snap);
   const item = items.get(param("key"));
@@ -565,47 +821,80 @@ function renderWork(snap, main) {
   document.title = `${item.title} · Explore Elinor`;
   const firstWay = snap.ways.find((w) => item.ways.includes(w.id));
   const citedIn = snap.ways.filter((w) => w.kind === "article" && item.ways.includes(w.id));
-  const forms = [item, ...item.related.map((k) => items.get(k)).filter(Boolean)];
-  const outside = item.related.filter((k) => !items.has(k));
-  const languages = [...new Set(forms.map((f) => f.language).filter(Boolean))];
-  const unrecorded = forms.filter((f) => !f.language).length;
-  const langText = [languages.join(", "), unrecorded ? `${unrecorded} with no language recorded` : ""].filter(Boolean).join("; ");
+  // Versions: the Related records (editions, translations); this record itself isn't counted.
+  const versions = item.related.map((k) => items.get(k)).filter(Boolean);
+  const nVersions = item.related.length;
+  const vOutside = nVersions - versions.length;
+  const languages = [...new Set(versions.map((f) => f.language).filter(Boolean))];
+  const unrecorded = versions.filter((f) => !f.language).length;
+  const langText = [languages.join(", "), unrecorded ? `${unrecorded} with no language recorded` : "",
+    vOutside ? `${vOutside} outside this collection` : ""].filter(Boolean).join("; ");
+  // Convergence: the links that all stand for this one record (the link fan's left column).
+  const links = recordLinks(item);
+  // Archive copies section: the original link first when it's an archive link, then the copies.
+  // Newer snapshots already list such an original among the copies (marked original: true by
+  // build_snapshot.py); the first line covers snapshots built before that rule.
+  const archived = [
+    ...(item.url && isArchiveUrl(item.url) && !item.copies.some((c) => c.url === item.url) ? [{ url: item.url, original: true }] : []),
+    ...item.copies.map((c) => ({ url: c.url, original: Boolean(c.original) || c.url === item.url })),
+  ];
 
-  const tile = (name, ...body) => h("div", { class: "card measure" }, h("h3", {}, name), body);
-  main.append(
+  // Ref numbers per article, from the same ref-list matches the article page's map uses
+  // (way.refs), so the two pages agree. Articles without a ref list have no numbers yet.
+  const citations = citedIn.map((w) => ({ way: w, refs: w.refs ? w.refs.filter((r) => r.item === item.key).map((r) => r.n) : null }));
+  const refTotal = citations.reduce((n, c) => n + (c.refs ? c.refs.length : 0), 0);
+
+  // body.flat(): h() flattens only one level, and a tile part may itself be a list (one line per article).
+  const tile = (name, ...body) => h("div", { class: "card measure" }, h("h3", {}, name), body.flat());
+  // fill, not main.append: append would print the null parts (no flags, no issue) as "null".
+  fill(main,
     h("p", { class: "crumbs" }, h("a", { href: "index.html" }, "Collection"),
       firstWay ? [" › ", h("a", { href: `article.html?id=${firstWay.id}` }, firstWay.name)] : null, " › ", item.title),
     item.flags.length ? h("p", {}, item.flags.map((f) => h("span", { class: "flag" }, f))) : null,
     h("h1", {}, item.title),
     h("p", { class: "quiet" }, [TYPE_LABELS[item.type] || item.type, item.year, item.creators, item.source].filter(Boolean).join(" · "),
       " · ", extLink(ZOTERO_ITEM(snap, item.key), "Zotero record")),
+    // The four questions, in order: where it's cited (the starting point), whether it's safe,
+    // how many paths converge on it, and what versions of it exist. See the README.
     h("div", { class: "grid-3" },
+      tile("Wikipedia citations",
+        citations.length
+          // The article name links to the exact revision the refs were collected from, since
+          // ref numbers shift as the live article is edited.
+          ? citations.map(({ way, refs }) => h("p", {}, "Cited in ",
+            revisionUrl(way) ? extLink(revisionUrl(way), `${way.name} (revision ${way.revision})`) : way.name,
+            refs && refs.length ? `: ref ${refs.join(", ")}` : h("span", { class: "quiet" }, refs ? " (no ref matched yet)" : " (ref numbers not listed yet)")))
+          : h("p", {}, "Not cited by an article in this collection"),
+        refTotal > 1 ? h("p", { class: "quiet" }, `${refTotal} citations resolve to this one record.`) : null),
       tile("Preservation", stateBadge(stateOf(item)),
         h("p", { class: "quiet" }, STATE_MEANINGS[stateOf(item)]),
         linkLine(item, snap.linksCheckedOn) ? h("p", {}, linkLine(item, snap.linksCheckedOn)) : null,
         WEB_TYPES.has(item.type) ? h("p", { class: "quiet" }, "A web source: the original can vanish.") : null),
-      tile("Resolution",
-        h("p", {}, citedIn.length ? `Cited in: ${citedIn.map((w) => w.name).join(", ")}` : "Not cited by an article in this collection"),
-        item.refs.length ? h("p", {}, `${item.refs.length > 1 ? `${item.refs.length} citations resolve here: ` : ""}ref ${item.refs.join(", ")}`) : null),
-      tile("Reach", h("p", {}, `${forms.length} form${forms.length > 1 ? "s" : ""} in the collection · ${langText}`))),
+      tile("Convergence",
+        links.length
+          ? [h("p", {}, `${links.length} link${links.length > 1 ? "s" : ""} stand${links.length > 1 ? "" : "s"} for this one work`),
+            h("p", { class: "quiet" }, links.map((l) => l.short).join(" · ")),
+            h("p", {}, h("a", { href: "#convergence" }, "See them converge ↓"))]
+          : h("p", { class: "quiet" }, "No URLs or attachments on this record yet.")),
+      tile("Versions",
+        nVersions
+          ? [h("p", {}, `${nVersions} related edition${nVersions > 1 ? "s" : ""} or translation${nVersions > 1 ? "s" : ""}`),
+            langText ? h("p", { class: "quiet" }, langText) : null,
+            h("p", {}, h("a", { href: "#versions" }, "See the versions ↓"))]
+          : h("p", { class: "quiet" }, "None recorded yet. Other editions and languages not yet checked."))),
+    linkFan(snap, item),
     hasIssue(item)
       ? h("section", { class: "issues" }, h("h2", {}, "Open issue: working notes"),
         item.notes && item.notes.length ? item.notes.map(noteBlock) : h("p", { class: "quiet" }, "No note yet; see the Zotero record."))
       : null,
     h("h2", {}, "Archive copies"),
-    item.copies.length
-      ? h("ul", {}, item.copies.map((c) => h("li", {}, extLink(c.url, c.title || c.url))))
+    // Plain full URLs here (the Convergence diagram shows each copy's descriptive title), and
+    // the original link too when it's itself on the Archive.
+    archived.length
+      ? h("ul", { class: "archive-urls" }, archived.map((a) => h("li", {}, extLink(a.url, a.url),
+        a.original ? h("span", { class: "quiet" }, " (original link)") : null)))
       : h("p", { class: "quiet" }, item.archiveChecked ? "No Archive copy found." : "Not checked yet: no archive pass has looked for a copy of this record."),
-    h("h2", {}, "Forms and copies"),
-    h("table", {},
-      h("thead", {}, h("tr", {}, h("th", {}, "Edition"), h("th", {}, "Language"), h("th", {}, "Archive copy"), h("th", {}, "Other links"))),
-      h("tbody", {}, forms.map((f) => h("tr", {},
-        h("td", {}, f === item ? `${f.title}${f.year ? `, ${f.year}` : ""} (this record)` : h("a", { href: `work.html?key=${encodeURIComponent(f.key)}` }, `${f.title}${f.year ? `, ${f.year}` : ""}`)),
-        h("td", {}, f.language || "Not recorded"),
-        h("td", {}, f.copies.length ? f.copies.map((c) => [extLink(c.url, ({ wayback: "Wayback", openlibrary: "Open Library" })[c.kind] || "archive.org"), " "]) : "None yet"),
-        h("td", {}, f.links.length ? f.links.map((l) => [extLink(l.url, l.title || l.kind), " "]) : "None"))))),
-    outside.length ? h("p", { class: "quiet" }, `${outside.length} related record(s) are outside this collection: see the Zotero record.`) : null,
-    h("p", { class: "quiet" }, "Other editions and languages not yet checked."),
+    relatedTable(snap, item, items),
     item.url ? h("p", {}, "Original: ", extLink(item.url, item.url)) : null,
   );
 }

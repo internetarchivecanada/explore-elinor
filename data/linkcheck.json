@@ -1537,6 +1537,13 @@
    "status": "live",
    "tried": "https://medium.com/amor-mundi"
   },
+  "https://mitpress.mit.edu/9780262516037/understanding-knowledge-as-a-commons/": {
+   "checked": "2026-12-02",
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://mitpress.mit.edu/9780262516037/understanding-knowledge-as-a-commons/"
+  },
   "https://monoskop.org/File:Arendt_Hannah_Der_Liebesbegriff_bei_Augustin_1929.pdf": {
    "code": 200,
    "note": "",
@@ -2226,6 +2233,20 @@
    "note": "",
    "status": "live",
    "tried": "https://www.rollingstone.com/tv-movies/tv-movie-reviews/transatlantic-netflix-european-rescue-committee-jews-nazis-world-war-2-holocaust-mary-jayne-gold-varian-fry-1234705148/"
+  },
+  "https://www.science.org/doi/10.1126/science.1172133": {
+   "checked": "2026-12-02",
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.science.org/doi/10.1126/science.1172133"
+  },
+  "https://www.science.org/doi/10.1126/science.1227725": {
+   "checked": "2026-12-02",
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.science.org/doi/10.1126/science.1227725"
   },
   "https://www.scribd.com/document/79857100/Hannah-Arendt-Aufklarung-und-Judenfrage-1932": {
    "code": 200,

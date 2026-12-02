@@ -1,9 +1,16 @@
 # Explore Elinor: a study in reusable citations for the knowledge commons
 
 **Please note that this mostly Claude creation is under active development and is not meant to be referenced or used.** 
-This static website explores the Zotero collection "Elinor - under construction" (group "Wiki ReCite"): how
-safe its citations are, whether they resolve to one work, and how far each work reaches into
-editions and translations. Four English Wikipedia articles (Elinor Ostrom, Hannah Arendt,
+This static website explores the Zotero collection "Elinor - under construction" (group "Wiki ReCite")
+through four questions about each work:
+
+1. **Wikipedia citations:** where is it cited? Which articles, and which footnotes in a fixed revision, point to it.
+2. **Preservation:** is it safe? Is there an Archive copy, and does the original link still work?
+3. **Convergence:** how many paths lead to this one work? The URLs and identifiers (original
+   link, DOI, Archive copies, OpenAlex, Wikidata…) that all stand for the same citation.
+4. **Versions:** what else stands in for it? Close editions and translations of the same work.
+
+Four English Wikipedia articles (Elinor Ostrom, Hannah Arendt,
 Alan F. Westin, Amartya Sen) are the ways in. The data work (cleanup, linking, review) happens
 in Zotero; this repo holds the site and the script that snapshots its data.
 
@@ -19,9 +26,9 @@ on `main`. Every page shows an "Under development" ribbon.
 | Page | File | What it shows |
 |---|---|---|
 | Home | `docs/index.html` | The collection, and a way in per article plus "Beyond Wikipedia" (search is a small field in the menu bar of every page) |
-| Article | `docs/article.html?id=ostrom` | The preservation map: one tile per reference in article order (Ostrom), or per item (others) |
+| Article | `docs/article.html?id=ostrom` | The preservation map: one tile per reference in article order (Ostrom), or per item (others); a selected tile's record box shows its links at a glance (e.g. Original · DOI · Wayback · OpenAlex · medra.org) beside a small link-fan icon |
 | Browse | `docs/browse.html` | Card catalog with search and filters (way in, Archive copy, type, language, flags); filters live in the URL |
-| Work | `docs/work.html?key=KEY` | One record: preservation, resolution (which refs cite it), reach (its Related forms) |
+| Work | `docs/work.html?key=KEY` | One record, through the four questions: a box each for Wikipedia citations (articles, linked to the exact revision, and ref numbers from the same matches as the map), Preservation, Convergence and Versions; then the Convergence diagram (many-to-one lines from every link that stands for the record: original URL, DOI, Archive copies, attachments) and the Versions table (related editions and translations, with type, year, language and copies) |
 | About | `docs/about.html` | Development warning, link to ReCite, where the data comes from |
 
 All page code is in `docs/assets/app.js`; styles in `docs/assets/style.css`.
@@ -56,7 +63,8 @@ python3 scripts/build_snapshot.py
   tile detail and the work page show the notes in full. An `ISSUE` record that isn't tagged to
   an article only shows on its work page and through Browse's Flags filter.
 - Archive-copy status: "Archive copy" (a Wayback, archive.org or Open Library attachment; Open
-  Library is the Internet Archive's book catalogue, so a book there counts), "No copy found"
+  Library is the Internet Archive's book catalogue, so a book there counts; an original URL that
+  is itself on the Archive counts too, listed first and marked `original`), "No copy found"
   (an archive pass looked and found none), or "Not checked yet" (no archive pass for that way
   in). Set `archiveChecked: True` on a way in `WAYS` once its archive pass is done; today only
   Ostrom has it.

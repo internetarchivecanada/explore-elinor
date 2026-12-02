@@ -5,7 +5,8 @@ an Archive copy (see docs/assets/app.js, stateOf). This script answers the first
 item URLs from docs/data/snapshot.json, asks each host once, and writes data/linkcheck.json.
 scripts/build_snapshot.py then folds those results into the snapshot. Run it, then rebuild:
 
-    python3 scripts/check_links.py
+    python3 scripts/check_links.py          # every URL again
+    python3 scripts/check_links.py --new    # only URLs not checked before; keeps the rest
     python3 scripts/build_snapshot.py
 
 Read-only and polite: GET requests only (no cookies, no forms), a generic User-Agent, a few
@@ -25,6 +26,7 @@ import datetime
 import json
 import os
 import socket
+import sys
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -76,22 +78,37 @@ def check(url):
 
 
 def main():
-    """Check every distinct item URL in the snapshot and write data/linkcheck.json."""
+    """Check the item URLs in the snapshot and write data/linkcheck.json.
+
+    With --new, only URLs missing from the existing data/linkcheck.json are checked (e.g. after
+    a Zotero edit changed a record's URL). Earlier results and the file's overall date are kept;
+    each new result carries its own "checked" date, which the site shows for that link.
+    Without it, every URL is checked again and the file is replaced.
+    """
+    only_new = "--new" in sys.argv[1:]
+    today = datetime.date.today().isoformat()
     with open(SNAPSHOT) as f:
         snap = json.load(f)
     urls = sorted({i["url"] for i in snap["items"] if i["url"].startswith(("http://", "https://"))})
-    results = {}
+    results, checked = {}, today
+    if only_new and os.path.exists(OUT):
+        with open(OUT) as f:
+            old = json.load(f)
+        results, checked = old["results"], old["checked"]
+        urls = [u for u in urls if u not in results]
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
         for url, res in zip(urls, pool.map(check, urls)):
-            results[url] = res
-    out = {"checked": datetime.date.today().isoformat(), "results": results}
+            results[url] = {**res, "checked": today} if only_new else res
+    if only_new:
+        print("checked: " + "; ".join(f"{u} -> {results[u]['status']}" for u in urls))
+    out = {"checked": checked, "results": results}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(out, f, ensure_ascii=False, indent=1, sort_keys=True)
     counts = {}
     for r in results.values():
         counts[r["status"]] = counts.get(r["status"], 0) + 1
-    print(f"{len(urls)} URLs: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) +
+    print(f"{len(urls)} URLs checked; all {len(results)} results: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) +
           f"; written to {os.path.relpath(OUT, REPO)}")
 
 

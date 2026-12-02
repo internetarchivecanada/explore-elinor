@@ -290,6 +290,14 @@ def build(raw, version, linkcheck=None):
             # Open Library is the Internet Archive's book catalogue, so a book there counts as
             # an Archive copy, like a Wayback snapshot or an archive.org item.
             (copies if kind in ("wayback", "archive", "openlibrary") else links).append(entry)
+        # An original URL that is itself on the Archive (e.g. an archive.org book) is an Archive
+        # copy too, even with nothing attached (user's rule, 2026-12-02). It goes first, marked
+        # "original" so the site can label it.
+        original = d.get("url") or ""
+        if (original.startswith(("https://", "http://"))
+                and classify_link(original) in ("wayback", "archive", "openlibrary")
+                and all(c["url"] != original for c in copies)):
+            copies.insert(0, {"kind": classify_link(original), "url": original, "title": "Original link", "original": True})
         rel = d.get("relations", {}).get("dc:relation") or []
         rel = [rel] if isinstance(rel, str) else rel
         lang = (d.get("language") or "").strip()
@@ -328,6 +336,9 @@ def build(raw, version, linkcheck=None):
             # "live" | "gone" | "unknown"; the code and note explain an unknown on the work page.
             items[-1]["link"] = {"status": check["status"], "code": check.get("code"),
                                  "note": check.get("note") or ""}
+            # Set only for URLs checked later than the rest (check_links.py --new).
+            if check.get("checked"):
+                items[-1]["link"]["checked"] = check["checked"]
 
     by_key = {i["key"]: i for i in items}
     ways = []
