@@ -10,8 +10,8 @@ through four questions about each work:
    link, DOI, Archive copies, OpenAlex, Wikidata…) that all stand for the same citation.
 4. **Versions:** what else stands in for it? Close editions and translations of the same work.
 
-Four English Wikipedia articles (Elinor Ostrom, Hannah Arendt,
-Alan F. Westin, Amartya Sen) are the ways in. The data work (cleanup, linking, review) happens
+The site starts from a few Wikipedia articles (Elinor Ostrom as the first), plus works found
+on archive.org that no article cites yet. The data work (cleanup, linking, review) happens
 in Zotero; this repo holds the site and the script that snapshots its data.
 
 **Status (2026-11-23):** first working version of all five pages, under active development.

@@ -221,16 +221,6 @@ function articles(snap) {
   return snap.ways.filter((w) => w.kind === "article");
 }
 
-/** Spell out small counts ("four articles"); larger ones stay as digits. */
-function numberWord(n) {
-  return ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || String(n);
-}
-
-/** Join names as "A, B and C". */
-function listNames(names) {
-  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-}
-
 /** Index items by Zotero key. */
 function byKey(snap) {
   return new Map(snap.items.map((i) => [i.key, i]));
@@ -295,7 +285,7 @@ function renderHome(snap, main) {
     h("section", { class: "hero" },
       h("h1", {}, "Explore Elinor: a study in reusable citations for the knowledge commons"),
       h("p", { class: "quiet" },
-        `${snap.items.length} items behind ${numberWord(articles(snap).length)} Wikipedia articles, and beyond them. Where are they cited, are they safe, do their links converge on one work, and what versions exist?`)),
+        `The citations behind a few Wikipedia articles, and beyond them. Where are they cited, are they safe, do their links converge on one work, and what versions exist?`)),
     h("section", {}, h("h2", {}, "Start from a Wikipedia article"), h("div", { class: "grid-4" }, cards)),
     h("section", { class: "browse-by" }, h("span", { class: "quiet" }, "Or browse by "),
       chip("Archive copy", "browse.html?copy=copy"), chip("Type", "browse.html#filters"),
@@ -903,11 +893,6 @@ function renderWork(snap, main) {
 function renderAbout(snap) {
   const slot = document.getElementById("snapshot-facts");
   if (slot) slot.replaceChildren(`Counts come from a snapshot of the Zotero library as of ${snap.asOf} (library version ${snap.libraryVersion}): ${snap.items.length} items in the collection.`);
-  const ways = document.getElementById("ways-in");
-  if (ways) {
-    const names = articles(snap).map((w) => w.name);
-    ways.replaceChildren(`The site starts from ${numberWord(names.length)} English Wikipedia articles (${listNames(names)}), plus works found on archive.org that no article cites yet.`);
-  }
 }
 
 /** Entry point: load data, draw chrome, then the page named by <body data-page>. */
