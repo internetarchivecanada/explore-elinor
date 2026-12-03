@@ -15,13 +15,23 @@
   --accent-mid: #a8c5f0;
   --warn: #f0a500;
   --warn-soft: #fdf1d6;
-  /* Preservation-map status colours, from the original sketch's palette: green archived,
-     amber at risk, red lost (--st-copy blue is unused for now). Tiles tint the background
-     with 16% of each (see .tile-*). */
-  --st-live: #2e8540;
-  --st-copy: #2a6fd6;
-  --st-none: #e0a100;
-  --st-gone: #d0393e;
+  /* Status colours, colour-blind safe (Okabe-Ito hues; user's ask, 2026-12-03). Checked with
+     a colour-blindness simulation (OKLab ΔE under protanopia/deuteranopia, as in the dataviz
+     skill): every pair that shares a view passes, in both themes. The old green/red pair
+     failed for red-green colour blindness. Colour is never the only signal: at-risk tiles
+     are striped, gone links carry a ✕, and Link History lanes are labelled.
+       --st-archived  bluish green  has an Archive copy (tiles, convergence lines, gauge)
+       --st-live      blue          the original link works (user: "blue = live link")
+       --st-moved     pink          redirected elsewhere (Link History)
+       --st-none      amber         at risk / sent home or parked
+       --st-gone      vermillion    link gone, lost
+       --st-unknown   light grey    couldn't tell (recessive on purpose) */
+  --st-archived: #009e73;
+  --st-live: #0072b2;
+  --st-moved: #cc79a7;
+  --st-none: #e69f00;
+  --st-gone: #d55e00;
+  --st-unknown: #c4c3bb;
   --radius: 8px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--ink);
@@ -40,10 +50,13 @@
     --accent-mid: #3c5f94;
     --warn: #e6a92a;
     --warn-soft: #3d3220;
-    --st-live: #5cc178;
-    --st-copy: #7eaaf0;
+    /* Dark-theme steps of the same hues, checked against this background. */
+    --st-archived: #2fbf8f;
+    --st-live: #5aa9e6;
+    --st-moved: #d98cbc;
     --st-none: #e6a92a;
-    --st-gone: #f07a7a;
+    --st-gone: #f2603f;
+    --st-unknown: #5c5b56;
   }
 }
 
@@ -126,103 +139,25 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 .state-web::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--warn); }
 .flag { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: var(--warn-soft); border: 1px solid var(--warn); font-size: 0.8rem; }
 
-/*
- * Article page: the preservation map, laid out as in the original sketch: ten numbered tiles
- * to a row, each with its status symbol, the legend in a row underneath, and the open issues in
- * the right column (when there are any). Tiles look like the sketch's
- * (a 16% tint of the status colour with a solid outline in it); the colour says only whether
- * there is an Archive copy: green archived, amber at risk, red lost.
- */
+/* Shared bits: breadcrumbs, the home card's "not checked yet" bar, button-styled links, working
+   notes (tile detail and work page). The article page's own rules are under "Article page"
+   further down (.v2-*). */
 .crumbs { font-size: 0.9rem; }
-.headline { font-size: 1.25rem; margin: 0.8em 0 0.2em; }
-/* Right column: the open-issues panel, wide enough for a line of note text */
-.map { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; margin: 20px 0; }
-.map-full { grid-template-columns: minmax(0, 1fr); }
-/* Both columns open with a title in the same style ("Preservation status", "Open issues"),
-   so the two line up; the top margin sits on the grid instead. */
-.map { margin-top: 1.2em; }
-.column-title { font-size: 1.35rem; margin: 0 0 6px; line-height: 1.3; }
-.map .headline { margin-top: 0; font-weight: 600; }
-.map .tiles { margin-top: 16px; }
-.tiles { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
-.tiles-small { grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
-.tile {
-  position: relative; height: 52px; font: inherit; font-size: 0.95rem; color: var(--ink);
-  border-radius: 6px; border: 1.5px solid var(--line); background: var(--bg); cursor: pointer; padding: 0;
-  white-space: nowrap;
-}
-.tiles-small .tile { height: 30px; font-size: 0.62rem; border-radius: 4px; }
-.tile .sym { margin-left: 2px; }
-.tile-archived, .swatch.tile-archived { background: color-mix(in srgb, var(--st-live) 16%, var(--bg)); border-color: var(--st-live); }
-.tile-atrisk, .swatch.tile-atrisk { background: color-mix(in srgb, var(--st-none) 16%, var(--bg)); border-color: var(--st-none); }
-.tile-lost, .swatch.tile-lost { background: color-mix(in srgb, var(--st-gone) 16%, var(--bg)); border-color: var(--st-gone); }
-/* Original link gone: a heavy red ✖ in the tile's top-left corner (the web-source dot is top-right).
-   The heavy glyph, not the thin ✕ of the Lost state, so it reads at this small size. */
-.gone-mark { position: absolute; top: 3px; left: 4px; font-size: 0.8rem; line-height: 1; color: var(--st-gone); font-weight: 900; }
-.tiles-small .gone-mark { top: 1px; left: 2px; font-size: 0.6rem; }
-.gone-mark.static { position: static; display: inline-block; margin: 0 8px 0 2px; font-size: 0.95rem; }
-/* Not checked yet: neutral grey, so it doesn't read as "at risk" */
-.tile-unchecked, .swatch.tile-unchecked { background: var(--soft); border-color: var(--line); color: var(--quiet); }
 .bar-unchecked { background: repeating-linear-gradient(45deg, var(--soft) 0 6px, transparent 6px 12px); }
-.tile-unmatched, .swatch.tile-unmatched { background: var(--bg); border-color: var(--line); border-style: dashed; color: var(--quiet); }
-.tile:hover { filter: brightness(0.96); }
-.tile[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 1px; }
-.web-dot { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
-.tiles-small .web-dot { top: 2px; right: 2px; width: 4px; height: 4px; }
-.web-dot.static { position: static; display: inline-block; margin: 0 10px 0 4px; }
-
-/*
- * Open issues (records tagged ISSUE): a "!" in the tile's bottom-right corner (the other
- * corners hold the gone mark and the web dot), the right-hand sidebar with a toggle that dims
- * every other tile, and working notes in the detail card and on the work page.
- */
-.issue-mark {
-  position: absolute; bottom: 2px; right: 3px; min-width: 12px; height: 12px; padding: 0 2px;
-  border-radius: 6px; background: var(--ink); color: var(--bg); font-size: 0.6rem; font-weight: 700; line-height: 12px;
-}
-.tiles-small .issue-mark { bottom: 1px; right: 1px; min-width: 8px; height: 8px; font-size: 0.45rem; line-height: 8px; padding: 0 1px; }
-.issue-mark.static { position: static; display: inline-block; margin: 0 8px 0 2px; text-align: center; }
-.tiles.issues-only .tile:not(.has-issue) { opacity: 0.2; }
-.issues-panel { border-left: 1px solid var(--line); padding-left: 20px; }
-.issues-panel .column-title { margin-bottom: 10px; }
-.issues-panel ol { list-style: none; padding: 0; margin: 12px 0 0; }
-.issues-panel li { border-left: 3px solid var(--ink); padding: 2px 0 2px 10px; margin: 0 0 14px; font-size: 0.88rem; }
-.issues-panel li p { margin: 0.15em 0; overflow-wrap: anywhere; }
-.issue-title { font-weight: 600; }
-.issue-title a { color: var(--ink); }
-/* Keep each note to three lines in the sidebar; the work page has the rest */
-.issue-note { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.toggle { font: inherit; font-size: 0.9rem; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); cursor: pointer; }
-.toggle[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .linklike { font: inherit; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .note { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 8px 0; }
 .note p { margin: 0.3em 0; overflow-wrap: anywhere; }
 .note-date { font-size: 0.85rem; }
-/* Legend: one wrapping row under the tiles */
-.legend { margin-top: 14px; }
-.legend ul { list-style: none; padding: 0; margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 0.9rem; }
-.legend li { margin: 0; }
-.legend p { font-size: 0.85rem; margin: 0.4em 0; }
-.swatch { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -4px; border-radius: 4px; border: 1.5px solid; }
-.detail { margin: 16px 0; }
-.detail p { margin: 0.4em 0; }
-.detail .card-links a { margin-right: 16px; }
-/* A matched record's box has two parts: details, and its links at a glance on the right
-   (app.js linkSummary). :has() so the placeholder and unmatched-ref boxes stay one column. */
-.detail:has(.detail-links) { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 20px; }
+/* A selected tile's links at a glance, right of its details (app.js linkSummary). */
 .detail-links { border-left: 1px solid var(--line); padding-left: 16px; font-size: 0.85rem; }
 .fan-icon-link { display: flex; align-items: center; gap: 8px; }
 .fan-icon { width: 40px; height: 24px; flex: none; }
 .fan-icon-dot { fill: var(--ink); }
 .link-chips { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .link-chips li { margin: 0; padding: 1px 7px; border: 1px solid var(--line); border-left-width: 3px; border-radius: 4px; font-size: 0.8rem; }
+/* Narrow screens: a tile's links-at-a-glance drop below its details. */
 @media (max-width: 720px) {
-  .map { grid-template-columns: 1fr; }
-  .issues-panel { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 12px; }
-  .detail:has(.detail-links) { grid-template-columns: 1fr; }
   .detail-links { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 12px; }
-  .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .tiles-small { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 }
 
 /* Browse */
@@ -258,20 +193,22 @@ td a { margin-right: 8px; }
 .fan-title { font-weight: 600; overflow-wrap: anywhere; }
 .fan figcaption { grid-column: 1 / -1; font-size: 0.85rem; margin-top: 8px; }
 /* Tones: the line and the row's left edge share a colour; the row's label says the same in words. */
-.fan-line.fan-copy { stroke: var(--st-live); stroke-width: 2; }
-.fan-line.fan-live { stroke: var(--quiet); }
+/* Archive copies bluish green, a working original blue ("blue = live link"), a gone one
+   vermillion and dashed (the dash is the colour-free signal). */
+.fan-line.fan-copy { stroke: var(--st-archived); stroke-width: 2; }
+.fan-line.fan-live { stroke: var(--st-live); }
 .fan-line.fan-gone { stroke: var(--st-gone); stroke-dasharray: 5 4; }
 /* Anything on the Archive gets a grey-green background in the diagram (.fan-on-archive, which
    also covers an original link on archive.org); the record box's chips (li.fan-copy) share it. */
-li.fan-copy { border-left-color: var(--st-live); }
-li.fan-copy, li.fan-on-archive { background: color-mix(in srgb, var(--st-live) 12%, var(--soft)); }
-li.fan-live { border-left-color: var(--quiet); }
+li.fan-copy { border-left-color: var(--st-archived); }
+li.fan-copy, li.fan-on-archive { background: color-mix(in srgb, var(--st-archived) 12%, var(--soft)); }
+li.fan-live { border-left-color: var(--st-live); }
 li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 @media (max-width: 720px) { .fan { grid-template-columns: minmax(0, 1fr) 2.5rem minmax(7rem, 10rem); } }
 
 /* Link History (work page, under Convergence; app.js historyTimeline). The band and markers use
-   the preservation colours: green working, blue redirected (--st-copy), amber sent home or
-   parked, red broken. Each state is also said in words (legend, event list, tooltips). */
+   the status colours: blue working (--st-live), pink redirected (--st-moved), amber sent home
+   or parked, vermillion broken. Each state is also said in words (legend, event list, tooltips). */
 .link-history { margin: 8px 0 24px; }
 .link-history h3 { font-size: 1.05rem; margin-top: 1em; }
 .lh-scroll { overflow-x: auto; }
@@ -307,7 +244,7 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 .lh-grid { stroke: var(--soft); stroke-width: 1; }
 .lh-axis { font-size: 13px; fill: var(--quiet); }
 .lh-band.lh-live, .lh-dot.lh-live, .lh-today.lh-live, .lh-swatch.lh-live, .lh-tick.lh-live { fill: var(--st-live); background: var(--st-live); }
-.lh-band.lh-moved, .lh-dot.lh-moved, .lh-swatch.lh-moved, .lh-tick.lh-moved { fill: var(--st-copy); background: var(--st-copy); }
+.lh-band.lh-moved, .lh-dot.lh-moved, .lh-swatch.lh-moved, .lh-tick.lh-moved { fill: var(--st-moved); background: var(--st-moved); }
 .lh-band.lh-warn, .lh-dot.lh-warn, .lh-swatch.lh-warn, .lh-tick.lh-warn { fill: var(--st-none); background: var(--st-none); }
 .lh-band.lh-gone, .lh-dot.lh-gone, .lh-today.lh-gone, .lh-swatch.lh-gone, .lh-tick.lh-gone { fill: var(--st-gone); background: var(--st-gone); }
 .lh-dot.lh-quiet, .lh-today.lh-quiet, .lh-tick.lh-quiet { fill: var(--quiet); }
@@ -331,3 +268,114 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 /* About */
 .notice { border: 2px solid var(--warn); background: var(--warn-soft); border-radius: var(--radius); padding: 14px 18px; margin: 16px 0 24px; }
 .notice p { margin: 0.3em 0; }
+
+/* Article page (article.html, renderArticle): after the "Are Her Wikipedia Sources Safe?"
+   sketch. Serif headings, a subject card over a tinted score band, spotlight chips, and tiles
+   whose border style says web source (dashed) or not (solid). The "v2-" prefix is from the
+   trial that preceded it (2026-12-03). System serif fonts only: the CSP allows no web fonts. */
+.v2-serif { font-family: Georgia, "Times New Roman", serif; font-weight: 700; }
+.v2-kicker { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.72rem; color: var(--quiet); margin: 18px 0 8px; }
+.v2-hero { padding: 0; overflow: hidden; border-radius: 12px; box-shadow: 0 1px 3px rgb(0 0 0 / 6%); }
+.v2-subject { padding: 18px 22px 14px; }
+.v2-subject h1 { font-size: 1.7rem; margin: 0 0 2px; }
+.v2-subject p { margin: 0.4em 0; }
+.v2-badge { display: inline-block; font-size: 0.72rem; padding: 1px 8px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); }
+.v2-score { display: flex; gap: 22px; align-items: center; padding: 16px 22px; border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--st-archived) 7%, var(--bg)); }
+.v2-score p { margin: 0.3em 0; }
+.v2-gauge { flex: 0 0 110px; text-align: center; }
+.gauge { width: 110px; display: block; }
+.gauge path { fill: none; stroke-width: 9; }
+.gauge-ok { stroke: var(--st-archived); }
+.gauge-risk { stroke: var(--st-none); }
+.gauge-needle { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+.gauge-hub { fill: var(--ink); }
+.v2-pct { font-size: 1.7rem; font-weight: 700; margin: -6px 0 0 !important; }
+.v2-headline { font-size: 1.35rem; margin: 0 0 0.3em !important; }
+/* Coloured numbers are mixed toward the ink so they stay readable as text (the raw hues are
+   for marks, not type). */
+.v2-ok { color: color-mix(in srgb, var(--st-archived) 80%, var(--ink)); }
+.v2-risk { color: color-mix(in srgb, var(--st-none) 70%, var(--ink)); }
+.v2-section { font-size: 1.5rem; font-weight: 400; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.v2-hint { font-size: 0.85rem; font-weight: 600; margin: 8px 0; }
+.v2-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.v2-chip { font: inherit; font-size: 0.82rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); }
+.v2-chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.v2-chip-archived { border-color: var(--st-archived); background: color-mix(in srgb, var(--st-archived) 14%, var(--bg)); }
+.v2-chip-atrisk { border-color: var(--st-none);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--st-none) 26%, var(--bg)) 0 4px, color-mix(in srgb, var(--st-none) 8%, var(--bg)) 4px 9px); }
+.v2-chip-fragile { border-style: dashed; border-color: var(--quiet); }
+.v2-chip-dead { border: 2px solid var(--st-gone); }
+.v2-chip-live { border: 2px solid var(--st-live); }
+/* Tiles carry three facts, each in its own channel and none by colour alone:
+     fill          Archive copy? bluish green = yes; amber + stripes = at risk
+     border colour original link: blue works, vermillion gone (+ ✕ badge), light grey couldn't tell
+     border style  kind of source: dashed web, solid anything else (book, journal…)
+   Text stays in ink tones; the colours are for marks. */
+.v2-tiles { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 9px; }
+@media (max-width: 700px) { .v2-tiles { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+/* Long lists (Arendt: 325): smaller squares, more to a row. */
+.v2-tiles-small { grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 4px; }
+.v2-tiles-small .v2-tile { font-size: 0.6rem; border-width: 1.5px; border-radius: 4px; }
+.v2-tiles-small .v2-gone-badge { width: 10px; height: 10px; line-height: 10px; font-size: 0.5rem; top: -5px; right: -5px; }
+.v2-tiles-small .v2-issue-dot { width: 6px; height: 6px; right: -3px; bottom: -3px; }
+@media (max-width: 700px) { .v2-tiles-small { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+.v2-tile { position: relative; aspect-ratio: 1; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+  border-radius: 6px; border: 2.5px solid var(--st-unknown); background: var(--soft); color: var(--ink); transition: opacity 0.15s; }
+/* Legend swatches are mini tiles: declared before the state rules so those can restyle them. */
+.v2-swatch { position: relative; display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 2.5px solid var(--st-unknown); background: var(--soft); }
+.v2-swatch .v2-gone-badge { position: absolute; top: -6px; right: -6px; width: 11px; height: 11px; font-size: 0.5rem; line-height: 11px; text-align: center; }
+.v2-archived { background: color-mix(in srgb, var(--st-archived) 22%, var(--bg)); }
+.v2-atrisk { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--st-none) 32%, var(--bg)) 0 4px, color-mix(in srgb, var(--st-none) 10%, var(--bg)) 4px 9px); }
+/* Lost (no copy and the original is gone): vermillion stripes, so it isn't mistaken for at risk. */
+.v2-lost { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--st-gone) 30%, var(--bg)) 0 4px, color-mix(in srgb, var(--st-gone) 8%, var(--bg)) 4px 9px); }
+/* Not checked yet / not matched (a Beyond set's stragglers, an unmatched ref): plain, no fill. */
+.v2-unchecked, .v2-unmatched { background: var(--bg); color: var(--quiet); }
+/* An article with no archive pass yet (Arendt, Westin): numbers and border style only, no
+   colour at all (user's call, 2026-12-03), since colour would claim a check nobody has made. */
+.v2-unprocessed .v2-tile { background: var(--bg); border-color: var(--line); }
+.v2-web { border-style: dashed; }
+.v2-link-live { border-color: var(--st-live); }
+.v2-link-gone { border-color: var(--st-gone); }
+.v2-gone-badge { position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--st-gone); color: #fff; font-size: 0.8rem; line-height: 16px; text-align: center; border: 2px solid var(--bg); box-sizing: content-box; }
+.v2-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin: 12px 0 4px; font-size: 0.8rem; color: var(--quiet); }
+.v2-legend li { display: flex; align-items: center; gap: 6px; }
+.v2-tile:hover { filter: brightness(0.96); }
+.v2-tile[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.v2-tile.dim { opacity: 0.18; }
+.v2-issue-dot { position: absolute; right: -4px; bottom: -4px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--quiet); border: 2px solid var(--bg); }
+.v2-issue-dot.static { position: static; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.v2-issue-note { font-size: 0.8rem; color: var(--quiet); margin: 14px 0 4px; display: block; }
+.v2-issue-note.linklike { text-decoration: none; }
+.v2-issue-note .v2-show { color: var(--accent); text-decoration: underline; }
+.v2-issue-note[aria-expanded="true"] { color: var(--ink); }
+/* The open-issues list: short lines, no note text (that's on the tile's detail, folded). */
+.v2-issues { margin: 4px 0 12px; padding: 10px 14px; border-left: 3px solid var(--quiet); background: var(--soft); border-radius: 0 8px 8px 0; font-size: 0.88rem; }
+.v2-issues ul { list-style: none; padding: 0; margin: 0 0 6px; }
+.v2-issues li { margin: 4px 0; }
+.v2-issues p { margin: 4px 0 0; font-size: 0.8rem; }
+.v2-issue-refs { font-weight: 600; }
+/* Tile detail: an open issue as a calm callout, working notes folded away. */
+.v2-callout { margin: 10px 0; padding: 8px 12px; border-radius: 8px; background: var(--soft); }
+.v2-callout p { margin: 0.2em 0; }
+.v2-callout summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; }
+.v2-browse { margin: 8px 0 0; }
+.v2-key-note { font-size: 0.8rem; margin: 2px 0 8px; }
+.v2-detail { margin: 16px 0; border-radius: 12px; }
+.v2-detail:has(.detail-links) { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 20px; }
+.v2-detail p { margin: 0.4em 0; }
+.v2-detail .card-links a { margin-right: 16px; }
+.v2-detail-title { font-size: 1.1rem; margin: 0 0 4px; }
+.v2-ref { display: inline-block; font-size: 0.8rem; padding: 2px 9px; margin-right: 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); vertical-align: middle; }
+.v2-pill { display: inline-block; font-size: 0.78rem; padding: 2px 10px; margin-right: 6px; border-radius: 999px; border: 1px solid var(--line); }
+.v2-pill-archived { border-color: var(--st-archived); background: color-mix(in srgb, var(--st-archived) 14%, var(--bg)); }
+.v2-pill-archived::before { content: "● "; color: var(--st-archived); }
+.v2-pill-atrisk, .v2-pill-lost { border-color: var(--st-none); background: var(--warn-soft); }
+.v2-pill-web { border-style: dashed; }
+.v2-pill-live { border: 2px solid var(--st-live); }
+.v2-pill-dead { border: 2px solid var(--st-gone); }
+@media (max-width: 700px) { .v2-score { flex-direction: column; align-items: flex-start; } .v2-detail:has(.detail-links) { display: block; } }

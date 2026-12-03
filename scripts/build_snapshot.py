@@ -63,7 +63,7 @@ WAYS = [
      "wikiTitle": "Amartya_Sen", "revision": "1384153814", "revisionDate": "2026-11-06",
      "revisionNote": "the revision live when the citations were collected (2026-11-23)"},
     # parent: the article whose home-page card a "beyond" card sits under; subject: whose works.
-    {"id": "beyond", "kind": "beyond", "name": "Beyond Wikipedia", "tag": "ArchivePass-20261113",
+    {"id": "beyond", "kind": "beyond", "name": "Beyond Wikipedia: Ostrom", "tag": "ArchivePass-20261113",
      "parent": "ostrom", "subject": "Ostrom"},
     {"id": "beyond-westin", "kind": "beyond", "name": "Beyond Wikipedia: Westin", "tag": "ArchivePass-Westin-20261203",
      "parent": "westin", "subject": "Westin"},

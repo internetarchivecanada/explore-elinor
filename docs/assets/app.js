@@ -6,8 +6,10 @@
  * (menu bar, "Under development" ribbon, footer) and then the page itself:
  *   home    - the collection, its questions, and its ways in (articles, and "beyond Wikipedia"
  *             cards under Ostrom's and Westin's)
- *   article - one way in, with the preservation map (?id=ostrom); a selected tile's record box
- *             shows its links at a glance beside a small link-fan icon
+ *   article - one way in as a source-preservation check (?id=ostrom): subject card with gauge
+ *             and headline, spotlight chips, one tile per reference (fill = Archive copy,
+ *             border = link check, dashed = web source), open issues folded away; a selected
+ *             tile's record box shows its links at a glance beside a small link-fan icon
  *   browse  - the card catalog with search and filters (?q=&way=&copy=&type=&lang=&flag=)
  *   work    - one record through the four questions, plus URL history where available: Wikipedia citations, Preservation,
  *             Convergence (link fan, then Link History: the cited address over time in the
@@ -264,6 +266,61 @@ function itemCountLabel(w) {
   return w.count ? `${w.count} items` : "TBD";
 }
 
+/**
+ * The body of a selected tile's detail card: what it cites, when Wikipedia accessed it, its
+ * copies, notes and next steps, with its links at a glance on the right (linkSummary). Used by
+ * the article page (renderArticle), which passes its own heading and gentleIssues.
+ * @param {Object} snap - the snapshot.
+ * @param {Object} way - the way in the tile belongs to.
+ * @param {{ref?: Object, item?: Object}} t - the tile: its Wikipedia ref (if in article order) and record.
+ * @param {{heading?: (Node|string)[], gentleIssues?: boolean}} [opts] - heading: replaces the
+ *   default "Ref N · Title" h3; gentleIssues: show an open issue as a short callout with the
+ *   working notes folded away, instead of a "Working notes" section.
+ * @returns {Node[]}
+ */
+function tileDetail(snap, way, t, opts = {}) {
+  const item = t.item;
+  const state = stateOf(item);
+  if (!item) {
+    return [
+      h("h3", {}, `Ref ${t.ref.n} · ${t.ref.title}`),
+      stateBadge(state),
+      h("p", {}, "This reference isn't matched to a Zotero record yet."),
+      h("p", {}, h("a", { href: `browse.html?q=${encodeURIComponent(t.ref.title)}` }, "Search the collection for it →"))];
+  }
+  const sameItem = t.ref ? way.refs.filter((r) => r.item === item.key && r.n !== t.ref.n).map((r) => r.n) : [];
+  // A date with no ref number applies to every ref of the item.
+  const dates = item.accessed.filter((a) => !t.ref || !a.refs.length || a.refs.includes(t.ref.n)).map((a) => a.date);
+  return [h("div", { class: "detail-main" },
+    opts.heading || [
+      h("h3", {}, t.ref ? `Ref ${t.ref.n} · ` : "", item.title),
+      h("p", { class: "quiet" }, [TYPE_LABELS[item.type] || item.type, item.source, item.year].filter(Boolean).join(" · ")),
+      h("p", {}, stateBadge(state), WEB_TYPES.has(item.type) ? h("span", { class: "state state-web" }, "Web source (fragile)") : null),
+      h("p", { class: "quiet" }, STATE_MEANINGS[state])],
+    linkLine(item, snap.linksCheckedOn) ? h("p", {}, linkLine(item, snap.linksCheckedOn)) : null,
+    dates.length ? h("p", {}, `Wikipedia accessed: ${[...new Set(dates)].join(", ")}`) : null,
+    item.copies.map((c) => h("p", {}, extLink(c.url, c.title || "Archive copy"))),
+    sameItem.length ? h("p", {}, `Same record as ref ${sameItem.join(", ")}: one work, several citations.`) : null,
+    item.flags.length ? h("p", {}, "Tagged: ", item.flags.map((f) => h("span", { class: "flag" }, f))) : null,
+    hasIssue(item) && opts.gentleIssues
+      // Trial page: a short callout, with the team's working notes folded away (they're written
+      // for the team, with raw DOIs and URLs, and overwhelmed newcomers on the article page).
+      ? h("div", { class: "v2-callout" },
+        h("p", {}, h("span", { class: "v2-issue-dot static", "aria-hidden": "true" }), "We're still checking this one."),
+        h("details", {}, h("summary", {}, "Show working notes"),
+          item.notes && item.notes.length ? item.notes.map(noteBlock) : h("p", { class: "quiet" }, "No note yet; see the Zotero record.")))
+      : hasIssue(item)
+        ? [h("h4", {}, "Working notes"),
+          item.notes && item.notes.length ? item.notes.map(noteBlock) : h("p", { class: "quiet" }, "No note yet; see the Zotero record.")]
+        : null,
+    h("p", { class: "card-links" },
+      h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, "Open work page →"),
+      extLink(ZOTERO_ITEM(snap, item.key), "Zotero record"),
+      // No copy yet: offer to make one. Save Page Now takes the original URL after /save/.
+      !item.copies.length && /^https?:\/\//.test(item.url) ? extLink(`https://web.archive.org/save/${item.url}`, "Save Page Now") : null)),
+  linkSummary(item)];
+}
+
 // ---------------------------------------------------------------------------------------------
 // Pages
 
@@ -320,187 +377,316 @@ function renderHome(snap, main) {
 }
 
 /**
- * Article (or "beyond Wikipedia") page with the preservation map: one tile per reference in
- * article order where a ref list exists, otherwise one tile per item.
+ * Who each article is about, for the subject card at the top of its article page. The summary
+ * is the opening of the Wikipedia article (CC BY-SA, hence the "From Wikipedia" badge and
+ * link). Static text: the pages' Content-Security-Policy keeps the site from calling Wikipedia
+ * at view time. Articles without an entry get a plain card (name and a link to the article).
+ */
+const SUBJECTS = {
+  ostrom: {
+    name: "Elinor Ostrom",
+    description: "American political economist (1933–2012)",
+    summary: "Elinor Claire \"Lin\" Ostrom was an American political scientist and political economist whose work was "
+      + "associated with New Institutional Economics and the resurgence of political economy. In 2009, she was awarded "
+      + "the Nobel Memorial Prize in Economic Sciences for her \"analysis of economic governance, especially the "
+      + "commons\", which she shared with Oliver E. Williamson; she was the first woman to win the prize.",
+    pronoun: "her",
+  },
+  // From the Wikipedia summary of revision 1368886387, the revision this site uses for Westin.
+  // "the" rather than a pronoun: the link reads "Read the full Wikipedia article".
+  westin: {
+    name: "Alan F. Westin",
+    description: "American academic (1929–2013)",
+    summary: "Alan Furman Westin was a Professor of Public Law & Government Emeritus, Columbia University, former "
+      + "publisher of Privacy & American Business, and former President of the Center for Social & Legal Research.",
+    pronoun: "the",
+  },
+  // From the Wikipedia summary of revision 1389440257 (2026-12-03), the current one when
+  // fetched; the citations were collected from revision 1386106467.
+  arendt: {
+    name: "Hannah Arendt",
+    description: "German, Jewish, and American historian and philosopher (1906–1975)",
+    summary: "Hannah Arendt was a German and American philosopher, political theorist, and public historian. "
+      + "She was one of the most influential political theorists of the twentieth century.",
+    pronoun: "the",
+  },
+  // From the Wikipedia summary of revision 1389284781 (2026-12-02), the current one when fetched.
+  sen: {
+    name: "Amartya Sen",
+    description: "Indian economist and Nobel laureate (born 1933)",
+    summary: "Amartya Kumar Sen is an Indian economist and philosopher. Sen has taught and worked in England and the "
+      + "United States since 1972. In 1998, he received the Nobel Prize in Economic Sciences for his contributions to "
+      + "welfare economics. He has also made major contributions to social choice theory, economic and social justice, "
+      + "economic theories of famines, decision theory, development economics, public health, and the measures of "
+      + "well-being of countries.",
+    pronoun: "the",
+  },
+};
+
+/**
+ * A half-circle gauge: the archived share in bluish green, the rest in amber, a needle at the share.
+ * @param {number} share - 0 to 1.
+ * @returns {SVGElement}
+ */
+function gauge(share) {
+  const r = 40, cx = 50, cy = 50;
+  // Angle runs from 180° (left, 0%) to 0° (right, 100%).
+  const at = (f) => [cx + r * Math.cos(Math.PI * (1 - f)), cy - r * Math.sin(Math.PI * (1 - f))];
+  const arc = (f0, f1) => { const [x0, y0] = at(f0), [x1, y1] = at(f1); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; };
+  const [nx, ny] = at(share);
+  return svgEl("svg", { viewBox: "0 0 100 56", class: "gauge", "aria-hidden": "true" },
+    share > 0 ? svgEl("path", { d: arc(0, share), class: "gauge-ok" }) : null,
+    share < 1 ? svgEl("path", { d: arc(share, 1), class: "gauge-risk" }) : null,
+    svgEl("line", { x1: cx, y1: cy, x2: cx + (nx - cx) * 0.8, y2: cy + (ny - cy) * 0.8, class: "gauge-needle" }),
+    svgEl("circle", { cx, cy, r: 2.5, class: "gauge-hub" }));
+}
+
+/**
+ * Article page (article.html?id=…): one way in, a Wikipedia article or a "Beyond Wikipedia"
+ * archive-pass set, as a source-preservation check. The layout follows the "Are Her Wikipedia
+ * Sources Safe?" sketch (user's screenshot; tried on a trial page, then made the article page
+ * for every way in, 2026-12-03): a subject card with the headline and gauge, spotlight chips,
+ * the tiles, open issues folded away, a drawn legend, and the selected tile's detail.
+ *
+ * Tiles carry three facts (see .v2-tile in style.css): fill = Archive copy, border colour = the
+ * original link's check, border style = web source (dashed) or not (solid). An article with no
+ * archive pass yet (Arendt, Westin) isn't processed: its tiles keep their number and border
+ * style but no colour, and only the chips that don't depend on the pass are offered. Beyond
+ * Wikipedia sets are archive-pass finds, so they're coloured like a processed article.
  */
 function renderArticle(snap, main) {
   const way = snap.ways.find((w) => w.id === param("id")) || snap.ways[0];
   const items = byKey(snap);
+  const subject = SUBJECTS[way.id];
+  const beyond = way.kind === "beyond";
+  const processed = beyond || way.archiveChecked;
   document.title = `${way.name} · Explore Elinor`;
-
-  // Tiles: refs in article order when we have them; else the way's items, by title.
+  // Tiles: refs in article order when we have a ref list (data/refs/*.tsv); else the way's items, by title.
   const tiles = way.refs
     ? way.refs.map((r) => ({ label: String(r.n), ref: r, item: items.get(r.item) }))
     : snap.items.filter((i) => i.ways.includes(way.id)).map((i, n) => ({ label: String(n + 1), item: i }));
-  const count = (s) => tiles.filter((t) => stateOf(t.item) === s).length;
   const unit = way.refs ? "references" : "items";
+  const rev = revisionUrl(way);
+  const parent = beyond ? snap.ways.find((w) => w.id === way.parent) : null;
 
-  const detail = h("div", { class: "card detail", "aria-live": "polite" },
-    h("p", { class: "quiet" }, "Select a tile to see its record."));
+  // Spotlight groups, in chip order. "Fragile" = born on the web. There is no "durable" chip
+  // (dropped 2026-12-03): books and journals aren't safe by kind (all four of Ostrom's at-risk
+  // refs are journal articles), and the solid tile border already marks "not a web source".
+  // `pass`: only offered once an archive pass has looked (the tiles show no colour before that).
+  const web = (t) => Boolean(t.item && WEB_TYPES.has(t.item.type));
+  const GROUPS = [
+    { id: "archived", label: "Archived", pass: true, test: (t) => stateOf(t.item) === "archived" },
+    { id: "atrisk", label: "At Risk", pass: true, test: (t) => ["atrisk", "lost"].includes(stateOf(t.item)) },
+    { id: "fragile", label: "Fragile Web Links", icon: "⏳", test: web },
+    { id: "live", label: "Live Links", pass: true, test: (t) => Boolean(t.item && t.item.link && t.item.link.status === "live") },
+    { id: "dead", label: "Dead Links", icon: "🪦", pass: true, test: (t) => linkGone(t.item) || stateOf(t.item) === "lost" },
+    { id: "issue", label: "Open issues", test: (t) => hasIssue(t.item), hidden: true },
+  ];
+  const n = (g) => tiles.filter(GROUPS.find((x) => x.id === g).test).length;
+  const on = new Set(); // spotlighted groups; empty = all
 
-  /** Fill the detail card for one tile: what it cites, when Wikipedia accessed it, its copies, next steps. */
-  function showTile(t, button) {
-    main.querySelectorAll(".tile[aria-pressed=true]").forEach((b) => b.setAttribute("aria-pressed", "false"));
-    button.setAttribute("aria-pressed", "true");
-    const item = t.item;
-    const state = stateOf(item);
-    if (!item) {
-      fill(detail,
-        h("h3", {}, `Ref ${t.ref.n} · ${t.ref.title}`),
-        stateBadge(state),
-        h("p", {}, "This reference isn't matched to a Zotero record yet."),
-        h("p", {}, h("a", { href: `browse.html?q=${encodeURIComponent(t.ref.title)}` }, "Search the collection for it →")));
-      return;
-    }
-    const sameItem = t.ref ? way.refs.filter((r) => r.item === item.key && r.n !== t.ref.n).map((r) => r.n) : [];
-    // A date with no ref number applies to every ref of the item.
-    const dates = item.accessed.filter((a) => !t.ref || !a.refs.length || a.refs.includes(t.ref.n)).map((a) => a.date);
-    // Two parts: the record's details, and on the right its links at a glance (linkSummary).
-    fill(detail, h("div", { class: "detail-main" },
-      h("h3", {}, t.ref ? `Ref ${t.ref.n} · ` : "", item.title),
-      h("p", { class: "quiet" }, [TYPE_LABELS[item.type] || item.type, item.source, item.year].filter(Boolean).join(" · ")),
-      h("p", {}, stateBadge(state), WEB_TYPES.has(item.type) ? h("span", { class: "state state-web" }, "Web source (fragile)") : null),
-      h("p", { class: "quiet" }, STATE_MEANINGS[state]),
-      linkLine(item, snap.linksCheckedOn) ? h("p", {}, linkLine(item, snap.linksCheckedOn)) : null,
-      dates.length ? h("p", {}, `Wikipedia accessed: ${[...new Set(dates)].join(", ")}`) : null,
-      item.copies.map((c) => h("p", {}, extLink(c.url, c.title || "Archive copy"))),
-      sameItem.length ? h("p", {}, `Same record as ref ${sameItem.join(", ")}: one work, several citations.`) : null,
-      item.flags.length ? h("p", {}, "Tagged: ", item.flags.map((f) => h("span", { class: "flag" }, f))) : null,
-      hasIssue(item)
-        ? [h("h4", {}, "Working notes"),
-          item.notes && item.notes.length ? item.notes.map(noteBlock) : h("p", { class: "quiet" }, "No note yet; see the Zotero record.")]
-        : null,
-      h("p", { class: "card-links" },
-        h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, "Open work page →"),
-        extLink(ZOTERO_ITEM(snap, item.key), "Zotero record"),
-        // No copy yet: offer to make one. Save Page Now takes the original URL after /save/.
-        !item.copies.length && /^https?:\/\//.test(item.url) ? extLink(`https://web.archive.org/save/${item.url}`, "Save Page Now") : null)),
-      linkSummary(item),
-    );
+  // The subject card: who the article is about (or what the set is), then the score band.
+  const hero = h("section", { class: "card v2-hero" },
+    h("div", { class: "v2-subject" },
+      h("h1", { class: "v2-serif" }, subject ? subject.name : way.name),
+      subject
+        ? [h("p", { class: "quiet" }, subject.description, " · ", h("span", { class: "v2-badge" }, "From Wikipedia")),
+          h("p", {}, subject.summary)]
+        : beyond
+          ? h("p", {}, "Works about ", parent ? h("a", { href: `article.html?id=${encodeURIComponent(parent.id)}` }, parent.name) : "this subject",
+            " found on archive.org by an archive pass, that no Wikipedia article cites.")
+          : null,
+      rev ? h("p", {}, h("a", { href: rev, target: "_blank", rel: "noopener" },
+        `Read ${subject ? subject.pronoun : "the"} full Wikipedia article →`)) : null));
+  const crumbs = h("p", { class: "crumbs" }, h("a", { href: "index.html" }, "Collection"), " › ", way.name);
+  const kicker = h("p", { class: "v2-kicker" }, "A source-preservation check");
+
+  // No records yet (Sen): say so instead of an empty grid and a "0 of 0" headline.
+  if (!tiles.length) {
+    hero.append(h("div", { class: "v2-score" }, h("div", {},
+      h("p", { class: "v2-headline v2-serif" }, "Items: TBD"),
+      h("p", { class: "quiet" }, "This article's citations aren't in the collection yet."))));
+    main.append(crumbs, kicker, hero);
+    return;
   }
 
-  const grid = h("div", { class: `tiles ${tiles.length > 100 ? "tiles-small" : ""}` },
-    tiles.map((t) => {
-      const state = stateOf(t.item);
-      const web = t.item && WEB_TYPES.has(t.item.type);
-      const name = t.ref ? `Ref ${t.ref.n}` : (t.item ? t.item.title : "");
-      // Lost tiles are already red, so the "original gone" mark goes only on archived ones.
-      const gone = linkGone(t.item) && state !== "lost";
-      const issue = hasIssue(t.item);
-      const button = h("button", {
-        class: `tile tile-${state}${issue ? " has-issue" : ""}`, type: "button", "aria-pressed": "false",
-        "aria-label": `${name}: ${STATES[state].label}${gone ? ", original link gone" : ""}${issue ? ", open issue" : ""}${web ? ", web source" : ""}`,
-        title: t.item ? t.item.title : (t.ref ? t.ref.title : ""),
-      }, `${t.label} `, h("span", { class: "sym", "aria-hidden": "true" }, STATES[state].symbol),
-      gone ? h("span", { class: "gone-mark", "aria-hidden": "true" }, "✖") : null,
-      issue ? h("span", { class: "issue-mark", "aria-hidden": "true" }, "!") : null,
-      web ? h("span", { class: "web-dot", "aria-hidden": "true" }) : null);
-      button.addEventListener("click", () => showTile(t, button));
-      t.button = button; // the open-issues table selects tiles through this
-      return button;
-    }));
+  const detail = h("div", { class: "card v2-detail", "aria-live": "polite" },
+    h("p", { class: "quiet" }, "Click any square for its details."));
+  const grid = h("div", { class: `v2-tiles${tiles.length > 100 ? " v2-tiles-small" : ""}${processed ? "" : " v2-unprocessed"}` });
+  const chips = h("div", { class: "v2-chips", role: "group", "aria-label": "Spotlight a group" });
 
-  // Legend in one row under the tiles: only the states that appear on this map.
-  const legend = h("div", { class: "legend" },
-    h("ul", {},
-      Object.keys(STATES).filter((s) => count(s)).map((s) =>
-        h("li", { title: STATE_MEANINGS[s] }, h("span", { class: `swatch tile-${s}`, "aria-hidden": "true" }), `${STATES[s].symbol} ${STATES[s].label}`)),
-      tiles.some((t) => linkGone(t.item) && stateOf(t.item) !== "lost")
-        ? h("li", { title: "The original link answered 404/410, or its site no longer exists" },
-          h("span", { class: "gone-mark static", "aria-hidden": "true" }, "✖"), "Original link gone")
-        : null,
-      tiles.some((t) => hasIssue(t.item))
-        ? h("li", { title: "Tagged ISSUE in Zotero: something we're working on or keeping track of" },
-          h("span", { class: "issue-mark static", "aria-hidden": "true" }, "!"), "Open issue")
-        : null,
-      h("li", {}, h("span", { class: "web-dot static", "aria-hidden": "true" }), "Web source (fragile)")),
-    h("p", { class: "quiet" }, way.refs ? "Each tile is one Wikipedia ref number." : "Each tile is one Zotero record, in title order."));
+  /** Dim tiles outside every spotlighted group (shift-click combines: a tile must be in all). */
+  function spotlight() {
+    for (const t of tiles) t.button.classList.toggle("dim", [...on].some((g) => !GROUPS.find((x) => x.id === g).test(t)));
+    for (const c of chips.querySelectorAll("button")) {
+      c.setAttribute("aria-pressed", String(c.dataset.group ? on.has(c.dataset.group) : !on.size));
+    }
+    // A chip click can clear the issue spotlight; keep the list's toggle in step.
+    if (issueList && !on.has("issue") && !issueList.hidden) {
+      issueList.hidden = true;
+      issueNote.setAttribute("aria-expanded", "false");
+      issueNote.querySelector(".v2-show").textContent = "Show them";
+    }
+  }
+  /** Click: spotlight only this group (or clear it); shift-click: add it to or drop it from the combination. */
+  function pick(id, shift) {
+    if (!id) on.clear();
+    else if (shift) { if (on.has(id)) on.delete(id); else on.add(id); }
+    else if (on.size === 1 && on.has(id)) on.clear();
+    else { on.clear(); on.add(id); }
+    spotlight();
+  }
 
-  // Open issues, in the right sidebar: one entry per record tagged ISSUE (a record
-  // cited twice lists both refs), most recently updated first. Clicking a ref selects its tile.
+  for (const t of tiles) {
+    const state = stateOf(t.item);
+    const gone = linkGone(t.item);
+    const issue = hasIssue(t.item);
+    // Border colour = the original link's check: live (blue), gone (vermillion + ×), else grey.
+    const link = t.item && t.item.link ? t.item.link.status : "unknown";
+    const linkWords = { live: ", original link works", gone: ", original link gone" }[link] || ", original link: couldn't tell";
+    const name = t.ref ? `Ref ${t.ref.n}` : (t.item ? t.item.title : "");
+    t.button = h("button", {
+      type: "button", "aria-pressed": "false",
+      class: `v2-tile${processed ? ` v2-${state} v2-link-${link}` : ""}${web(t) ? " v2-web" : ""}`,
+      "aria-label": `${name}: ${processed ? `${STATES[state].label}${linkWords}` : "archive copies not checked yet"}${web(t) ? ", web source" : ""}${issue ? ", open issue" : ""}`,
+      title: t.item ? t.item.title : (t.ref ? t.ref.title : ""),
+    }, t.label,
+    // "×" (U+00D7), not "✕": every font has it, so the badge never shows up empty.
+    processed && gone ? h("span", { class: "v2-gone-badge", "aria-hidden": "true" }, "×") : null,
+    issue ? h("span", { class: "v2-issue-dot", "aria-hidden": "true" }) : null);
+    t.button.addEventListener("click", () => {
+      grid.querySelectorAll("[aria-pressed=true]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+      t.button.setAttribute("aria-pressed", "true");
+      const s = stateOf(t.item);
+      const pill = { archived: "Safely archived", atrisk: "At risk", lost: "Lost", unchecked: "Not checked yet", unmatched: "Not matched yet" }[s];
+      fill(detail, tileDetail(snap, way, t, {
+        heading: t.item ? [
+          h("h3", { class: "v2-detail-title" }, t.ref ? h("span", { class: "v2-ref" }, `Ref ${t.ref.n}`) : null, t.item.title),
+          h("p", { class: "quiet" }, [TYPE_LABELS[t.item.type] || t.item.type, t.item.source, t.item.year].filter(Boolean).join(" · ")),
+          h("p", {}, h("span", { class: `v2-pill v2-pill-${s}`, title: STATE_MEANINGS[s] }, pill),
+            web(t) ? h("span", { class: "v2-pill v2-pill-web" }, "⏳ Fragile web link") : null,
+            linkGone(t.item) ? h("span", { class: "v2-pill v2-pill-dead" }, "🪦 Original link gone")
+              : t.item.link && t.item.link.status === "live" ? h("span", { class: "v2-pill v2-pill-live" }, "Original link works") : null)] : undefined,
+        gentleIssues: true,
+      }));
+    });
+    grid.append(t.button);
+  }
+
+  const all = h("button", { type: "button", class: "v2-chip v2-chip-all", "aria-pressed": "true" }, `All (${tiles.length})`);
+  all.addEventListener("click", () => pick(null));
+  chips.append(all, ...GROUPS.filter((g) => !g.hidden && (processed || !g.pass) && n(g.id)).map((g) => {
+    const b = h("button", { type: "button", class: `v2-chip v2-chip-${g.id}`, "data-group": g.id, "aria-pressed": "false" },
+      g.icon ? h("span", { "aria-hidden": "true" }, `${g.icon} `) : null, `${g.label} (${n(g.id)})`);
+    b.addEventListener("click", (e) => pick(g.id, e.shiftKey));
+    return b;
+  }));
+
+  // Open issues, out of the way until asked for (feedback: the old sidebar of working notes
+  // overwhelmed newcomers). One quiet line under the grid; clicking it spotlights those tiles
+  // and opens a short list (ref, title, last updated; no note text). A record cited twice is
+  // one entry ("Refs 11, 16").
   const issueRows = new Map();
   for (const t of tiles) {
     if (!hasIssue(t.item)) continue;
     if (!issueRows.has(t.item.key)) issueRows.set(t.item.key, { item: t.item, tiles: [] });
     issueRows.get(t.item.key).tiles.push(t);
   }
-  const issues = [...issueRows.values()].sort((a, b) => (b.item.updated || "").localeCompare(a.item.updated || ""));
-  const issueToggle = h("button", { type: "button", class: "toggle", "aria-pressed": "false" }, "Show only these tiles");
-  issueToggle.addEventListener("click", () => {
-    const on = issueToggle.getAttribute("aria-pressed") !== "true";
-    issueToggle.setAttribute("aria-pressed", String(on));
-    grid.classList.toggle("issues-only", on);
-  });
-  const issuesPanel = issues.length
-    ? h("section", { class: "issues-panel", "aria-label": "Open issues" },
-      h("h2", { class: "column-title" }, `! Open issues (${issues.length})`),
-      issueToggle,
-      h("ol", {}, issues.map(({ item, tiles: ts }) => {
-        const first = item.notes && item.notes[0];
-        const more = first && (item.notes.length > 1 || first.text.includes("\n"));
-        return h("li", {},
-          // flatMap: h() flattens only one level of nested children.
-          h("p", { class: "issue-refs" }, way.refs ? "Ref " : "Tile ", ts.flatMap((t, i) => [i ? ", " : "", h("button", { type: "button", class: "linklike",
-            onclick: () => { t.button.click(); t.button.scrollIntoView({ block: "center", behavior: "smooth" }); } }, t.label)]),
-          item.updated ? h("span", { class: "quiet" }, ` · ${item.updated}`) : null),
-          h("p", { class: "issue-title" }, h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, item.title)),
-          h("p", { class: first ? "issue-note" : "issue-note quiet" }, first ? first.text.split("\n")[0] : "No note yet",
-            more ? h("span", { class: "quiet" }, " …more on the work page") : null));
-      })))
+  const nIssues = issueRows.size;
+  const refWord = (k) => (way.refs ? (k > 1 ? "Refs " : "Ref ") : (k > 1 ? "Squares " : "Square "));
+  const issueList = nIssues ? h("div", { class: "v2-issues", id: "v2-issues", hidden: true },
+    h("ul", {}, [...issueRows.values()]
+      .sort((a, b) => (b.item.updated || "").localeCompare(a.item.updated || ""))
+      .map(({ item, tiles: ts }) => h("li", {},
+        // flatMap: h() flattens only one level of nested children.
+        h("span", { class: "v2-issue-refs" }, refWord(ts.length), ts.flatMap((t, i) => [i ? ", " : "",
+          h("button", { type: "button", class: "linklike", onclick: () => { t.button.click(); detail.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }, t.label)])),
+        " · ", h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, item.title),
+        item.updated ? h("span", { class: "quiet" }, ` · updated ${item.updated}`) : null))),
+    h("p", { class: "quiet" }, "Click one to see what we're checking. ",
+      h("a", { href: `browse.html?way=${encodeURIComponent(way.id)}&flag=${encodeURIComponent("Open issue")}` }, "See all open issues in Browse →")))
     : null;
-
-  const rev = revisionUrl(way);
-  main.append(
-    h("p", { class: "crumbs" }, h("a", { href: "index.html" }, "Collection"), " › ", way.name),
-    h("h1", {}, way.name),
-    h("p", { class: "quiet" },
-      rev ? ["English Wikipedia · ", extLink(rev, `revision ${way.revision} (${way.revisionDate})`), `, ${way.revisionNote}`]
-        : "Found by the archive pass, not cited by any article",
-      ` · data as of ${snap.asOf}`),
-  );
-  // No records yet: say so instead of an empty map and "0 of 0" headlines.
-  if (!tiles.length) {
-    main.append(h("h2", { class: "headline" }, "Items: TBD"),
-      h("p", { class: "quiet" }, "This article's citations aren't in the collection yet."));
-    return;
+  const issueNote = nIssues ? h("button", { type: "button", class: "v2-issue-note linklike", "aria-expanded": "false", "aria-controls": "v2-issues" },
+    h("span", { class: "v2-issue-dot static", "aria-hidden": "true" }),
+    `${nIssues} ${unit === "references" ? "reference" : "item"}${nIssues === 1 ? " has" : "s have"} open questions we're still checking. `,
+    h("span", { class: "v2-show" }, "Show them")) : null;
+  if (issueNote) {
+    issueNote.addEventListener("click", () => {
+      const open = issueList.hidden;
+      issueList.hidden = !open;
+      issueNote.setAttribute("aria-expanded", String(open));
+      issueNote.querySelector(".v2-show").textContent = open ? "Hide them" : "Show them";
+      // Opening spotlights the issue tiles; closing clears that spotlight (other chips stay).
+      if (open) on.add("issue"); else on.delete("issue");
+      spotlight();
+    });
   }
-  const copied = Object.keys(STATES).filter((s) => STATES[s].copied).reduce((n, s) => n + count(s), 0);
-  // "56 Archived · 4 At risk/Uncertain · …" in legend order, skipping states with no tiles.
-  const gone = tiles.filter((t) => linkGone(t.item)).length;
-  const breakdown = [...Object.keys(STATES).filter((s) => count(s)).map((s) => `${count(s)} ${STATES[s].label}`),
-    gone ? `original link gone for ${gone}` : ""].filter(Boolean).join(" · ");
-  // An article with no archive pass reads "not checked yet" even when some records already
-  // have a copy (e.g. an archive.org original): "10 of 325 have a copy" would suggest someone
-  // looked and the rest have none (user's call, 2026-12-02). Beyond Wikipedia keeps its count.
-  const notChecked = count("unchecked") === tiles.length || (way.kind === "article" && !way.archiveChecked);
-  // Left column: "Preservation status", the headline, its summary lines, the tiles and the
-  // legend under them. Right column: "Open issues", its title level with "Preservation
-  // status" (no issues: the left column takes the width).
-  main.append(
-    h("div", { class: `map${issuesPanel ? "" : " map-full"}` },
-      h("section", { "aria-label": "Preservation status" },
-        h("h2", { class: "column-title" }, "Preservation status"),
-        notChecked
-          ? h("p", { class: "headline" }, `Archive copies not checked yet for these ${tiles.length} ${unit}`)
-          : h("p", { class: "headline" }, `${copied} of ${tiles.length} ${unit} have an Archive copy`),
-        h("p", { class: "quiet" }, notChecked
-          ? ["No archive pass has been run for this article yet.",
-            copied ? ` ${copied} already ${copied > 1 ? "have" : "has"} an Archive copy (green tiles).` : ""].join("")
-          : breakdown),
-        snap.linksCheckedOn
-          ? h("p", { class: "quiet" }, `Original links checked on ${snap.linksCheckedOn}. Some sites block automated checks; click a tile for its result.`)
-          : h("p", { class: "quiet" }, "Original links haven't been checked yet."),
-        grid, legend),
-      issuesPanel),
+
+  // The score band: gauge and headline once an archive pass has looked; otherwise say it hasn't.
+  const archived = n("archived");
+  const risk = n("atrisk");
+  const unchecked = tiles.filter((t) => ["unchecked", "unmatched"].includes(stateOf(t.item))).length;
+  const pct = Math.round((100 * archived) / tiles.length);
+  const what = beyond ? `${tiles.length} ${unit} found beyond Wikipedia`
+    : `${tiles.length} ${unit} in ${subject ? `${subject.name}'s` : "this"} article`;
+  const source = rev
+    ? ["Wikipedia ", extLink(rev, `revision ${way.revision} (${way.revisionDate})`), way.revisionNote ? `, ${way.revisionNote}` : ""]
+    : "Found by an archive pass";
+  hero.append(h("div", { class: "v2-score" },
+    processed ? h("div", { class: "v2-gauge" }, gauge(archived / tiles.length), h("p", { class: "v2-pct" }, `${pct}%`)) : null,
+    h("div", {},
+      processed
+        ? h("p", { class: "v2-headline v2-serif" }, h("span", { class: "v2-ok" }, String(archived)), " of ", h("strong", {}, String(tiles.length)),
+          ` ${unit} safely archived`, risk ? [" — ", h("span", { class: "v2-risk" }, String(risk)), " at risk"] : null,
+          unchecked ? ` · ${unchecked} not checked yet` : null)
+        : h("p", { class: "v2-headline v2-serif" },
+          `Archive copies ${UNDER_REVIEW.has(way.id) ? "under review" : "not checked yet"} for these ${tiles.length} ${unit}`),
+      h("p", { class: "quiet" }, processed
+        ? `This page checks each of the ${what} and asks one question: is there a safe copy preserved in the Internet `
+          + "Archive (Wayback Machine, archive.org or Open Library), so the citation stays verifiable even if the original page disappears?"
+        : UNDER_REVIEW.has(way.id)
+          ? `An archive pass is looking for Archive copies of the ${what}; until it's done, the squares aren't coloured. Click any square for what we know about it.`
+          : `No archive pass has looked for Archive copies of the ${what} yet, so the squares aren't coloured. Click any square for what we know about it.`),
+      h("p", { class: "quiet" }, source, ` · data as of ${snap.asOf}`, snap.linksCheckedOn ? ` · original links checked ${snap.linksCheckedOn}` : ""))));
+
+  // Drawn legend: each swatch is a mini tile, so the key shows the same marks as the grid.
+  const keyItems = processed
+    ? [["v2-archived", "Archived (has an Archive copy)"], ["v2-atrisk", "At risk (striped: no copy yet)"],
+      risk && tiles.some((t) => stateOf(t.item) === "lost") ? ["v2-lost", "Lost (no copy, and the original is gone)"] : null,
+      unchecked ? ["v2-unchecked", "Not checked yet"] : null,
+      ["v2-link-live", "Blue border: original link works"], ["v2-link-gone", "Vermillion border and × badge: original link gone"],
+      ["", "Grey border: couldn't tell"], ["v2-web", "Dashed: web source, which can vanish"], ["", "Solid: not a web source (book, journal…)"]]
+    : [["v2-web", "Dashed: web source, which can vanish"], ["", "Solid: not a web source (book, journal…)"]];
+  const legend = [
+    h("ul", { class: "v2-legend" }, keyItems.filter(Boolean).map(([cls, words]) =>
+      h("li", {}, h("span", { class: `v2-swatch ${cls}`, "aria-hidden": "true" },
+        cls === "v2-link-gone" ? h("span", { class: "v2-gone-badge" }, "×") : null), words))),
+    // Only where there are link colours to explain.
+    processed ? h("p", { class: "quiet v2-key-note" },
+      "Some sites block automated link checks, so a grey border means we couldn't tell, not that the link is broken.") : null,
+  ];
+
+  // fill(), not main.append(): it skips the null parts (no issues) and flattens the legend.
+  fill(main, crumbs, kicker, hero,
+    h("h2", { class: "v2-serif v2-section" }, way.refs ? "Wikipedia References" : beyond ? "Works found" : "Cited works"),
+    h("p", { class: "v2-hint" }, chips.children.length > 1
+      ? "Spotlight a group below (shift-click to combine), or click any square for its details:"
+      : "Click any square for its details:"),
+    chips, grid,
+    issueNote, issueList,
+    legend,
     detail,
-    h("p", {}, h("a", { href: `browse.html?way=${way.id}` }, `Browse all ${way.count} items as cards →`)),
+    // Browse, filtered to this way in under "Found through".
+    h("p", { class: "v2-browse" }, h("a", { href: `browse.html?way=${encodeURIComponent(way.id)}` }, "Browse all items as cards →")),
   );
+  spotlight();
 }
 
 /** Browse: search box, facet filters and catalog cards. State lives in the URL. */
 function renderBrowse(snap, main) {
   const FACETS = [
-    { id: "way", label: "Way in", values: (i) => i.ways, name: (v) => (snap.ways.find((w) => w.id === v) || {}).name || v },
+    // "Found through" (user's wording, 2026-12-03): the code says "way in", but readers couldn't guess it.
+    { id: "way", label: "Found through", values: (i) => i.ways, name: (v) => (snap.ways.find((w) => w.id === v) || {}).name || v },
     { id: "copy", label: "Archive copy", values: (i) => [i.copies.length ? "copy" : i.archiveChecked ? "nocopy" : "unchecked"],
       name: (v) => ({ copy: "Yes", nocopy: "No copy found", unchecked: "Not checked yet" })[v] || v },
     { id: "link", label: "Original link", values: (i) => [!i.url ? "nourl" : i.link ? i.link.status : "unchecked"],
@@ -787,7 +973,7 @@ function linkFan(snap, item) {
         toVersions),
       h("figcaption", { class: "quiet" },
         `${n} link${n > 1 ? "s" : ""} on the left all stand for this one record. `,
-        "Green lines are Archive copies; a red dashed line is an original link that's gone.")));
+        "Bluish-green lines are Archive copies; a blue line is an original link that works; a dashed vermillion line is an original link that's gone.")));
 }
 
 /**
