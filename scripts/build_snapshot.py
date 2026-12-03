@@ -37,7 +37,8 @@ OUT = os.path.join(REPO, "docs", "data", "snapshot.json")
 LINKCHECK = os.path.join(REPO, "data", "linkcheck.json")
 
 # The ways into the collection. Each Wikipedia article is a Zotero tag on the items it cites;
-# "beyond" is the archive pass that found Ostrom works no article cites. The site links each
+# the "beyond" ways are archive passes that found a scholar's works no article cites (Ostrom's,
+# Westin's). The site links each
 # article to its exact revision (wikiTitle + revision). revisionNote says how we know it:
 # Ostrom's revision is recorded in the review notes; Arendt's, Westin's and Sen's are not, so
 # we use the revision that was live on the tag date (their latest edits before the tag date,
@@ -61,7 +62,11 @@ WAYS = [
     {"id": "sen", "kind": "article", "name": "Amartya Sen", "tag": "Wiki-Sen-20261123",
      "wikiTitle": "Amartya_Sen", "revision": "1384153814", "revisionDate": "2026-11-06",
      "revisionNote": "the revision live when the citations were collected (2026-11-23)"},
-    {"id": "beyond", "kind": "beyond", "name": "Beyond Wikipedia", "tag": "ArchivePass-20261113"},
+    # parent: the article whose home-page card a "beyond" card sits under; subject: whose works.
+    {"id": "beyond", "kind": "beyond", "name": "Beyond Wikipedia", "tag": "ArchivePass-20261113",
+     "parent": "ostrom", "subject": "Ostrom"},
+    {"id": "beyond-westin", "kind": "beyond", "name": "Beyond Wikipedia: Westin", "tag": "ArchivePass-Westin-20261203",
+     "parent": "westin", "subject": "Westin"},
 ]
 
 # Zotero tags shown as flags on cards and work pages. Tag a record "Unprocessed" in Zotero to

@@ -4,12 +4,15 @@
  * Every page is a thin HTML shell with <body data-page="...">. This script loads the dated
  * snapshot (data/snapshot.json, written by scripts/build_snapshot.py), draws the shared chrome
  * (menu bar, "Under development" ribbon, footer) and then the page itself:
- *   home    - the collection and its four ways in
+ *   home    - the collection, its questions, and its ways in (articles, and "beyond Wikipedia"
+ *             cards under Ostrom's and Westin's)
  *   article - one way in, with the preservation map (?id=ostrom); a selected tile's record box
  *             shows its links at a glance beside a small link-fan icon
  *   browse  - the card catalog with search and filters (?q=&way=&copy=&type=&lang=&flag=)
- *   work    - one record through the four questions: Wikipedia citations, Preservation,
- *             Convergence (link fan) and Versions (Related editions, translations) (?key=ZOTEROKEY)
+ *   work    - one record through the four questions, plus URL history where available: Wikipedia citations, Preservation,
+ *             Convergence (link fan, then Link History: the cited address over time in the
+ *             Wayback Machine, from data/linkhistory.json) and Versions (Related editions,
+ *             translations) (?key=ZOTEROKEY)
  *   about   - the warning, the ReCite project, the data
  *
  * All text from Zotero is inserted with textContent (never innerHTML), and only http(s) links
@@ -24,6 +27,12 @@ const TYPE_LABELS = {
   tvBroadcast: "TV broadcast", document: "Document", videoRecording: "Video",
   presentation: "Presentation",
 };
+
+/**
+ * Ways in whose archive pass is under way: their home-page card says "Archive copies: under
+ * review" instead of "not checked yet" (user's choice, 2026-12-03: Westin only).
+ */
+const UNDER_REVIEW = new Set(["westin"]);
 
 /** Item types whose original lives on the open web and can vanish: the fragile ones. */
 const WEB_TYPES = new Set(["webpage", "blogPost", "newspaperArticle", "magazineArticle",
@@ -260,14 +269,21 @@ function itemCountLabel(w) {
 
 /** Home: the collection, its ways in, and browse-by links. (Search lives in the menu bar.) */
 function renderHome(snap, main) {
+  // A "beyond Wikipedia" card sits in its article's column, on the row below (.col-N in
+  // style.css; only where the grid has four columns).
+  const column = (w) => {
+    const i = articles(snap).findIndex((a) => a.id === w.parent);
+    return w.kind === "beyond" && i >= 0 && i < 4 ? ` col-${i + 1}` : "";
+  };
   const cards = snap.ways.map((w) => {
     const archived = archivedCount(snap, w.id);
     const pct = w.count ? Math.round((100 * archived) / w.count) : 0;
-    return h("a", { class: `card way-card ${w.kind === "beyond" ? "way-beyond" : ""}`, href: `article.html?id=${w.id}` },
-      h("h3", {}, w.name),
+    return h("a", { class: `card way-card${w.kind === "beyond" ? " way-beyond" : ""}${column(w)}`, href: `article.html?id=${w.id}` },
+      // Under its article, a beyond card needs no scholar's name in its title.
+      h("h3", {}, w.kind === "beyond" ? "Beyond Wikipedia" : w.name),
       h("p", { class: "quiet" }, itemCountLabel(w)),
       w.kind === "beyond"
-        ? h("p", {}, "Ostrom works found on archive.org that no article cites")
+        ? h("p", {}, `${w.subject || "Ostrom"} works found on archive.org that no article cites`)
         // No records yet: no bar or archive line, just the TBD above.
         : !w.count
           ? null
@@ -276,6 +292,12 @@ function renderHome(snap, main) {
           ? [h("div", { class: "bar", role: "img", "aria-label": `${archived} of ${w.count} with an Archive copy` },
               barFill(pct)),
             h("p", {}, `${archived} with an Archive copy`)]
+        // A pass under way: the copies found so far fill the striped (unfinished) track, and the
+        // text says "so far", so the unfilled rest doesn't read as "not safe".
+        : UNDER_REVIEW.has(w.id)
+          ? [h("div", { class: "bar bar-unchecked", role: "img", "aria-label": `${archived} of ${w.count} with an Archive copy so far; under review` },
+              barFill(pct)),
+            h("p", {}, `${archived} of ${w.count} with an Archive copy so far · under review`)]
           : [h("div", { class: "bar bar-unchecked", role: "img", "aria-label": "Archive copies not checked yet" }),
             h("p", {}, "Archive copies: not checked yet")]);
   });
@@ -283,10 +305,14 @@ function renderHome(snap, main) {
   const chip = (label, href) => h("a", { class: "chip", href }, label);
   main.append(
     h("section", { class: "hero" },
-      h("h1", {}, "Explore Elinor: a study in reusable citations for the knowledge commons"),
+      h("h1", {}, "Elinor: a study in reusable citations for the knowledge commons"),
+      h("p", { class: "quiet" }, "The citations behind a few Wikipedia articles, and beyond them."),
       h("p", { class: "quiet" },
-        `The citations behind a few Wikipedia articles, and beyond them. Where are they cited, are they safe, do their links converge on one work, and what versions exist?`)),
-    h("section", {}, h("h2", {}, "Start from a Wikipedia article"), h("div", { class: "grid-4" }, cards)),
+        // One paragraph with a line break, so the second question sits tight under the first.
+        h("em", {}, "Where are they cited, are they safe, do their links converge on one work, and what versions exist?"),
+        h("br"),
+        h("em", {}, "Also, what does the URL history look like if available?"))),
+    h("section", {}, h("h2", {}, "Start from a Wikipedia article"), h("div", { class: "grid-4 way-grid" }, cards)),
     h("section", { class: "browse-by" }, h("span", { class: "quiet" }, "Or browse by "),
       chip("Archive copy", "browse.html?copy=copy"), chip("Type", "browse.html#filters"),
       chip("Language", "browse.html#filters"), chip("Unprocessed", "browse.html?flag=Unprocessed")),
@@ -541,12 +567,14 @@ function renderBrowse(snap, main) {
 /** One catalog card for an item. */
 function itemCard(snap, item) {
   const state = stateOf(item);
-  const ways = item.ways.map((w) => (snap.ways.find((x) => x.id === w) || {}).name).filter(Boolean);
+  // Article names only: "beyond Wikipedia" ways (Ostrom's, Westin's) aren't citations.
+  const tagged = item.ways.map((w) => snap.ways.find((x) => x.id === w)).filter(Boolean);
+  const ways = tagged.filter((w) => w.kind === "article").map((w) => w.name);
   return h("article", { class: "card item-card" },
     h("p", { class: "quiet" }, [item.flags.join(" · "), TYPE_LABELS[item.type] || item.type, item.year, item.language].filter(Boolean).join(" · ")),
     h("h3", {}, h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, item.title)),
     item.creators || item.source ? h("p", { class: "quiet" }, [item.creators, item.source].filter(Boolean).join(" · ")) : null,
-    h("p", {}, ways.length ? `Cited in: ${ways.filter((w) => w !== "Beyond Wikipedia").join(", ") || "no article (beyond Wikipedia)"}` : "Not tagged to an article"),
+    h("p", {}, tagged.length ? `Cited in: ${ways.join(", ") || "no article (beyond Wikipedia)"}` : "Not tagged to an article"),
     item.refs.length > 1 ? h("p", {}, `Cited ${item.refs.length} times: refs ${item.refs.join(", ")}`) : null,
     h("p", {}, stateBadge(state), item.related.length ? ` · ${item.related.length} related` : ""),
     h("p", { class: "card-links" },
@@ -763,6 +791,284 @@ function linkFan(snap, item) {
 }
 
 /**
+ * Link History states (scripts/link_history.py), each with a word so colour is never the only
+ * signal (the colour is HISTORY_TONES; the capture lanes' labels act as the key).
+ */
+const HISTORY_STATES = {
+  live: { word: "working" },
+  moved: { word: "redirected" },
+  home: { word: "sent to the home page" },
+  parked: { word: "parked domain" },
+  missing: { word: "not found" },
+  error: { word: "broken" },
+  dead: { word: "dead (error page)" },
+};
+
+/** CSS tone per Link History state: the band and marker colours (see .lh-* in style.css). */
+const HISTORY_TONES = { live: "live", moved: "moved", home: "warn", parked: "warn", missing: "gone", error: "gone", dead: "gone" };
+
+let historyPromise = null;
+/**
+ * Load docs/data/linkhistory.json (scripts/link_history.py) once.
+ * @returns {Promise<Object|null>} the file, or null if it's missing (the section is then left out).
+ */
+function loadHistory() {
+  historyPromise = historyPromise || fetch("data/linkhistory.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  return historyPromise;
+}
+
+/** Create an SVG element with attributes and children (the SVG counterpart of h()). */
+function svgEl(tag, attrs = {}, ...children) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined) el.setAttribute(k, v);
+  // flat(Infinity): tracks pass lists of lists (grid lines, then band, markers...).
+  for (const c of children.flat(Infinity)) if (c !== null && c !== undefined) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+}
+
+/**
+ * One Link History event in words.
+ * @param {Object} ev - an event from linkhistory.json (kind, status, target, title, previousTitle).
+ * @returns {string}
+ */
+function historySentence(ev) {
+  const quote = (t) => `“${t}”`;
+  switch (ev.kind) {
+    case "first": return `First captured${ev.title ? `: ${quote(ev.title)}` : ""}${ev.state && ev.state !== "live" ? ` (already ${HISTORY_STATES[ev.state].word})` : ""}`;
+    case "live": return `Working again${ev.title ? `: ${quote(ev.title)}` : ""}`;
+    case "moved": return ev.target ? `Redirects to ${shortUrl(ev.target)}` : "Redirects to another address";
+    case "home": return `Sends readers to the site's home page${ev.target ? ` (${shortUrl(ev.target)})` : ""}: the page itself is likely gone`;
+    case "parked": return `The domain is parked or for sale${ev.title ? `: ${quote(ev.title)}` : ""}: the site has changed hands or lapsed`;
+    case "missing": return `Not found (${ev.status})`;
+    case "error": return ev.target ? `Redirects to an error page (${shortUrl(ev.target)})` : `Server error (${ev.status})`;
+    case "dead": return `The address answers, but the page says ${quote(ev.title || "not found")}: the site behind it is gone`;
+    case "retitled": return `New title: ${quote(ev.previousTitle)} → ${quote(ev.title)}: a redesign, or a new owner`;
+    case "last": return "Last capture so far";
+    default: return ev.kind;
+  }
+}
+
+/** The state an event starts (for its marker colour): a first capture's state, or the kind itself. */
+function eventState(ev) {
+  if (ev.kind === "first") return ev.state || "live";
+  if (ev.kind === "retitled" || ev.kind === "last") return null;
+  return ev.kind;
+}
+
+/**
+ * A one-line summary of an address's history from its segments, e.g.
+ * "2009–2025 working → 2025–2026 dead (error page)". Neighbouring segments in the same state
+ * (two moves to different places) merge into one phrase.
+ * @param {Object[]} segments - linkhistory.json segments (state, from, to).
+ * @returns {string}
+ */
+function historySummary(segments) {
+  const parts = [];
+  for (const s of segments) {
+    const last = parts[parts.length - 1];
+    if (last && last.state === s.state) last.to = s.to;
+    else parts.push({ state: s.state, from: s.from, to: s.to });
+  }
+  return parts.map((p) => {
+    const y0 = p.from.slice(0, 4);
+    const y1 = p.to.slice(0, 4);
+    return `${y0 === y1 ? y0 : `${y0}–${y1}`} ${HISTORY_STATES[p.state].word}`;
+  }).join(" → ");
+}
+
+/**
+ * The capture lanes, one per kind of answer the archive got, in this order. Each capture is a
+ * tick in its lane (linkhistory.json "ticks"); `states` are the tick states the lane collects.
+ * The lane's label pill doubles as the colour key for the band above.
+ */
+const CAPTURE_LANES = [
+  { label: "Working", tone: "live", states: ["live"] },
+  { label: "Redirected", tone: "moved", states: ["moved"] },
+  { label: "Home page / parked", tone: "warn", states: ["home", "parked"] },
+  { label: "Broken", tone: "gone", states: ["missing", "error", "dead"] },
+  { label: "Crawler blocked", tone: "quiet", states: ["blocked"] },
+];
+
+/**
+ * The Link History timeline as swimlanes (after the Wayback Labs DocCheck layout): a label
+ * column on the left, and on the right one track per lane on a shared time axis.
+ * - "Turning points": the state band over time, with numbered markers at the turning points
+ *   (each opens that capture) and a "today" mark from the link check.
+ * - "Captures": one lane per kind of answer (CAPTURE_LANES), a tick per capture, so it's
+ *   plain when the archive looked and what it found.
+ * Every track is its own SVG with the same viewBox width and no aspect distortion, so the
+ * lanes line up; markers that would overlap are lifted onto rows with a leader line down.
+ * @param {Object} hist - this record's entry in linkhistory.json.
+ * @param {Object} item - snapshot item (for today's link check).
+ * @param {string} today - YYYY-MM-DD the right edge stands for.
+ * @returns {HTMLElement} a <div class="lh-lanes">.
+ */
+function historyTimeline(hist, item, today) {
+  const W = 1000;
+  const L = 12;
+  const R = 14;
+  const t = (d) => Date.parse(`${d}T00:00:00Z`);
+  const y0 = Number(hist.first.slice(0, 4));
+  const y1 = Number(today.slice(0, 4));
+  const start = t(`${y0}-01-01`);
+  const end = t(today);
+  const x = (d) => L + ((t(d) - start) / (end - start)) * (W - L - R);
+  const years = [];
+  for (let y = y0; y <= y1; y++) years.push(y);
+  const track = (H, cls, ...children) => svgEl("svg", { class: `lh-track ${cls || ""}`, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" }, children);
+  // Every other year gets a faint stripe, drawn once behind the whole track column (stretched
+  // to the panel's height; rects don't mind the stretch), so it runs unbroken through every
+  // lane and ties them together.
+  const stripes = h("div", { class: "lh-stripes" }, svgEl("svg", { viewBox: `0 0 ${W} 1`, preserveAspectRatio: "none", "aria-hidden": "true" },
+    years.filter((y) => (y - y0) % 2 === 1).map((y) => svgEl("rect", { class: "lh-yearband",
+      x: x(`${y}-01-01`), y: 0, width: Math.max(0, Math.min(x(`${y + 1}-01-01`), W - R) - x(`${y}-01-01`)), height: 1 }))));
+
+  // --- Turning points: band + markers + today.
+  const events = hist.events.map((ev, i) => ({ ...ev, n: i + 1, x: x(ev.date) }));
+  const rows = [];
+  for (const ev of events) {
+    let k = 0;
+    while (rows[k] !== undefined && ev.x - rows[k] < 26) k++;
+    rows[k] = ev.x;
+    ev.row = k;
+  }
+  const nRows = Math.max(1, rows.length);
+  const rowY = (k) => 13 + 26 * (nRows - 1 - k);
+  const bandY = rowY(0) + 20;
+  const bandH = 12;
+  const H1 = bandY + bandH + 6;
+  // Each segment runs from its first to its last capture; the stretch until the next segment
+  // starts is a dashed line, since the archive didn't see the page then (no capture, or only
+  // crawler blocks), and colouring it would claim a state nobody saw.
+  const band = hist.segments.map((s, i) => {
+    const next = hist.segments[i + 1];
+    const sx = x(s.from);
+    const ex = Math.max(sx + 4, x(s.to));
+    const nx = next ? x(next.from) : null;
+    return [
+      svgEl("rect", { class: `lh-band lh-${HISTORY_TONES[s.state]}`, x: sx, y: bandY, width: ex - sx, height: bandH, rx: 3 },
+        svgEl("title", {}, `${s.from} to ${s.to}: ${HISTORY_STATES[s.state].word}${s.target ? ` (${shortUrl(s.target)})` : ""}`)),
+      nx !== null && nx - ex > 6
+        ? svgEl("line", { class: "lh-since", x1: ex + 2, x2: nx - 2, y1: bandY + bandH / 2, y2: bandY + bandH / 2 },
+          svgEl("title", {}, `${s.to} to ${next.from}: no usable capture`))
+        : null,
+    ];
+  });
+  // After the last capture, a dashed line to today: the archive hasn't looked since.
+  const since = svgEl("line", { class: "lh-since", x1: x(hist.last) + 2, x2: x(today), y1: bandY + bandH / 2, y2: bandY + bandH / 2 });
+  // Today, from the link check. It only knows the address answered (2xx), not what it says (a
+  // dead page or a parked domain answers too), so it reads "answers", green only when the
+  // archive's last known state is also "working".
+  const status = item.link ? item.link.status : null;
+  const lastState = hist.segments[hist.segments.length - 1].state;
+  const todayWord = { live: "answers", gone: "gone", unknown: "couldn't tell" }[status] || "not checked";
+  const todayTone = status === "gone" ? "gone" : status === "live" && lastState === "live" ? "live" : "quiet";
+  const tx = x(today) - 6;
+  const ty = bandY + bandH / 2;
+  const todayMark = svgEl("path", { class: `lh-today lh-${todayTone}`, d: `M${tx} ${ty - 7} L${tx + 7} ${ty} L${tx} ${ty + 7} L${tx - 7} ${ty} Z` },
+    svgEl("title", {}, `Today (link check): ${todayWord}`));
+  const markers = events.map((ev) => {
+    const cy = rowY(ev.row);
+    const state = eventState(ev);
+    const tone = state ? HISTORY_TONES[state] : ev.kind === "retitled" ? "retitled" : "quiet";
+    return svgEl("a", { href: ev.wayback, target: "_blank", rel: "noopener", class: "lh-marker", "data-n": ev.n },
+      svgEl("title", {}, `${ev.n}. ${ev.date}: ${historySentence(ev)}. Opens this capture in the Wayback Machine.`),
+      svgEl("line", { class: "lh-leader", x1: ev.x, x2: ev.x, y1: cy + 10, y2: bandY }),
+      svgEl("circle", { class: `lh-dot lh-${tone}`, cx: ev.x, cy, r: 10 }),
+      svgEl("text", { class: "lh-num", x: ev.x, y: cy + 4, "text-anchor": "middle" }, String(ev.n)));
+  });
+  const turning = track(H1, "lh-track-turning", band, since, todayMark, markers);
+  // The markers are links, so this track isn't hidden from assistive tech (the list below
+  // repeats them in words).
+  turning.removeAttribute("aria-hidden");
+  turning.setAttribute("role", "group");
+  turning.setAttribute("aria-label", `Turning points, ${hist.first} to ${today}: ${historySummary(hist.segments)}`);
+
+  // --- Capture lanes: a tick per capture.
+  const ticks = hist.ticks || [];
+  const laneRows = CAPTURE_LANES.map((lane) => ({ lane, caps: ticks.filter(([, s]) => lane.states.includes(s)) }))
+    .filter((r) => r.caps.length);
+  // Lanes are packed tight and ticks reach a little past their lane (the SVG overflows), so
+  // neighbouring lanes overlap slightly; ticks are translucent, so clusters read darker.
+  const H2 = 16;
+  const laneTrack = ({ lane, caps }) => track(H2, "lh-track-lane",
+    svgEl("line", { class: "lh-baseline", x1: L, x2: W - R, y1: H2 / 2, y2: H2 / 2 }),
+    caps.map(([d, s]) => svgEl("rect", { class: `lh-tick lh-${lane.tone}`, x: x(d) - 2, y: -3, width: 4, height: H2 + 6, rx: 2 },
+      svgEl("title", {}, `${d}: ${s === "blocked" ? "the site blocked the archive's crawler" : HISTORY_STATES[s].word}`))));
+  const pill = (lane, n) => h("span", { class: `lh-pill lh-pill-${lane.tone}` }, h("span", { class: `lh-swatch lh-${lane.tone}` }), `${lane.label} `, h("b", {}, String(n)));
+
+  // --- Axis.
+  const span = y1 - y0 + 1;
+  const step = span <= 12 ? 1 : span <= 24 ? 2 : 5;
+  const axis = svgEl("svg", { class: "lh-track lh-track-axis", viewBox: `0 0 ${W} 18`, "aria-hidden": "true" },
+    years.filter((y) => (y - y0) % step === 0).map((y) => svgEl("text", { class: "lh-axis", x: x(`${y}-01-01`) + 2, y: 13 }, String(y))));
+
+  return h("div", { class: "lh-lanes" },
+    stripes,
+    h("div", { class: "lh-group" },
+      h("div", { class: "lh-label" },
+        h("div", { class: "lh-group-name" }, "Turning points ", h("span", { class: "quiet" }, String(events.length))),
+        h("div", { class: `lh-today-label lh-today-${todayTone}` }, `Today: ${todayWord}`)),
+      h("div", { class: "lh-cell" }, turning)),
+    h("div", { class: "lh-group" },
+      h("div", { class: "lh-label lh-label-head" },
+        h("div", { class: "lh-group-name" }, "Captures ", h("span", { class: "quiet" }, String(ticks.length)))),
+      h("div", { class: "lh-cell" }),
+      // flatMap: h() flattens only one level, and each lane is two grid cells.
+      laneRows.flatMap((r) => [h("div", { class: "lh-label" }, pill(r.lane, r.caps.length)), h("div", { class: "lh-cell" }, laneTrack(r))])),
+    h("div", { class: "lh-group lh-group-axis" }, h("div", { class: "lh-label" }), h("div", { class: "lh-cell" }, axis)));
+}
+
+/**
+ * The work page's Link History subsection (under Convergence): how the cited address behaved
+ * in the Wayback Machine over the years. Filled in once linkhistory.json loads; left out for
+ * records the history doesn't cover (not a native web source, or not run yet).
+ * @param {Object} snap - the snapshot (for the link-check date).
+ * @param {Object} item - snapshot item.
+ * @returns {HTMLElement} a <div id="link-history">, empty until the data arrives.
+ */
+function linkHistory(snap, item) {
+  const box = h("div", { id: "link-history", class: "link-history" });
+  loadHistory().then((data) => {
+    const hist = data && data.items ? data.items[item.key] : null;
+    if (!hist) return;
+    const heading = h("h3", {}, "Link History");
+    const intro = h("p", { class: "quiet" }, "How the cited address ", extLink(item.url, shortUrl(item.url)),
+      ` behaved over the years, from the Wayback Machine's captures (read ${data.checked}).`);
+    if (!hist.captures) {
+      fill(box, heading, intro, h("p", {}, "The Wayback Machine has no capture of this exact address."));
+      return;
+    }
+    const today = snap.linksCheckedOn && snap.linksCheckedOn > hist.last ? snap.linksCheckedOn : data.checked;
+    const timeline = historyTimeline(hist, item, today);
+    // Hovering an event in the list highlights its marker, and the other way round.
+    const highlight = (n, on) => {
+      timeline.querySelector(`.lh-marker[data-n="${n}"]`)?.classList.toggle("lh-hot", on);
+      box.querySelector(`.lh-events li[data-n="${n}"]`)?.classList.toggle("lh-hot", on);
+    };
+    timeline.querySelectorAll(".lh-marker").forEach((m) => {
+      m.addEventListener("mouseenter", () => highlight(m.dataset.n, true));
+      m.addEventListener("mouseleave", () => highlight(m.dataset.n, false));
+    });
+    const list = h("ol", { class: "lh-events" }, hist.events.map((ev, i) =>
+      h("li", { "data-n": i + 1, onmouseenter: () => highlight(i + 1, true), onmouseleave: () => highlight(i + 1, false) },
+        h("span", { class: "lh-date" }, ev.date), " ", historySentence(ev), ". ",
+        extLink(ev.wayback, "See this capture"))));
+    fill(box, heading, intro,
+      h("p", {}, h("strong", {}, historySummary(hist.segments)), h("span", { class: "quiet" },
+        ` · captured on ${hist.days} day${hist.days === 1 ? "" : "s"}, ${hist.first} to ${hist.last}`)),
+      h("div", { class: "lh-scroll" }, timeline), list,
+      h("p", { class: "quiet" }, "Each tick is a capture that differed from the one before (identical re-captures aren't repeated). ",
+        "A dashed line on the band means the archive has no usable capture for that stretch. ",
+        "Redirects to the same page (http to https, adding “www.”) count as working, not as moves. ",
+        hist.blips ? `${hist.blips} one-capture blip${hist.blips === 1 ? "" : "s"} (e.g. a day the site blocked the archive's crawler) ${hist.blips === 1 ? "is" : "are"} smoothed out. ` : "",
+        "Titles are read from a sample of captures, so a change can be dated a little late. ",
+        "Click a numbered marker, or “See this capture”, to open the page as the archive saw it then."));
+  });
+  return box;
+}
+
+/**
  * The work page's Versions table: each Related record (editions, translations), with type and
  * year, language, Archive copies and other links. This record itself isn't a row: the link fan
  * above already shows it. Related keys that aren't in this collection get a row linking to
@@ -798,7 +1104,8 @@ function relatedTable(snap, item, items) {
 
 /**
  * Work: one record, through the project's four questions: Wikipedia citations, Preservation,
- * Convergence (the link fan) and Versions (the Related table).
+ * Convergence (the link fan) and Versions (the Related table); plus, where available, the URL
+ * history (Link History, below the link fan, for native web sources).
  */
 function renderWork(snap, main) {
   const items = byKey(snap);
@@ -845,7 +1152,8 @@ function renderWork(snap, main) {
     h("p", { class: "quiet" }, [TYPE_LABELS[item.type] || item.type, item.year, item.creators, item.source].filter(Boolean).join(" · "),
       " · ", extLink(ZOTERO_ITEM(snap, item.key), "Zotero record")),
     // The four questions, in order: where it's cited (the starting point), whether it's safe,
-    // how many paths converge on it, and what versions of it exist. See the README.
+    // how many paths converge on it, and what versions of it exist. URL history, where
+    // available, sits under Convergence (linkHistory). See the README.
     h("div", { class: "grid-3" },
       tile("Wikipedia citations",
         citations.length
@@ -872,7 +1180,8 @@ function renderWork(snap, main) {
             langText ? h("p", { class: "quiet" }, langText) : null,
             h("p", {}, h("a", { href: "#versions" }, "See the versions ↓"))]
           : h("p", { class: "quiet" }, "None recorded yet. Other editions and languages not yet checked."))),
-    linkFan(snap, item),
+    // Link History sits inside the Convergence section, below the link fan.
+    (() => { const conv = linkFan(snap, item); conv.append(linkHistory(snap, item)); return conv; })(),
     hasIssue(item)
       ? h("section", { class: "issues" }, h("h2", {}, "Open issue: working notes"),
         item.notes && item.notes.length ? item.notes.map(noteBlock) : h("p", { class: "quiet" }, "No note yet; see the Zotero record."))

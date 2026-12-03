@@ -1,0 +1,2138 @@
+{
+ "checked": "2026-12-03",
+ "items": {
+  "6M2LZNBY": {
+   "blips": 0,
+   "captures": 10,
+   "days": 12,
+   "events": [
+    {
+     "date": "2019-07-21",
+     "kind": "first",
+     "state": "live",
+     "status": "200",
+     "title": "Around IU Bloomington: News at IU: Indiana University",
+     "ts": "20190721190637",
+     "wayback": "https://web.archive.org/web/20190721190637/https://news.iu.edu/stories/2019/07/iub/inside/09-news-roundup.html"
+    },
+    {
+     "date": "2021-12-03",
+     "kind": "last",
+     "status": "200",
+     "ts": "20211203092146",
+     "wayback": "https://web.archive.org/web/20211203092146/https://news.iu.edu/stories/2019/07/iub/inside/09-news-roundup.html"
+    }
+   ],
+   "first": "2019-07-21",
+   "last": "2021-12-03",
+   "queried": "https://news.iu.edu/stories/2019/07/iub/inside/09-news-roundup.html",
+   "segments": [
+    {
+     "captures": 10,
+     "from": "2019-07-21",
+     "state": "live",
+     "to": "2021-12-03"
+    }
+   ],
+   "ticks": [
+    [
+     "2019-07-21",
+     "live"
+    ],
+    [
+     "2019-08-27",
+     "live"
+    ],
+    [
+     "2020-01-14",
+     "live"
+    ],
+    [
+     "2020-05-29",
+     "live"
+    ],
+    [
+     "2020-07-15",
+     "live"
+    ],
+    [
+     "2020-07-30",
+     "live"
+    ],
+    [
+     "2020-10-17",
+     "live"
+    ],
+    [
+     "2021-01-17",
+     "live"
+    ],
+    [
+     "2021-03-08",
+     "live"
+    ],
+    [
+     "2021-12-03",
+     "live"
+    ]
+   ],
+   "url": "https://news.iu.edu/stories/2019/07/iub/inside/09-news-roundup.html",
+   "years": {
+    "2019": 2,
+    "2020": 5,
+    "2021": 3,
+    "2024": 2
+   }
+  },
+  "6X7S4AVL": {
+   "blips": 0,
+   "captures": 11,
+   "days": 26,
+   "events": [
+    {
+     "date": "2020-08-05",
+     "kind": "first",
+     "state": "live",
+     "status": "200",
+     "title": "Distinguished Indiana University scholar Vincent Ostrom dies: IU News Room: Indiana University",
+     "ts": "20200805053314",
+     "wayback": "https://web.archive.org/web/20200805053314/https://newsinfo.iu.edu/news-archive/22741.html"
+    },
+    {
+     "date": "2024-03-17",
+     "kind": "last",
+     "status": "301",
+     "ts": "20240317045243",
+     "wayback": "https://web.archive.org/web/20240317045243/http://newsinfo.iu.edu/news-archive/22741.html"
+    }
+   ],
+   "first": "2020-07-31",
+   "last": "2024-03-17",
+   "queried": "http://newsinfo.iu.edu/news-archive/22741.html",
+   "segments": [
+    {
+     "captures": 5,
+     "from": "2020-08-05",
+     "state": "live",
+     "to": "2023-04-20"
+    }
+   ],
+   "ticks": [
+    [
+     "2020-07-31",
+     "live"
+    ],
+    [
+     "2020-08-05",
+     "live"
+    ],
+    [
+     "2022-01-03",
+     "live"
+    ],
+    [
+     "2022-01-03",
+     "live"
+    ],
+    [
+     "2022-03-15",
+     "live"
+    ],
+    [
+     "2022-07-01",
+     "live"
+    ],
+    [
+     "2022-12-10",
+     "live"
+    ],
+    [
+     "2022-12-10",
+     "live"
+    ],
+    [
+     "2023-04-20",
+     "live"
+    ],
+    [
+     "2023-04-20",
+     "live"
+    ],
+    [
+     "2024-03-17",
+     "live"
+    ]
+   ],
+   "url": "http://newsinfo.iu.edu/news-archive/22741.html",
+   "years": {
+    "2013": 1,
+    "2014": 1,
+    "2017": 1,
+    "2018": 3,
+    "2019": 10,
+    "2020": 2,
+    "2021": 1,
+    "2022": 5,
+    "2023": 1,
+    "2024": 1
+   }
+  },
+  "8VI2LDLU": {
+   "blips": 0,
+   "captures": 6,
+   "days": 16,
+   "events": [
+    {
+     "date": "2009-05-07",
+     "kind": "first",
+     "state": "live",
+     "status": "200",
+     "title": "Johan Skytte Prize Winners",
+     "ts": "20090507145830",
+     "wayback": "https://web.archive.org/web/20090507145830/http://skytteprize.statsvet.uu.se:80/PrizeWinners/tabid/1953/language/en-US/Default.aspx"
+    },
+    {
+     "date": "2012-10-26",
+     "kind": "error",
+     "status": "302",
+     "target": "http://skytteprize.statsvet.uu.se/Default.aspx?tabid=1953&error=Value+cannot+be+null.%0d%0aParameter+name%3a+String&content=0",
+     "ts": "20121026032951",
+     "wayback": "https://web.archive.org/web/20121026032951/http://skytteprize.statsvet.uu.se:80/PrizeWinners/tabid/1953/language/en-US/Default.aspx"
+    },
+    {
+     "date": "2016-02-22",
+     "kind": "live",
+     "status": "200",
+     "title": "Johan Skytte Prize Winners",
+     "ts": "20160222194533",
+     "wayback": "https://web.archive.org/web/20160222194533/http://skytteprize.statsvet.uu.se/PrizeWinners/tabid/1953/language/en-US/Default.aspx"
+    },
+    {
+     "date": "2016-06-16",
+     "kind": "error",
+     "status": "302",
+     "target": "http://skytteprize.statsvet.uu.se/Default.aspx?tabid=1953&error=Value+cannot+be+null.%0d%0aParameter+name%3a+String&content=0",
+     "ts": "20160616232834",
+     "wayback": "https://web.archive.org/web/20160616232834/http://skytteprize.statsvet.uu.se/PrizeWinners/tabid/1953/language/en-US/Default.aspx"
+    }
+   ],
+   "first": "2009-05-07",
+   "last": "2016-06-16",
+   "queried": "http://skytteprize.statsvet.uu.se/PrizeWinners/tabid/1953/language/en-US/Default.aspx",
+   "segments": [
+    {
+     "captures": 2,
+     "from": "2009-05-07",
+     "state": "live",
+     "to": "2012-03-14"
+    },
+    {
+     "captures": 1,
+     "from": "2012-10-26",
+     "state": "error",
+     "target": "http://skytteprize.statsvet.uu.se/Default.aspx?tabid=1953&error=Value+cannot+be+null.%0d%0aParameter+name%3a+String&content=0",
+     "to": "2012-10-26"
+    },
+    {
+     "captures": 1,
+     "from": "2016-02-22",
+     "state": "live",
+     "to": "2016-02-22"
+    },
+    {
+     "captures": 1,
+     "from": "2016-06-16",
+     "state": "error",
+     "target": "http://skytteprize.statsvet.uu.se/Default.aspx?tabid=1953&error=Value+cannot+be+null.%0d%0aParameter+name%3a+String&content=0",
+     "to": "2016-06-16"
+    }
+   ],
+   "ticks": [
+    [
+     "2009-05-07",
+     "live"
+    ],
+    [
+     "2011-09-29",
+     "live"
+    ],
+    [
+     "2012-03-14",
+     "live"
+    ],
+    [
+     "2012-10-26",
+     "error"
+    ],
+    [
+     "2016-02-22",
+     "live"
+    ],
+    [
+     "2016-06-16",
+     "error"
+    ]
+   ],
+   "url": "http://skytteprize.statsvet.uu.se/PrizeWinners/tabid/1953/language/en-US/Default.aspx",
+   "years": {
+    "2009": 1,
+    "2011": 2,
+    "2012": 3,
+    "2014": 1,
+    "2015": 1,
+    "2016": 3,
+    "2017": 2,
+    "2018": 2,
+    "2019": 1
+   }
+  },
+  "H2E9AFC7": {
+   "captures": 0,
+   "queried": "https://search.amphilsoc.org/memhist/search?creator=Elinor%20Ostrom&title=&subject=&subdiv=&mem=&year=&year-max=&dead=&keyword=&smode=advanced",
+   "url": "https://search.amphilsoc.org/memhist/search?creator=Elinor%20Ostrom&title=&subject=&subdiv=&mem=&year=&year-max=&dead=&keyword=&smode=advanced"
+  },
+  "HMYUITPD": {
+   "blips": 0,
+   "captures": 108,
+   "days": 92,
+   "events": [
+    {
+     "date": "2021-10-05",
+     "kind": "first",
+     "state": "live",
+     "status": "200",
+     "title": "A General Framework for Analyzing Sustainability of Social-Ecological Systems",
+     "ts": "20211005203302",
+     "wayback": "https://web.archive.org/web/20211005203302/https://www.science.org/doi/10.1126/science.1172133"
+    },
+    {
+     "date": "2022-03-11",
+     "kind": "error",
+     "status": "503",
+     "ts": "20220311014339",
+     "wayback": "https://web.archive.org/web/20220311014339/https://www.science.org/doi/10.1126/science.1172133"
+    },
+    {
+     "date": "2024-01-11",
+     "kind": "live",
+     "status": "200",
+     "ts": "20240111165926",
+     "wayback": "https://web.archive.org/web/20240111165926/https://www.science.org/doi/10.1126/science.1172133"
+    },
+    {
+     "date": "2026-09-22",
+     "kind": "last",
+     "status": "403",
+     "ts": "20260922194357",
+     "wayback": "https://web.archive.org/web/20260922194357/https://www.science.org/doi/10.1126/science.1172133"
+    }
+   ],
+   "first": "2021-10-05",
+   "last": "2026-09-22",
+   "queried": "https://www.science.org/doi/10.1126/science.1172133",
+   "segments": [
+    {
+     "captures": 30,
+     "from": "2021-10-05",
+     "state": "live",
+     "to": "2022-03-09"
+    },
+    {
+     "captures": 9,
+     "from": "2022-03-11",
+     "state": "error",
+     "to": "2022-04-11"
+    },
+    {
+     "captures": 34,
+     "from": "2024-01-11",
+     "state": "live",
+     "to": "2026-05-12"
+    }
+   ],
+   "ticks": [
+    [
+     "2021-10-05",
+     "live"
+    ],
+    [
+     "2021-10-23",
+     "blocked"
+    ],
+    [
+     "2021-11-15",
+     "live"
+    ],
+    [
+     "2021-12-20",
+     "live"
+    ],
+    [
+     "2021-12-23",
+     "live"
+    ],
+    [
+     "2021-12-29",
+     "live"
+    ],
+    [
+     "2021-12-30",
+     "live"
+    ],
+    [
+     "2022-01-13",
+     "live"
+    ],
+    [
+     "2022-01-19",
+     "live"
+    ],
+    [
+     "2022-01-19",
+     "live"
+    ],
+    [
+     "2022-01-20",
+     "live"
+    ],
+    [
+     "2022-01-20",
+     "live"
+    ],
+    [
+     "2022-01-20",
+     "live"
+    ],
+    [
+     "2022-01-24",
+     "live"
+    ],
+    [
+     "2022-01-25",
+     "live"
+    ],
+    [
+     "2022-01-27",
+     "live"
+    ],
+    [
+     "2022-01-28",
+     "live"
+    ],
+    [
+     "2022-01-28",
+     "live"
+    ],
+    [
+     "2022-02-01",
+     "live"
+    ],
+    [
+     "2022-02-03",
+     "live"
+    ],
+    [
+     "2022-02-04",
+     "live"
+    ],
+    [
+     "2022-02-09",
+     "live"
+    ],
+    [
+     "2022-02-09",
+     "live"
+    ],
+    [
+     "2022-02-10",
+     "live"
+    ],
+    [
+     "2022-02-16",
+     "live"
+    ],
+    [
+     "2022-02-27",
+     "live"
+    ],
+    [
+     "2022-02-27",
+     "live"
+    ],
+    [
+     "2022-03-02",
+     "live"
+    ],
+    [
+     "2022-03-02",
+     "live"
+    ],
+    [
+     "2022-03-03",
+     "live"
+    ],
+    [
+     "2022-03-03",
+     "live"
+    ],
+    [
+     "2022-03-03",
+     "live"
+    ],
+    [
+     "2022-03-05",
+     "live"
+    ],
+    [
+     "2022-03-06",
+     "live"
+    ],
+    [
+     "2022-03-07",
+     "live"
+    ],
+    [
+     "2022-03-07",
+     "live"
+    ],
+    [
+     "2022-03-08",
+     "live"
+    ],
+    [
+     "2022-03-08",
+     "live"
+    ],
+    [
+     "2022-03-08",
+     "live"
+    ],
+    [
+     "2022-03-08",
+     "live"
+    ],
+    [
+     "2022-03-09",
+     "live"
+    ],
+    [
+     "2022-03-11",
+     "error"
+    ],
+    [
+     "2022-03-15",
+     "error"
+    ],
+    [
+     "2022-03-15",
+     "error"
+    ],
+    [
+     "2022-03-15",
+     "error"
+    ],
+    [
+     "2022-03-30",
+     "error"
+    ],
+    [
+     "2022-04-01",
+     "error"
+    ],
+    [
+     "2022-04-10",
+     "error"
+    ],
+    [
+     "2022-04-11",
+     "error"
+    ],
+    [
+     "2022-04-11",
+     "error"
+    ],
+    [
+     "2023-05-10",
+     "blocked"
+    ],
+    [
+     "2024-01-11",
+     "live"
+    ],
+    [
+     "2024-01-12",
+     "live"
+    ],
+    [
+     "2024-01-13",
+     "live"
+    ],
+    [
+     "2024-01-15",
+     "blocked"
+    ],
+    [
+     "2024-01-15",
+     "live"
+    ],
+    [
+     "2024-01-25",
+     "live"
+    ],
+    [
+     "2024-01-25",
+     "live"
+    ],
+    [
+     "2024-03-22",
+     "blocked"
+    ],
+    [
+     "2024-04-27",
+     "blocked"
+    ],
+    [
+     "2024-04-28",
+     "blocked"
+    ],
+    [
+     "2024-05-15",
+     "blocked"
+    ],
+    [
+     "2024-06-26",
+     "live"
+    ],
+    [
+     "2024-07-06",
+     "live"
+    ],
+    [
+     "2024-07-17",
+     "live"
+    ],
+    [
+     "2024-11-12",
+     "live"
+    ],
+    [
+     "2024-12-04",
+     "live"
+    ],
+    [
+     "2024-12-07",
+     "live"
+    ],
+    [
+     "2024-12-19",
+     "blocked"
+    ],
+    [
+     "2024-12-25",
+     "live"
+    ],
+    [
+     "2025-01-05",
+     "live"
+    ],
+    [
+     "2025-01-20",
+     "live"
+    ],
+    [
+     "2025-01-22",
+     "blocked"
+    ],
+    [
+     "2025-01-26",
+     "live"
+    ],
+    [
+     "2025-01-26",
+     "live"
+    ],
+    [
+     "2025-01-27",
+     "live"
+    ],
+    [
+     "2025-02-04",
+     "blocked"
+    ],
+    [
+     "2025-02-27",
+     "live"
+    ],
+    [
+     "2025-03-09",
+     "blocked"
+    ],
+    [
+     "2025-03-19",
+     "live"
+    ],
+    [
+     "2025-03-21",
+     "live"
+    ],
+    [
+     "2025-03-29",
+     "live"
+    ],
+    [
+     "2025-04-01",
+     "live"
+    ],
+    [
+     "2025-04-05",
+     "live"
+    ],
+    [
+     "2025-04-05",
+     "live"
+    ],
+    [
+     "2025-05-05",
+     "live"
+    ],
+    [
+     "2025-05-07",
+     "blocked"
+    ],
+    [
+     "2025-05-10",
+     "live"
+    ],
+    [
+     "2025-05-14",
+     "blocked"
+    ],
+    [
+     "2025-05-25",
+     "blocked"
+    ],
+    [
+     "2025-06-01",
+     "blocked"
+    ],
+    [
+     "2025-06-02",
+     "live"
+    ],
+    [
+     "2025-06-12",
+     "live"
+    ],
+    [
+     "2025-06-13",
+     "live"
+    ],
+    [
+     "2025-06-27",
+     "blocked"
+    ],
+    [
+     "2025-06-29",
+     "live"
+    ],
+    [
+     "2025-06-30",
+     "live"
+    ],
+    [
+     "2025-07-03",
+     "live"
+    ],
+    [
+     "2025-07-11",
+     "blocked"
+    ],
+    [
+     "2025-08-08",
+     "live"
+    ],
+    [
+     "2025-08-09",
+     "live"
+    ],
+    [
+     "2025-11-06",
+     "blocked"
+    ],
+    [
+     "2026-01-13",
+     "blocked"
+    ],
+    [
+     "2026-03-17",
+     "live"
+    ],
+    [
+     "2026-03-19",
+     "blocked"
+    ],
+    [
+     "2026-05-12",
+     "live"
+    ],
+    [
+     "2026-08-28",
+     "blocked"
+    ],
+    [
+     "2026-09-22",
+     "blocked"
+    ]
+   ],
+   "url": "https://www.science.org/doi/10.1126/science.1172133",
+   "years": {
+    "2021": 9,
+    "2022": 27,
+    "2023": 1,
+    "2024": 19,
+    "2025": 30,
+    "2026": 6
+   }
+  },
+  "LCV8XGZ6": {
+   "blips": 0,
+   "captures": 33,
+   "days": 46,
+   "events": [
+    {
+     "date": "2013-06-24",
+     "kind": "first",
+     "state": "live",
+     "status": "200",
+     "title": "Elinor Ostrom - Biographical",
+     "ts": "20130624030845",
+     "wayback": "https://web.archive.org/web/20130624030845/http://www.nobelprize.org:80/nobel_prizes/economic-sciences/laureates/2009/ostrom-bio.html"
+    },
+    {
+     "date": "2019-01-31",
+     "kind": "moved",
+     "status": "302",
+     "target": "https://www.nobelprize.org/?p=20402",
+     "ts": "20190131002956",
+     "wayback": "https://web.archive.org/web/20190131002956/https://www.nobelprize.org/nobel_prizes/economic-sciences/laureates/2009/ostrom-bio.html"
+    },
+    {
+     "date": "2020-06-14",
+     "kind": "moved",
+     "status": "301",
+     "target": "https://www.nobelprize.org/prizes/economic-sciences/2009/ostrom/biographical/",
+     "ts": "20200614185037",
+     "wayback": "https://web.archive.org/web/20200614185037/https://www.nobelprize.org/nobel_prizes/economic-sciences/laureates/2009/ostrom-bio.html"
+    },
+    {
+     "date": "2026-01-26",
+     "kind": "last",
+     "status": "301",
+     "ts": "20260126183153",
+     "wayback": "https://web.archive.org/web/20260126183153/https://www.nobelprize.org/nobel_prizes/economic-sciences/laureates/2009/ostrom-bio.html"
+    }
+   ],
+   "first": "2013-06-24",
+   "last": "2026-01-26",
+   "queried": "https://www.nobelprize.org/nobel_prizes/economic-sciences/laureates/2009/ostrom-bio.html",
+   "segments": [
+    {
+     "captures": 22,
+     "from": "2013-06-24",
+     "state": "live",
+     "to": "2018-03-04"
+    },
+    {
+     "captures": 1,
+     "from": "2019-01-31",
+     "state": "moved",
+     "target": "https://www.nobelprize.org/?p=20402",
+     "to": "2019-01-31"
+    },
+    {
+     "captures": 5,
+     "from": "2020-06-14",
+     "state": "moved",
+     "target": "https://www.nobelprize.org/prizes/economic-sciences/2009/ostrom/biographical/",
+     "to": "2026-01-26"
+    }
+   ],
+   "ticks": [
+    [
+     "2013-06-24",
+     "live"
+    ],
+    [
+     "2014-02-06",
+     "live"
+    ],
+    [
+     "2014-05-12",
+     "live"
+    ],
+    [
+     "2014-09-17",
+     "live"
+    ],
+    [
+     "2014-10-07",
+     "live"
+    ],
+    [
+     "2014-10-08",
+     "live"
+    ],
+    [
+     "2014-10-10",
+     "live"
+    ],
+    [
+     "2015-04-25",
+     "live"
+    ],
+    [
+     "2015-09-05",
+     "live"
+    ],
+    [
+     "2015-09-18",
+     "live"
+    ],
+    [
+     "2016-04-02",
+     "live"
+    ],
+    [
+     "2016-04-23",
+     "live"
+    ],
+    [
+     "2016-07-16",
+     "live"
+    ],
+    [
+     "2016-08-23",
+     "live"
+    ],
+    [
+     "2016-10-10",
+     "live"
+    ],
+    [
+     "2017-05-08",
+     "live"
+    ],
+    [
+     "2017-05-09",
+     "live"
+    ],
+    [
+     "2017-06-02",
+     "live"
+    ],
+    [
+     "2017-06-12",
+     "live"
+    ],
+    [
+     "2017-06-17",
+     "live"
+    ],
+    [
+     "2017-08-27",
+     "live"
+    ],
+    [
+     "2018-03-04",
+     "live"
+    ],
+    [
+     "2018-08-11",
+     "live"
+    ],
+    [
+     "2019-01-31",
+     "moved"
+    ],
+    [
+     "2019-03-11",
+     "live"
+    ],
+    [
+     "2019-05-11",
+     "live"
+    ],
+    [
+     "2020-06-14",
+     "moved"
+    ],
+    [
+     "2022-01-21",
+     "live"
+    ],
+    [
+     "2022-01-21",
+     "moved"
+    ],
+    [
+     "2022-07-07",
+     "moved"
+    ],
+    [
+     "2023-05-24",
+     "moved"
+    ],
+    [
+     "2026-01-26",
+     "live"
+    ],
+    [
+     "2026-01-26",
+     "moved"
+    ]
+   ],
+   "url": "https://www.nobelprize.org/nobel_prizes/economic-sciences/laureates/2009/ostrom-bio.html",
+   "years": {
+    "2013": 1,
+    "2014": 8,
+    "2015": 3,
+    "2016": 5,
+    "2017": 6,
+    "2018": 3,
+    "2019": 8,
+    "2020": 2,
+    "2022": 7,
+    "2023": 2,
+    "2026": 1
+   }
+  },
+  "NFQN7N9S": {
+   "blips": 0,
+   "captures": 86,
+   "days": 153,
+   "events": [
+    {
+     "date": "2009-10-16",
+     "kind": "first",
+     "state": "live",
+     "status": "200",
+     "title": "Elinor Ostrom",
+     "ts": "20091016010136",
+     "wayback": "https://web.archive.org/web/20091016010136/http://www.elinorostrom.com:80/"
+    },
+    {
+     "date": "2025-08-20",
+     "kind": "dead",
+     "status": "200",
+     "title": "SiteKube Service Not Found",
+     "ts": "20250820131807",
+     "wayback": "https://web.archive.org/web/20250820131807/https://www.elinorostrom.com/"
+    },
+    {
+     "date": "2026-04-12",
+     "kind": "last",
+     "status": "200",
+     "ts": "20260412094800",
+     "wayback": "https://web.archive.org/web/20260412094800/https://elinorostrom.com/"
+    }
+   ],
+   "first": "2009-10-16",
+   "last": "2026-04-12",
+   "queried": "http://www.elinorostrom.com/",
+   "segments": [
+    {
+     "captures": 52,
+     "from": "2009-10-16",
+     "state": "live",
+     "to": "2025-01-25"
+    },
+    {
+     "captures": 5,
+     "from": "2025-08-20",
+     "state": "dead",
+     "to": "2026-03-31"
+    }
+   ],
+   "ticks": [
+    [
+     "2009-10-16",
+     "live"
+    ],
+    [
+     "2009-11-29",
+     "live"
+    ],
+    [
+     "2010-01-31",
+     "live"
+    ],
+    [
+     "2010-03-04",
+     "live"
+    ],
+    [
+     "2010-11-26",
+     "live"
+    ],
+    [
+     "2011-01-28",
+     "live"
+    ],
+    [
+     "2012-05-12",
+     "live"
+    ],
+    [
+     "2012-06-17",
+     "live"
+    ],
+    [
+     "2013-05-28",
+     "live"
+    ],
+    [
+     "2014-05-17",
+     "live"
+    ],
+    [
+     "2015-08-01",
+     "live"
+    ],
+    [
+     "2016-01-11",
+     "live"
+    ],
+    [
+     "2017-02-11",
+     "live"
+    ],
+    [
+     "2018-01-05",
+     "live"
+    ],
+    [
+     "2018-03-29",
+     "live"
+    ],
+    [
+     "2019-01-26",
+     "live"
+    ],
+    [
+     "2019-07-12",
+     "live"
+    ],
+    [
+     "2019-07-12",
+     "live"
+    ],
+    [
+     "2019-11-18",
+     "live"
+    ],
+    [
+     "2020-02-16",
+     "live"
+    ],
+    [
+     "2020-04-17",
+     "live"
+    ],
+    [
+     "2020-06-13",
+     "live"
+    ],
+    [
+     "2020-06-13",
+     "live"
+    ],
+    [
+     "2020-06-23",
+     "live"
+    ],
+    [
+     "2020-06-26",
+     "live"
+    ],
+    [
+     "2020-07-30",
+     "live"
+    ],
+    [
+     "2020-08-05",
+     "live"
+    ],
+    [
+     "2020-08-13",
+     "live"
+    ],
+    [
+     "2020-08-18",
+     "live"
+    ],
+    [
+     "2021-05-02",
+     "live"
+    ],
+    [
+     "2021-05-02",
+     "live"
+    ],
+    [
+     "2021-06-09",
+     "live"
+    ],
+    [
+     "2021-06-09",
+     "live"
+    ],
+    [
+     "2021-11-29",
+     "live"
+    ],
+    [
+     "2021-12-18",
+     "live"
+    ],
+    [
+     "2022-01-03",
+     "live"
+    ],
+    [
+     "2022-01-03",
+     "live"
+    ],
+    [
+     "2022-02-25",
+     "live"
+    ],
+    [
+     "2022-02-25",
+     "live"
+    ],
+    [
+     "2022-06-26",
+     "live"
+    ],
+    [
+     "2022-07-11",
+     "live"
+    ],
+    [
+     "2022-07-11",
+     "live"
+    ],
+    [
+     "2022-10-25",
+     "live"
+    ],
+    [
+     "2023-01-12",
+     "live"
+    ],
+    [
+     "2023-01-12",
+     "live"
+    ],
+    [
+     "2023-06-13",
+     "live"
+    ],
+    [
+     "2023-09-20",
+     "live"
+    ],
+    [
+     "2023-09-20",
+     "live"
+    ],
+    [
+     "2023-09-20",
+     "live"
+    ],
+    [
+     "2023-09-20",
+     "live"
+    ],
+    [
+     "2023-09-21",
+     "live"
+    ],
+    [
+     "2023-09-21",
+     "live"
+    ],
+    [
+     "2023-09-24",
+     "live"
+    ],
+    [
+     "2023-10-11",
+     "live"
+    ],
+    [
+     "2023-10-30",
+     "live"
+    ],
+    [
+     "2023-11-16",
+     "live"
+    ],
+    [
+     "2023-11-16",
+     "live"
+    ],
+    [
+     "2023-11-16",
+     "live"
+    ],
+    [
+     "2023-12-05",
+     "live"
+    ],
+    [
+     "2024-01-27",
+     "live"
+    ],
+    [
+     "2024-02-01",
+     "live"
+    ],
+    [
+     "2024-02-01",
+     "live"
+    ],
+    [
+     "2024-06-15",
+     "live"
+    ],
+    [
+     "2024-07-15",
+     "live"
+    ],
+    [
+     "2024-07-15",
+     "live"
+    ],
+    [
+     "2024-09-08",
+     "live"
+    ],
+    [
+     "2024-09-10",
+     "live"
+    ],
+    [
+     "2024-10-08",
+     "live"
+    ],
+    [
+     "2024-10-09",
+     "live"
+    ],
+    [
+     "2024-11-12",
+     "live"
+    ],
+    [
+     "2025-01-25",
+     "live"
+    ],
+    [
+     "2025-08-17",
+     "live"
+    ],
+    [
+     "2025-08-20",
+     "dead"
+    ],
+    [
+     "2025-09-25",
+     "dead"
+    ],
+    [
+     "2025-11-13",
+     "dead"
+    ],
+    [
+     "2025-11-13",
+     "live"
+    ],
+    [
+     "2025-12-31",
+     "dead"
+    ],
+    [
+     "2025-12-31",
+     "live"
+    ],
+    [
+     "2026-03-31",
+     "dead"
+    ],
+    [
+     "2026-03-31",
+     "live"
+    ]
+   ],
+   "url": "http://www.elinorostrom.com/",
+   "years": {
+    "2009": 3,
+    "2010": 4,
+    "2011": 4,
+    "2012": 2,
+    "2013": 2,
+    "2014": 2,
+    "2015": 3,
+    "2016": 9,
+    "2017": 7,
+    "2018": 26,
+    "2019": 18,
+    "2020": 13,
+    "2021": 7,
+    "2022": 8,
+    "2023": 10,
+    "2024": 10,
+    "2025": 15,
+    "2026": 10
+   }
+  },
+  "YHV4GCGZ": {
+   "blips": 0,
+   "captures": 4,
+   "days": 51,
+   "events": [
+    {
+     "date": "2011-04-30",
+     "kind": "first",
+     "state": "live",
+     "status": "200",
+     "title": "The NIBR International Blog",
+     "ts": "20110430042505",
+     "wayback": "https://web.archive.org/web/20110430042505/http://blog.nibrinternational.no:80/"
+    },
+    {
+     "date": "2013-12-26",
+     "kind": "moved",
+     "status": "301",
+     "target": "http://nibrinternational.no/blog/index.html",
+     "ts": "20131226053232",
+     "wayback": "https://web.archive.org/web/20131226053232/http://blog.nibrinternational.no/"
+    },
+    {
+     "date": "2014-02-22",
+     "kind": "live",
+     "status": "200",
+     "title": "The NIBR International Blog",
+     "ts": "20140222013332",
+     "wayback": "https://web.archive.org/web/20140222013332/http://blog.nibrinternational.no/"
+    },
+    {
+     "date": "2016-11-03",
+     "kind": "moved",
+     "status": "301",
+     "target": "http://blogg.hioa.no/nibrinternational",
+     "ts": "20161103051157",
+     "wayback": "https://web.archive.org/web/20161103051157/http://blog.nibrinternational.no/"
+    }
+   ],
+   "first": "2011-04-30",
+   "last": "2016-11-03",
+   "queried": "http://blog.nibrinternational.no/",
+   "segments": [
+    {
+     "captures": 1,
+     "from": "2011-04-30",
+     "state": "live",
+     "to": "2011-04-30"
+    },
+    {
+     "captures": 1,
+     "from": "2013-12-26",
+     "state": "moved",
+     "target": "http://nibrinternational.no/blog/index.html",
+     "to": "2013-12-26"
+    },
+    {
+     "captures": 1,
+     "from": "2014-02-22",
+     "state": "live",
+     "to": "2014-02-22"
+    },
+    {
+     "captures": 1,
+     "from": "2016-11-03",
+     "state": "moved",
+     "target": "http://blogg.hioa.no/nibrinternational",
+     "to": "2016-11-03"
+    }
+   ],
+   "ticks": [
+    [
+     "2011-04-30",
+     "live"
+    ],
+    [
+     "2013-12-26",
+     "moved"
+    ],
+    [
+     "2014-02-22",
+     "live"
+    ],
+    [
+     "2016-11-03",
+     "moved"
+    ]
+   ],
+   "url": "http://blog.nibrinternational.no/#post9",
+   "years": {
+    "2011": 5,
+    "2012": 4,
+    "2013": 7,
+    "2014": 6,
+    "2015": 13,
+    "2016": 16
+   }
+  },
+  "ZVFMZQVH": {
+   "blips": 1,
+   "captures": 148,
+   "days": 127,
+   "events": [
+    {
+     "date": "2019-06-30",
+     "kind": "first",
+     "state": "live",
+     "status": "200",
+     "title": "About the Commons | The International Association for the Study of the Commons",
+     "ts": "20190630113133",
+     "wayback": "https://web.archive.org/web/20190630113133/https://iasc-commons.org/about-commons/"
+    },
+    {
+     "date": "2026-11-23",
+     "kind": "last",
+     "status": "301",
+     "ts": "20261123151344",
+     "wayback": "https://web.archive.org/web/20261123151344/https://www.iasc-commons.org/about-commons"
+    }
+   ],
+   "first": "2019-06-30",
+   "last": "2026-11-23",
+   "queried": "https://iasc-commons.org/about-commons/",
+   "segments": [
+    {
+     "captures": 138,
+     "from": "2019-06-30",
+     "state": "live",
+     "to": "2026-10-30"
+    }
+   ],
+   "ticks": [
+    [
+     "2019-06-30",
+     "live"
+    ],
+    [
+     "2019-06-30",
+     "live"
+    ],
+    [
+     "2019-08-22",
+     "live"
+    ],
+    [
+     "2019-09-19",
+     "live"
+    ],
+    [
+     "2019-10-16",
+     "live"
+    ],
+    [
+     "2019-11-15",
+     "live"
+    ],
+    [
+     "2020-05-13",
+     "live"
+    ],
+    [
+     "2020-05-28",
+     "live"
+    ],
+    [
+     "2020-05-28",
+     "live"
+    ],
+    [
+     "2020-05-28",
+     "live"
+    ],
+    [
+     "2020-05-28",
+     "live"
+    ],
+    [
+     "2020-05-28",
+     "live"
+    ],
+    [
+     "2020-05-28",
+     "live"
+    ],
+    [
+     "2020-05-28",
+     "live"
+    ],
+    [
+     "2020-05-28",
+     "live"
+    ],
+    [
+     "2020-05-28",
+     "live"
+    ],
+    [
+     "2020-05-28",
+     "live"
+    ],
+    [
+     "2020-05-28",
+     "live"
+    ],
+    [
+     "2020-05-29",
+     "live"
+    ],
+    [
+     "2020-06-01",
+     "live"
+    ],
+    [
+     "2020-06-03",
+     "live"
+    ],
+    [
+     "2020-06-03",
+     "live"
+    ],
+    [
+     "2020-06-04",
+     "live"
+    ],
+    [
+     "2020-06-04",
+     "live"
+    ],
+    [
+     "2020-06-07",
+     "live"
+    ],
+    [
+     "2020-06-07",
+     "live"
+    ],
+    [
+     "2020-06-07",
+     "live"
+    ],
+    [
+     "2020-06-09",
+     "live"
+    ],
+    [
+     "2020-06-13",
+     "live"
+    ],
+    [
+     "2020-06-23",
+     "live"
+    ],
+    [
+     "2020-06-30",
+     "live"
+    ],
+    [
+     "2020-08-07",
+     "live"
+    ],
+    [
+     "2020-08-11",
+     "live"
+    ],
+    [
+     "2020-08-22",
+     "missing"
+    ],
+    [
+     "2020-09-09",
+     "live"
+    ],
+    [
+     "2020-11-01",
+     "live"
+    ],
+    [
+     "2021-01-13",
+     "live"
+    ],
+    [
+     "2021-01-13",
+     "live"
+    ],
+    [
+     "2021-01-26",
+     "live"
+    ],
+    [
+     "2021-02-24",
+     "live"
+    ],
+    [
+     "2021-05-08",
+     "live"
+    ],
+    [
+     "2021-06-09",
+     "live"
+    ],
+    [
+     "2021-06-18",
+     "live"
+    ],
+    [
+     "2021-06-23",
+     "live"
+    ],
+    [
+     "2021-07-25",
+     "live"
+    ],
+    [
+     "2021-08-12",
+     "live"
+    ],
+    [
+     "2021-09-18",
+     "live"
+    ],
+    [
+     "2021-12-05",
+     "live"
+    ],
+    [
+     "2021-12-08",
+     "live"
+    ],
+    [
+     "2022-01-18",
+     "live"
+    ],
+    [
+     "2022-01-20",
+     "live"
+    ],
+    [
+     "2022-01-21",
+     "live"
+    ],
+    [
+     "2022-02-09",
+     "live"
+    ],
+    [
+     "2022-02-16",
+     "live"
+    ],
+    [
+     "2022-03-13",
+     "live"
+    ],
+    [
+     "2022-05-26",
+     "live"
+    ],
+    [
+     "2022-06-12",
+     "live"
+    ],
+    [
+     "2022-09-01",
+     "live"
+    ],
+    [
+     "2022-09-26",
+     "live"
+    ],
+    [
+     "2022-11-03",
+     "live"
+    ],
+    [
+     "2022-11-04",
+     "live"
+    ],
+    [
+     "2022-11-14",
+     "live"
+    ],
+    [
+     "2023-01-12",
+     "live"
+    ],
+    [
+     "2023-01-28",
+     "live"
+    ],
+    [
+     "2023-02-02",
+     "live"
+    ],
+    [
+     "2023-02-03",
+     "live"
+    ],
+    [
+     "2023-03-23",
+     "live"
+    ],
+    [
+     "2023-03-29",
+     "live"
+    ],
+    [
+     "2023-06-14",
+     "live"
+    ],
+    [
+     "2023-07-01",
+     "live"
+    ],
+    [
+     "2023-07-15",
+     "live"
+    ],
+    [
+     "2023-08-01",
+     "live"
+    ],
+    [
+     "2023-09-21",
+     "live"
+    ],
+    [
+     "2023-09-28",
+     "live"
+    ],
+    [
+     "2023-09-29",
+     "live"
+    ],
+    [
+     "2023-10-13",
+     "live"
+    ],
+    [
+     "2023-11-01",
+     "live"
+    ],
+    [
+     "2023-11-12",
+     "live"
+    ],
+    [
+     "2023-11-29",
+     "live"
+    ],
+    [
+     "2023-12-01",
+     "live"
+    ],
+    [
+     "2024-01-01",
+     "live"
+    ],
+    [
+     "2024-02-01",
+     "live"
+    ],
+    [
+     "2024-02-21",
+     "live"
+    ],
+    [
+     "2024-03-01",
+     "live"
+    ],
+    [
+     "2024-03-04",
+     "live"
+    ],
+    [
+     "2024-03-13",
+     "live"
+    ],
+    [
+     "2024-03-24",
+     "live"
+    ],
+    [
+     "2024-04-01",
+     "live"
+    ],
+    [
+     "2024-04-20",
+     "live"
+    ],
+    [
+     "2024-05-01",
+     "live"
+    ],
+    [
+     "2024-05-15",
+     "live"
+    ],
+    [
+     "2024-05-22",
+     "live"
+    ],
+    [
+     "2024-06-01",
+     "live"
+    ],
+    [
+     "2024-06-04",
+     "live"
+    ],
+    [
+     "2024-06-09",
+     "live"
+    ],
+    [
+     "2024-06-09",
+     "live"
+    ],
+    [
+     "2024-07-03",
+     "live"
+    ],
+    [
+     "2024-07-23",
+     "live"
+    ],
+    [
+     "2024-08-01",
+     "live"
+    ],
+    [
+     "2024-09-12",
+     "live"
+    ],
+    [
+     "2024-09-17",
+     "live"
+    ],
+    [
+     "2024-09-24",
+     "live"
+    ],
+    [
+     "2024-10-01",
+     "live"
+    ],
+    [
+     "2024-11-07",
+     "live"
+    ],
+    [
+     "2024-12-07",
+     "live"
+    ],
+    [
+     "2024-12-31",
+     "live"
+    ],
+    [
+     "2025-01-12",
+     "live"
+    ],
+    [
+     "2025-01-22",
+     "live"
+    ],
+    [
+     "2025-01-31",
+     "live"
+    ],
+    [
+     "2025-02-14",
+     "live"
+    ],
+    [
+     "2025-03-02",
+     "live"
+    ],
+    [
+     "2025-03-27",
+     "live"
+    ],
+    [
+     "2025-04-01",
+     "live"
+    ],
+    [
+     "2025-04-03",
+     "live"
+    ],
+    [
+     "2025-04-04",
+     "live"
+    ],
+    [
+     "2025-05-01",
+     "live"
+    ],
+    [
+     "2025-06-01",
+     "live"
+    ],
+    [
+     "2025-06-04",
+     "live"
+    ],
+    [
+     "2025-06-04",
+     "live"
+    ],
+    [
+     "2025-06-13",
+     "live"
+    ],
+    [
+     "2025-06-18",
+     "live"
+    ],
+    [
+     "2025-07-01",
+     "live"
+    ],
+    [
+     "2025-07-28",
+     "live"
+    ],
+    [
+     "2025-08-01",
+     "live"
+    ],
+    [
+     "2025-08-12",
+     "live"
+    ],
+    [
+     "2025-09-01",
+     "live"
+    ],
+    [
+     "2025-09-19",
+     "live"
+    ],
+    [
+     "2025-10-01",
+     "live"
+    ],
+    [
+     "2025-10-05",
+     "live"
+    ],
+    [
+     "2025-11-03",
+     "live"
+    ],
+    [
+     "2025-11-13",
+     "live"
+    ],
+    [
+     "2025-12-01",
+     "live"
+    ],
+    [
+     "2026-01-01",
+     "live"
+    ],
+    [
+     "2026-02-01",
+     "live"
+    ],
+    [
+     "2026-03-01",
+     "live"
+    ],
+    [
+     "2026-04-01",
+     "live"
+    ],
+    [
+     "2026-04-16",
+     "live"
+    ],
+    [
+     "2026-04-16",
+     "live"
+    ],
+    [
+     "2026-04-16",
+     "live"
+    ],
+    [
+     "2026-05-02",
+     "live"
+    ],
+    [
+     "2026-05-20",
+     "live"
+    ],
+    [
+     "2026-05-20",
+     "live"
+    ],
+    [
+     "2026-07-04",
+     "live"
+    ],
+    [
+     "2026-08-04",
+     "live"
+    ],
+    [
+     "2026-08-11",
+     "live"
+    ],
+    [
+     "2026-09-27",
+     "live"
+    ],
+    [
+     "2026-10-30",
+     "live"
+    ],
+    [
+     "2026-11-23",
+     "live"
+    ]
+   ],
+   "url": "https://iasc-commons.org/about-commons/",
+   "years": {
+    "2019": 5,
+    "2020": 16,
+    "2021": 12,
+    "2022": 13,
+    "2023": 18,
+    "2024": 25,
+    "2025": 25,
+    "2026": 13
+   }
+  }
+ }
+}

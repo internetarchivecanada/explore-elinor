@@ -2,19 +2,24 @@
 
 **Please note that this mostly Claude creation is under active development and is not meant to be referenced or used.** 
 This static website explores the Zotero collection "Elinor - under construction" (group "Wiki ReCite")
-through four questions about each work:
+through four questions about each work, and a fifth where the data allows:
 
 1. **Wikipedia citations:** where is it cited? Which articles, and which footnotes in a fixed revision, point to it.
 2. **Preservation:** is it safe? Is there an Archive copy, and does the original link still work?
 3. **Convergence:** how many paths lead to this one work? The URLs and identifiers (original
    link, DOI, Archive copies, OpenAlex, Wikidata…) that all stand for the same citation.
 4. **Versions:** what else stands in for it? Close editions and translations of the same work.
+5. **Also, URL history, where available:** what happened to the cited address over the years?
+   From the Wayback Machine's captures: when it worked, moved, broke, changed hands or died
+   ([Link History](#link-history), today for the Ostrom article's native web sources).
 
 The site starts from a few Wikipedia articles (Elinor Ostrom as the first), plus works found
-on archive.org that no article cites yet. The data work (cleanup, linking, review) happens
-in Zotero; this repo holds the site and the script that snapshots its data.
+on archive.org that no article cites yet (for Ostrom and Westin). The data work (cleanup,
+linking, review) happens in Zotero; this repo holds the site and the scripts that snapshot its
+data.
 
-**Status (2026-11-23):** first working version of all five pages, under active development.
+**Status (2026-12-03):** all five pages working, under active development; URL history (Link
+History) added for the Ostrom article's web sources, partway through its first run.
 Part of the ReCite project: https://meta.wikimedia.org/wiki/WikiCite/ReCite, specifically these trials:
 https://meta.wikimedia.org/wiki/WikiCite/ReCite/Trials
 
@@ -25,10 +30,10 @@ on `main`. Every page shows an "Under development" ribbon.
 
 | Page | File | What it shows |
 |---|---|---|
-| Home | `docs/index.html` | The collection, and a way in per article plus "Beyond Wikipedia" (search is a small field in the menu bar of every page) |
+| Home | `docs/index.html` | The collection, and a way in per article, with a "Beyond Wikipedia" card under Ostrom's and Westin's (works found on archive.org that no article cites) (search is a small field in the menu bar of every page) |
 | Article | `docs/article.html?id=ostrom` | The preservation map: one tile per reference in article order (Ostrom), or per item (others); a selected tile's record box shows its links at a glance (e.g. Original · DOI · Wayback · OpenAlex · medra.org) beside a small link-fan icon |
 | Browse | `docs/browse.html` | Card catalog with search and filters (way in, Archive copy, type, language, flags); filters live in the URL |
-| Work | `docs/work.html?key=KEY` | One record, through the four questions: a box each for Wikipedia citations (articles, linked to the exact revision, and ref numbers from the same matches as the map), Preservation, Convergence and Versions; then the Convergence diagram (many-to-one lines from every link that stands for the record: original URL, DOI, Archive copies, attachments) and the Versions table (related editions and translations, with type, year, language and copies) |
+| Work | `docs/work.html?key=KEY` | One record, through the four questions (and URL history where available): a box each for Wikipedia citations (articles, linked to the exact revision, and ref numbers from the same matches as the map), Preservation, Convergence and Versions; then the Convergence diagram (many-to-one lines from every link that stands for the record: original URL, DOI, Archive copies, attachments), with Link History below it for native web sources (see below), and the Versions table (related editions and translations, with type, year, language and copies) |
 | About | `docs/about.html` | Development warning, link to ReCite, where the data comes from |
 
 All page code is in `docs/assets/app.js`; styles in `docs/assets/style.css`.
@@ -47,6 +52,9 @@ python3 scripts/build_snapshot.py
   Westin's and Sen's weren't recorded, so they are the revisions live on the tag date
   (2026-11-23). To add an article: tag its citations in Zotero, add an entry to `WAYS`, rebuild.
   A way in with no tagged records yet (today: Sen) shows "TBD" instead of "0 items".
+  "Beyond Wikipedia" ways are archive-pass tags too (`ArchivePass-20261113` for Ostrom,
+  `ArchivePass-Westin-20261203` for Westin); `parent` puts each card under its article's card
+  on the home page.
 - Reference order for the preservation map comes from `data/refs/<article>.tsv` (today only
   Ostrom has one). Refs are matched to records by a Zotero key in the optional `zotero_key`
   column, then ref number in attachment titles and notes, then DOI, then URL (in `doi_or_id`),
@@ -85,6 +93,47 @@ python3 scripts/build_snapshot.py
   ✕ Lost (red, no copy and the link is gone), – Not checked yet (grey, no archive pass for that
   way in). A small red ✖ in a tile's corner marks an archived record whose original link is
   gone. Ways in without an archive pass stay "Not checked yet", whatever their links do.
+
+### Link History
+
+Under Convergence on the work page, for the Ostrom article's native web sources (web pages, blog
+posts, online news and magazine articles, and journal articles cited on the journal's own site;
+not DOI, JSTOR, PMC or Semantic Scholar links, archive.org, YouTube, or a PDF hosted elsewhere):
+a timeline of how the cited address behaved in the Wayback Machine, drawn as swimlanes (after
+Wayback Labs' DocCheck) on one light panel with faint year stripes running through every lane:
+
+- **Turning points:** a coloured band of the address's state over time (working, redirected
+  elsewhere, sent to the home page or parked, broken: not found, error, or a page that answers
+  but says the site is gone; dashed where the archive has no usable capture), with numbered
+  markers at the turning points (first capture, moves, breaks, title changes that may mean a new
+  owner, last capture), each opening that capture, and today's link check.
+- **Captures:** one lane per kind of answer (Working, Redirected, Home page / parked, Broken,
+  Crawler blocked), a translucent tick per capture, with counts on the lane labels.
+
+A numbered list below says the same in words.
+
+The data is a separate dated file, `docs/data/linkhistory.json`, written by
+`scripts/link_history.py` (GET requests to web.archive.org only, one at a time; answers cached
+in `.scratch/wayback-cache/`, and the file saved after each record, so a run can be stopped and
+resumed). It reads the record list from the snapshot, so run it after a snapshot build when
+records or URLs change:
+
+```sh
+python3 scripts/link_history.py              # every in-scope record
+python3 scripts/link_history.py KEY [KEY..]  # just these records; keeps the rest
+```
+
+**Status (2026-12-03):** the first run was paused after 6 of the 36 in-scope records; with
+earlier test records, 9 records have a timeline so far. The rest show no Link History until
+the run is resumed.
+
+Redirects to the same page (http to https, adding "www.", a cookie marker like `?cookieSet=1`)
+aren't moves; 401/403/429 captures (the site blocking the archive's crawler) say nothing about
+the page; errors on an address variant the citation doesn't use (e.g. `elinorostrom.com` when
+`www.elinorostrom.com` is cited) are ignored; and on well-captured addresses a one-capture blip
+between two stretches in the same state is smoothed out. Page titles come from a sample of
+captures (first and last each year, narrowed down where two samples disagree), so a change can
+be dated a little late. The rules are in the script's header.
 
 ### Preview locally
 

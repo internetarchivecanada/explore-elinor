@@ -99,6 +99,12 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 .way-card { color: var(--ink); text-decoration: none; display: block; }
 .way-card:hover { border-color: var(--accent); }
 .way-beyond { border-style: dashed; background: var(--soft); }
+/* Home: a "beyond Wikipedia" card sits under its article's card (app.js renderHome). Only
+   where the grid is sure to have four columns; narrower, the cards just flow. */
+@media (min-width: 900px) {
+  .grid-4.way-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .col-1 { grid-column: 1; } .col-2 { grid-column: 2; } .col-3 { grid-column: 3; } .col-4 { grid-column: 4; }
+}
 .bar { height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; margin: 8px 0; }
 .bar span { display: block; height: 100%; background: var(--accent); }
 .item-card h3 a { color: var(--ink); text-decoration: none; }
@@ -262,6 +268,65 @@ li.fan-copy, li.fan-on-archive { background: color-mix(in srgb, var(--st-live) 1
 li.fan-live { border-left-color: var(--quiet); }
 li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 @media (max-width: 720px) { .fan { grid-template-columns: minmax(0, 1fr) 2.5rem minmax(7rem, 10rem); } }
+
+/* Link History (work page, under Convergence; app.js historyTimeline). The band and markers use
+   the preservation colours: green working, blue redirected (--st-copy), amber sent home or
+   parked, red broken. Each state is also said in words (legend, event list, tooltips). */
+.link-history { margin: 8px 0 24px; }
+.link-history h3 { font-size: 1.05rem; margin-top: 1em; }
+.lh-scroll { overflow-x: auto; }
+/* Swimlanes (after Wayback Labs' DocCheck): a label column and a track column. Each group is a
+   bordered card; every track is an SVG with the same viewBox width, so the lanes line up.
+   min-width keeps marker numbers and year labels readable on narrow screens (scrolls instead). */
+/* One light panel holds every lane; groups are separated by a hairline, not boxed. */
+.lh-lanes { position: relative; min-width: 620px; padding: 10px 14px 4px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--bg)); }
+.lh-group { display: grid; grid-template-columns: 11rem minmax(0, 1fr); align-items: center; row-gap: 0; padding: 4px 0; }
+.lh-group + .lh-group { border-top: 1px solid color-mix(in srgb, var(--accent) 14%, transparent); }
+.lh-group-axis, .lh-group + .lh-group-axis { border-top: 0; padding: 0 0 2px; }
+/* The year stripes sit behind the track column: panel padding + the 11rem label column. */
+.lh-stripes { position: absolute; top: 0; bottom: 0; left: calc(14px + 11rem); right: 14px; pointer-events: none; }
+.lh-stripes svg { display: block; width: 100%; height: 100%; }
+.lh-group { position: relative; }
+.lh-yearband { fill: color-mix(in srgb, var(--accent) 7%, transparent); }
+.lh-tick { opacity: 0.7; }
+.lh-track-lane:hover .lh-tick { opacity: 0.9; }
+.lh-label { font-size: 0.85rem; padding-right: 10px; text-align: right; }
+.lh-label-head { text-align: left; }
+.lh-group-name { font-weight: 600; text-align: left; }
+.lh-today-label { text-align: left; color: var(--quiet); font-size: 0.8rem; }
+.lh-today-label.lh-today-live { color: var(--st-live); }
+.lh-today-label.lh-today-gone { color: var(--st-gone); }
+.lh-cell { min-width: 0; }
+.lh-track { display: block; width: 100%; height: auto; overflow: visible; }
+.lh-pill { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 999px;
+  padding: 0 8px; margin: 1px 0; font-size: 0.78rem; white-space: nowrap; color: var(--ink); background: var(--bg); }
+.lh-pill b { font-weight: 600; margin-left: 2px; }
+.lh-baseline { stroke: var(--soft); stroke-width: 1; }
+.lh-grid { stroke: var(--soft); stroke-width: 1; }
+.lh-axis { font-size: 13px; fill: var(--quiet); }
+.lh-band.lh-live, .lh-dot.lh-live, .lh-today.lh-live, .lh-swatch.lh-live, .lh-tick.lh-live { fill: var(--st-live); background: var(--st-live); }
+.lh-band.lh-moved, .lh-dot.lh-moved, .lh-swatch.lh-moved, .lh-tick.lh-moved { fill: var(--st-copy); background: var(--st-copy); }
+.lh-band.lh-warn, .lh-dot.lh-warn, .lh-swatch.lh-warn, .lh-tick.lh-warn { fill: var(--st-none); background: var(--st-none); }
+.lh-band.lh-gone, .lh-dot.lh-gone, .lh-today.lh-gone, .lh-swatch.lh-gone, .lh-tick.lh-gone { fill: var(--st-gone); background: var(--st-gone); }
+.lh-dot.lh-quiet, .lh-today.lh-quiet, .lh-tick.lh-quiet { fill: var(--quiet); }
+.lh-swatch.lh-quiet { background: var(--quiet); }
+/* A title change isn't a state: a hollow marker. */
+.lh-dot.lh-retitled { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+.lh-dot.lh-retitled + .lh-num { fill: var(--ink); }
+/* 2px surface ring so touching markers stay apart. */
+.lh-dot, .lh-today { stroke: var(--bg); stroke-width: 2; }
+.lh-since { stroke: var(--quiet); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.lh-leader { stroke: var(--quiet); stroke-width: 1; }
+.lh-num { font-size: 12px; font-weight: 700; fill: #fff; pointer-events: none; }
+.lh-marker { cursor: pointer; }
+.lh-marker:hover .lh-dot, .lh-marker:focus .lh-dot, .lh-marker.lh-hot .lh-dot { stroke: var(--ink); stroke-width: 3; }
+.lh-swatch { display: inline-block; width: 4px; height: 12px; border-radius: 1px; margin-right: 6px; }
+.lh-events { padding-left: 1.6em; margin: 14px 0 6px; }
+.lh-events li { padding: 2px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.lh-events li.lh-hot { background: var(--soft); }
+.lh-date { font-variant-numeric: tabular-nums; color: var(--quiet); }
 
 /* About */
 .notice { border: 2px solid var(--warn); background: var(--warn-soft); border-radius: var(--radius); padding: 14px 18px; margin: 16px 0 24px; }

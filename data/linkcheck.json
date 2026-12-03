@@ -313,6 +313,13 @@
    "status": "live",
    "tried": "https://www.nobelprize.org/prizes/lists/nobel-prize-awarded-women/"
   },
+  "http://www.northjersey.com/obituaries/192201281_Alan_Westin__83__privacy_scholar.html?page=all": {
+   "checked": "2026-12-03",
+   "code": 402,
+   "note": "Payment Required",
+   "status": "unknown",
+   "tried": "https://www.northjersey.com/obituaries/192201281_Alan_Westin__83__privacy_scholar.html?page=all"
+  },
   "http://www.ntnu.edu/phd/honorary-doctors": {
    "code": 200,
    "note": "",
@@ -469,6 +476,27 @@
    "status": "live",
    "tried": "https://archive.org/details/TrabajarJuntos.AccionColectivaBienesComunes"
   },
+  "https://archive.org/details/anatomyofconstit0000west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/anatomyofconstit0000west"
+  },
+  "https://archive.org/details/anatomyofconstit0000west_e3y6": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/anatomyofconstit0000west_e3y6"
+  },
+  "https://archive.org/details/autobiographyofs0000west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/autobiographyofs0000west"
+  },
   "https://archive.org/details/betweenfriendsco00aren": {
    "code": 200,
    "note": "",
@@ -480,6 +508,13 @@
    "note": "",
    "status": "live",
    "tried": "https://archive.org/details/cambridgecompani00vill"
+  },
+  "https://archive.org/details/centersofpower3c00west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/centersofpower3c00west"
   },
   "https://archive.org/details/classicsoforgani0000shaf": {
    "code": 200,
@@ -505,6 +540,27 @@
    "status": "live",
    "tried": "https://archive.org/details/competitioncoope0000unse_z0t9"
   },
+  "https://archive.org/details/computershealthr157west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/computershealthr157west"
+  },
+  "https://archive.org/details/computerspersonn5005west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/computerspersonn5005west"
+  },
+  "https://archive.org/details/constitutionloya0000alan": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/constitutionloya0000alan"
+  },
   "https://archive.org/details/craftinginstitut0000ostr": {
    "code": 200,
    "note": "",
@@ -522,6 +578,13 @@
    "note": "",
    "status": "live",
    "tried": "https://archive.org/details/crisesofrepublic00aren"
+  },
+  "https://archive.org/details/databanksinfrees0000proj": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/databanksinfrees0000proj"
   },
   "https://archive.org/details/deliveryofurbans0000unse": {
    "code": 200,
@@ -553,11 +616,25 @@
    "status": "live",
    "tried": "https://archive.org/details/evaluatingperfor0019unse"
   },
+  "https://archive.org/details/freedomnowcivilr00west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/freedomnowcivilr00west"
+  },
   "https://archive.org/details/frontierjusticeg0000lame": {
    "code": 200,
    "note": "",
    "status": "live",
    "tried": "https://archive.org/details/frontierjusticeg0000lame"
+  },
+  "https://archive.org/details/gettingangrysixt00west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/gettingangrysixt00west"
   },
   "https://archive.org/details/gonggongshiwudez0000ostr": {
    "code": 200,
@@ -571,11 +648,25 @@
    "status": "live",
    "tried": "https://archive.org/details/governingcommons0000ostr/page/n5/mode/2up"
   },
+  "https://archive.org/details/individualrights00west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/individualrights00west"
+  },
   "https://archive.org/details/inequalitycooper0000unse": {
    "code": 200,
    "note": "",
    "status": "live",
    "tried": "https://archive.org/details/inequalitycooper0000unse"
+  },
+  "https://archive.org/details/informationtechn00west_0": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/informationtechn00west_0"
   },
   "https://archive.org/details/institutionalinc0000ostr/page/n3/mode/2up": {
    "code": 200,
@@ -601,6 +692,13 @@
    "status": "live",
    "tried": "https://archive.org/details/lovesaintaugusti00aren"
   },
+  "https://archive.org/details/managerialdilemm00west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/managerialdilemm00west"
+  },
   "https://archive.org/details/managingcommons0000unse": {
    "code": 200,
    "note": "",
@@ -619,11 +717,25 @@
    "status": "live",
    "tried": "https://archive.org/details/menindarktimes0000aren"
   },
+  "https://archive.org/details/micro_IA41152829_0636": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/micro_IA41152829_0636"
+  },
   "https://archive.org/details/micro_IA41152840_0506": {
    "code": 200,
    "note": "",
    "status": "live",
    "tried": "https://archive.org/details/micro_IA41152840_0506"
+  },
+  "https://archive.org/details/micro_IA41152841_0275": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/micro_IA41152841_0275"
   },
   "https://archive.org/details/micro_IA41153361_0849": {
    "code": 200,
@@ -636,6 +748,27 @@
    "note": "",
    "status": "live",
    "tried": "https://archive.org/details/micro_IA41153511_0065"
+  },
+  "https://archive.org/details/micro_IA41153656_0562": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/micro_IA41153656_0562"
+  },
+  "https://archive.org/details/micro_IA41153656_0565": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/micro_IA41153656_0565"
+  },
+  "https://archive.org/details/micro_IA41155106_0042": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/micro_IA41155106_0042"
   },
   "https://archive.org/details/normslaw0000unse": {
    "code": 200,
@@ -655,11 +788,39 @@
    "status": "live",
    "tried": "https://archive.org/details/patternsofmetrop0000ostr"
   },
+  "https://archive.org/details/policyanalysisof469west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/policyanalysisof469west"
+  },
+  "https://archive.org/details/politicsgovernme0000west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/politicsgovernme0000west"
+  },
+  "https://archive.org/details/politicsgovernme00west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/politicsgovernme00west"
+  },
   "https://archive.org/details/portablehannahar00aren": {
    "code": 200,
    "note": "",
    "status": "live",
    "tried": "https://archive.org/details/portablehannahar00aren"
+  },
+  "https://archive.org/details/powerorder6cases0000john": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/powerorder6cases0000john"
   },
   "https://archive.org/details/protectingcommon0000unse": {
    "code": 200,
@@ -672,6 +833,13 @@
    "note": "",
    "status": "live",
    "tried": "https://archive.org/details/questionofcommon0000unse_a0u7"
+  },
+  "https://archive.org/details/resolvingemploym00west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/resolvingemploym00west"
   },
   "https://archive.org/details/rulesgamescommon0000ostr": {
    "code": 200,
@@ -697,6 +865,13 @@
    "status": "live",
    "tried": "https://archive.org/details/strategiesofpoli0000unse"
   },
+  "https://archive.org/details/supremecourtview0000west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/supremecourtview0000west"
+  },
   "https://archive.org/details/sustainableresou0000unse_a5f5": {
    "code": 200,
    "note": "",
@@ -709,11 +884,39 @@
    "status": "live",
    "tried": "https://archive.org/details/tannerlectureson0000unse_q9j0"
   },
+  "https://archive.org/details/thirdbranchofgov00prit": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/thirdbranchofgov00prit"
+  },
+  "https://archive.org/details/trialofmartinlut00west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/trialofmartinlut00west"
+  },
   "https://archive.org/details/understandingins0000ostr/page/n5/mode/2up": {
    "code": 200,
    "note": "",
    "status": "live",
    "tried": "https://archive.org/details/understandingins0000ostr/page/n5/mode/2up"
+  },
+  "https://archive.org/details/usesofpower7case00west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/usesofpower7case00west"
+  },
+  "https://archive.org/details/viewsofamerica00west": {
+   "checked": "2026-12-03",
+   "code": 200,
+   "note": "",
+   "status": "live",
+   "tried": "https://archive.org/details/viewsofamerica00west"
   },
   "https://archive.org/search.php?query=subject%3A%22Hannah Arendt%22&page=2": {
    "code": 200,
@@ -1640,6 +1843,13 @@
    "status": "unknown",
    "tried": "https://search.amphilsoc.org/memhist/search?creator=Elinor%20Ostrom&title=&subject=&subdiv=&mem=&year=&year-max=&dead=&keyword=&smode=advanced"
   },
+  "https://select.nytimes.com/gst/abstract.html?res=F10A15F83D5B16768FDDAC0894DA415B868BF1D3": {
+   "checked": "2026-12-03",
+   "code": 404,
+   "note": "Not Found",
+   "status": "gone",
+   "tried": "https://select.nytimes.com/gst/abstract.html?res=F10A15F83D5B16768FDDAC0894DA415B868BF1D3"
+  },
   "https://sk.sagepub.com/reference/libertarianism/n225.xml": {
    "code": 302,
    "note": "The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\nFound",
@@ -2125,6 +2335,13 @@
    "note": "Forbidden",
    "status": "unknown",
    "tried": "https://www.nytimes.com/2012/06/13/business/elinor-ostrom-winner-of-nobel-in-economics-dies-at-78.html"
+  },
+  "https://www.nytimes.com/2013/02/23/us/alan-f-westin-scholar-who-defined-right-to-privacy-dies-at-83.html": {
+   "checked": "2026-12-03",
+   "code": 403,
+   "note": "Forbidden",
+   "status": "unknown",
+   "tried": "https://www.nytimes.com/2013/02/23/us/alan-f-westin-scholar-who-defined-right-to-privacy-dies-at-83.html"
   },
   "https://www.nytimes.com/2016/04/06/movies/vita-activa-the-spirit-of-hannah-arendt-review.html": {
    "code": 403,
