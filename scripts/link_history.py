@@ -22,7 +22,7 @@ How a capture list becomes events:
   Revisit rows (status "-": same bytes as an earlier capture) carry no new state and are skipped.
 - A redirect capture is fetched raw (id_, redirects not followed) to read where it pointed.
   A redirect to the same address (http to https, adding "www.", a trailing slash), or one whose
-  target the archive can't give, is not a move: it's dropped. A redirect to the site's root
+  target the archive can't give, is not a move: it's dropped. A redirect to the same site's root
   ("/") reads as "sent to the home page", which usually means the page itself is gone; one to
   an error address (ERROR_TARGET, e.g. "?error=...") reads as an error.
 - 401/403/429 captures (the site refused or rate-limited the archive's crawler) say nothing
@@ -32,7 +32,13 @@ How a capture list becomes events:
 - Live captures are sampled (the first each year, the first after any other state, the last)
   for their <title>. A page answering 200 that reads like a parked or for-sale domain becomes
   "parked"; one titled like an error ("Service Not Found", "404", "Account suspended") becomes
-  "dead" (a soft 404). Unsampled live captures take the verdict of the sample before them.
+  "dead" (a soft 404); one titled like an outage ("Services Unavailable") becomes "error". A
+  paywall or bot check ("Client Challenge", "Subscribe to read") is treated like a 403, and a
+  title that is just the site's name counts as no title. Unsampled live captures take the
+  verdict of the sample before them.
+- Moves to targets that differ only in letter case, file extension or subdomain are one move.
+- An address with no captures is checked once more: if the index refuses to list the site's
+  captures publicly (403), the record says "restricted" rather than "never captured".
 - Consecutive captures in the same state form a segment (live, moved to X, home, missing,
   error, dead, parked); each segment's start is an event. On addresses with more than SPARSE
   captures, a one-capture segment between two in the same state is a blip and is folded in
@@ -62,7 +68,9 @@ PAUSE = 1.0  # seconds between requests to the archive
 TIMEOUT = 60
 TITLE_OVERLAP = 0.5  # share of the shorter title's words two titles need in common to count as the same page
 SPARSE = 12  # an address with at most this many captures keeps every state change (no smoothing)
-MAX_REDIRECT_FETCHES = 60  # per address; beyond this, further redirect captures are skipped
+# Per address; beyond this, further redirect captures are skipped. Was 60, which hid the
+# Workshop site's (indiana.edu/~workshop) later moves; a safety valve, not a sampling rule.
+MAX_REDIRECT_FETCHES = 500
 
 WAY = "ostrom"
 # Native web sources: born as web pages (user's scope, 2026-12-03).
@@ -78,6 +86,12 @@ PARKED = re.compile(r"domain (name )?(is )?for sale|buy this domain|this domain 
 DEAD = re.compile(r"^404\b|^not found$|\b(page|file|service|site|resource|domain) not found\b|"
                   r"account (has been )?suspended|website (is )?(unavailable|expired)|"
                   r"^index of /|default web site page|welcome to nginx|apache2? .*default page", re.I)
+# Titles of a temporary outage page served with 200: an error, not a death.
+UNAVAILABLE = re.compile(r"\bservices? (temporarily )?unavailable\b|\bunder maintenance\b", re.I)
+# Titles of a paywall or bot check shown to the archive's crawler instead of the page: like a
+# 403, they say nothing about the page, so they're neither a title change nor a state.
+WALLED = re.compile(r"client challenge|access (restricted|denied)|subscribe to read|just a moment|"
+                    r"attention required|are you a robot|captcha", re.I)
 # A redirect to an address like this is the site reporting an error, not a move.
 ERROR_TARGET = re.compile(r"[?&/](error|err)[=/]|/404\b|notfound|not-found|pagenotfound", re.I)
 
@@ -121,7 +135,8 @@ def same_page(a, b):
     def key(u):
         p = urllib.parse.urlsplit(u.strip())
         host = re.sub(r"^www\.", "", (p.hostname or "").lower())
-        path = re.sub(r"/+$", "", p.path or "") or ""
+        # Unquote so "%7Eworkshop" and "~workshop" match (the archive records both spellings).
+        path = re.sub(r"/+$", "", urllib.parse.unquote(p.path or "")) or ""
         return host, path, p.query
     ka, kb = key(a), key(b)
     return ka == kb or (not ka[2] and ka[:2] == kb[:2])
@@ -271,7 +286,10 @@ def page_title(ts, original):
         original: URL as captured.
     Returns:
         (title or "", verdict): verdict is "parked" (for sale or parked domain), "dead" (a
-        hosting error or "not found" page served with 200, a soft 404) or None.
+        hosting error or "not found" page served with 200, a soft 404), "error" (a temporary
+        outage page), "walled" (a paywall or bot check; the title is returned as "") or None.
+        A title that is only the site's name (e.g. "NobelPrize.org") is returned as "": it
+        says nothing about the page, so it mustn't read as a title change.
     """
     res = fetch(f"https://web.archive.org/web/{ts}id_/{original}")
     body = res.get("body") or ""
@@ -281,6 +299,14 @@ def page_title(ts, original):
         return title, "parked"
     if DEAD.search(title):
         return title, "dead"
+    if UNAVAILABLE.search(title):
+        return title, "error"
+    if WALLED.search(title):
+        return "", "walled"
+    bare = re.sub(r"\W", "", title.lower())
+    host = host_of(original)
+    if bare and bare in (re.sub(r"\W", "", host), re.sub(r"\W", "", host.rsplit(".", 1)[0])):
+        return "", None
     return title, None
 
 
@@ -320,13 +346,18 @@ def history(url):
     Returns:
         {"queried", "captures", "days", "years", "first", "last", "segments", "events", "blips",
         "ticks"}, or
-        {"queried", "captures": 0} when the archive has no capture of the address.
+        {"queried", "captures": 0} when the archive has no capture of the address, plus
+        "restricted": True when the archive doesn't list that site's captures publicly.
     """
     queried = url.split("#")[0]
     rows = cdx_full(queried, fl="timestamp,original,statuscode", collapse="digest")
     rows = [r for r in rows if r[2] not in ("-", "")]
     if not rows:
-        return {"queried": queried, "captures": 0}
+        # Some sites have asked the archive not to list their captures publicly (the CDX index
+        # answers 403 "requires authorization", e.g. theguardian.com). Say so rather than
+        # implying the page was never captured.
+        probe = fetch(f"{CDX}?{urllib.parse.urlencode({'url': queried, 'limit': '1'})}")
+        return {"queried": queried, "captures": 0, **({"restricted": True} if probe.get("status") == 403 else {})}
     # Days with at least one capture, per year: how closely the archive watched the page.
     days = cdx_full(queried, fl="timestamp", collapse="timestamp:8")
     years = {}
@@ -355,11 +386,16 @@ def history(url):
             target = redirect_target(ts, orig)
             # No target: the archive served a same-second capture of the https page instead,
             # i.e. an http->https redirect. Either way there's no move to show.
-            if not target or same_page(orig, target):
+            # Same as the capture's own address, or as the cited one (a variant redirecting to
+            # the cited spelling is the page being there, not moving).
+            if not target or same_page(orig, target) or same_page(queried, target):
                 extra_ticks.append((ts, "live"))
                 continue  # http->https, www, trailing slash: the same page, not a move
+            # "home" only for the root of the same site: a redirect to another site's root
+            # (indiana.edu/~workshop -> ostromworkshop.indiana.edu/) is the page moving house.
             state = ("error" if ERROR_TARGET.search(target)
-                     else "home" if is_home(target) and not is_home(orig) else "moved")
+                     else "home" if is_home(target) and not is_home(orig) and host_of(target) == host_of(orig)
+                     else "moved")
             states.append({"ts": ts, "orig": orig, "code": code, "state": state, "target": target})
         elif code in ("401", "403", "429"):
             # The site refused the archive's crawler (or rate-limited it): says nothing about the page.
@@ -382,7 +418,9 @@ def history(url):
         return s
 
     def differ(a, b):
-        return a["verdict"] != b["verdict"] or not similar_titles(a["title"], b["title"])
+        # A paywall or bot check isn't a change in the page: don't spend samples dating it.
+        va, vb = (None if s["verdict"] == "walled" else s["verdict"] for s in (a, b))
+        return va != vb or not similar_titles(a["title"], b["title"])
 
     live = [s for s in states if s["state"] == "live"]
     picks = set()
@@ -409,6 +447,10 @@ def history(url):
     # As with 404s: a "dead" page on a host variant the citation doesn't use says nothing about
     # the cited one.
     states = [s for s in states if not (s.get("otherHost") and s.get("verdict") == "dead")] or states[:1]
+    # A sampled paywall or bot check is treated like a 403: a "Crawler blocked" tick, no state.
+    walled = [s for s in states if s.get("verdict") == "walled"]
+    extra_ticks += [(s["ts"], "blocked") for s in walled]
+    states = [s for s in states if s.get("verdict") != "walled"] or states[:1]
     verdict = None
     for s in states:
         if s["state"] != "live":
@@ -416,13 +458,22 @@ def history(url):
             continue
         if "verdict" in s:
             verdict = s["verdict"]
-        if verdict:
+        if verdict in ("dead", "parked", "error"):
             s["state"] = verdict
 
     # 3. Segments: runs of the same state (a move to a different place starts a new one).
+    #    Targets that differ only in letter case, a file extension (.aspx, .html, .php), the
+    #    scheme or the subdomain (www., content.) are the same place: a site tidying its
+    #    redirects (utne.com went through seven such variants) isn't a new move each time.
+    def place(target):
+        p = urllib.parse.urlsplit(target)
+        domain = ".".join((p.hostname or "").lower().split(".")[-2:])
+        path = re.sub(r"\.(aspx?|s?html?|php|jsp)$", "", p.path.lower().rstrip("/"))
+        return domain + path
+
     def sig(s):
         target = s.get("target")
-        return s["state"], (host_of(target) + urllib.parse.urlsplit(target).path.rstrip("/")) if target else None
+        return s["state"], place(target) if target else None
     segments = []
     for s in states:
         if segments and sig(segments[-1]["first"]) == sig(s):

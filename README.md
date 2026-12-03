@@ -19,7 +19,7 @@ linking, review) happens in Zotero; this repo holds the site and the scripts tha
 data.
 
 **Status (2026-12-03):** all five pages working, under active development; URL history (Link
-History) added for the Ostrom article's web sources, partway through its first run.
+History) for all 36 of the Ostrom article's native web sources.
 Part of the ReCite project: https://meta.wikimedia.org/wiki/WikiCite/ReCite, specifically these trials:
 https://meta.wikimedia.org/wiki/WikiCite/ReCite/Trials
 
@@ -123,13 +123,15 @@ python3 scripts/link_history.py              # every in-scope record
 python3 scripts/link_history.py KEY [KEY..]  # just these records; keeps the rest
 ```
 
-**Status (2026-12-03):** the first run was paused after 6 of the 36 in-scope records; with
-earlier test records, 9 records have a timeline so far. The rest show no Link History until
-the run is resumed.
+**Status (2026-12-03):** all 36 in-scope records have a Link History (two with no captures
+to show: one never captured, one on a site whose captures the archive doesn't list publicly,
+which the page says).
 
 Redirects to the same page (http to https, adding "www.", a cookie marker like `?cookieSet=1`)
-aren't moves; 401/403/429 captures (the site blocking the archive's crawler) say nothing about
-the page; errors on an address variant the citation doesn't use (e.g. `elinorostrom.com` when
+aren't moves, and redirects that differ only in letter case, file extension or subdomain count
+as one move; 401/403/429 captures, and paywall or bot-check pages ("Client Challenge",
+"Subscribe to read"), say nothing about the page and show as "Crawler blocked"; a title that
+is just the site's name isn't a title change; errors on an address variant the citation doesn't use (e.g. `elinorostrom.com` when
 `www.elinorostrom.com` is cited) are ignored; and on well-captured addresses a one-capture blip
 between two stretches in the same state is smoothed out. Page titles come from a sample of
 captures (first and last each year, narrowed down where two samples disagree), so a change can

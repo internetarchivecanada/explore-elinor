@@ -1036,7 +1036,10 @@ function linkHistory(snap, item) {
     const intro = h("p", { class: "quiet" }, "How the cited address ", extLink(item.url, shortUrl(item.url)),
       ` behaved over the years, from the Wayback Machine's captures (read ${data.checked}).`);
     if (!hist.captures) {
-      fill(box, heading, intro, h("p", {}, "The Wayback Machine has no capture of this exact address."));
+      // "restricted": the site's captures aren't listed publicly, so there may be captures we can't see.
+      fill(box, heading, intro, h("p", {}, hist.restricted
+        ? "This site's captures aren't listed publicly by the Wayback Machine, so its history can't be read here."
+        : "The Wayback Machine has no capture of this exact address."));
       return;
     }
     const today = snap.linksCheckedOn && snap.linksCheckedOn > hist.last ? snap.linksCheckedOn : data.checked;
