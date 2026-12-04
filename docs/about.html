@@ -48,25 +48,40 @@
 
     <h2>What "Archive copy" means</h2>
     <p>A Wayback Machine snapshot, an archive.org item or an Open Library record is attached to the Zotero record.
-      Open Library is the Internet Archive's book catalogue, so a book found there counts as an Archive copy.
+      Open Library is the Internet Archive's book catalog, so a book found there counts as an Archive copy.
       A record whose original link is itself on the Archive (for example an archive.org book) counts too.</p>
     <h2>Reading the squares on an article page</h2>
-    <p>Each square is one reference (or one record) and says three things. Its <strong>fill</strong> answers "is
-      there an Archive copy?": bluish green means archived; amber stripes mean at risk (no copy yet, whether the
-      original still works or we couldn't tell); vermillion stripes mean lost (no copy, and the original link is gone).
-      Its <strong>border colour</strong> is the original link: blue means it works, vermillion with a × badge means
-      it's gone, light grey means we couldn't tell. Its <strong>border style</strong> is the kind of source: dashed
-      for a web source, which can vanish; solid for anything else, such as a book or journal.</p>
-    <p>The colours are chosen so people with colour blindness can tell them apart, and no state is shown by colour
-      alone: each also has a stripe, a badge, a dash or a word. Across the site blue means an original link that works.</p>
-    <p>Each record's original URL was requested once (see the date on each article page). "Gone" means the site
-      answered 404 or 410, or the host no longer exists. Many sites block automated checks or time out; those count
-      as "couldn't tell", not gone. A page that quietly redirects to a home page counts as working.</p>
-    <p>An article whose citations haven't been through an archive pass yet shows its squares without colour, since
-      colour would claim a check nobody has made.</p>
-    <p>"No copy found" means an archive pass looked and found none. "Not checked yet" means no one has looked: so far
-      only the Elinor Ostrom citations have been through an archive pass.</p>
-    <p>Records flagged "Unprocessed" haven't been cleaned up yet: their type or details may be wrong.</p>
+    <p>Each square is one reference. Its fill and its border answer different questions.</p>
+    <!-- The same swatches as the article page's legend (style.css .v2-swatch, .v2-legend), so
+         readers see here exactly the marks they'll meet there. Keep in step with renderArticle. -->
+    <dl class="v2-legend about-key">
+      <div class="v2-legend-row">
+        <dt><strong>Fill</strong><span class="quiet"> · is there an Archive copy?</span></dt>
+        <dd><span class="v2-swatch v2-archived" aria-hidden="true"></span>Archived</dd>
+        <dd><span class="v2-swatch v2-atrisk" aria-hidden="true"></span>At risk: no copy yet</dd>
+        <dd><span class="v2-swatch v2-lost" aria-hidden="true"></span>Lost: no copy, and the original is gone</dd>
+      </div>
+      <div class="v2-legend-row">
+        <dt><strong>Border</strong><span class="quiet"> · the original link, and the kind of source</span></dt>
+        <dd><span class="v2-swatch v2-key-border v2-link-live" aria-hidden="true"></span>Link works</dd>
+        <dd><span class="v2-swatch v2-key-border v2-link-gone" aria-hidden="true"><span class="v2-gone-badge">×</span></span>Link gone</dd>
+        <dd><span class="v2-swatch v2-key-border" aria-hidden="true"></span>Couldn't tell</dd>
+        <dd><span class="v2-swatch v2-key-line v2-web" aria-hidden="true"></span>Dashed: web source, which can vanish</dd>
+        <dd><span class="v2-swatch v2-key-line" aria-hidden="true"></span>Solid: book, journal…</dd>
+      </div>
+    </dl>
+    <ul class="about-notes">
+      <li><strong>Gone</strong> means the site answered 404 or 410, or no longer exists. <strong>Couldn't tell</strong>
+        means it blocked our check or timed out. Each link was checked once, on the date shown on the article page.</li>
+      <li>A link that now sends you to the site's home page still counts as <strong>working</strong>: the page loads,
+        even though the one the citation meant is gone. For example, <code>indiana.edu/~workshop</code> now goes to
+        indiana.edu. The work page's Link History shows when such a move happened.</li>
+      <li><strong>No color</strong> means no archive pass has looked for copies yet. So far only the Elinor Ostrom
+        citations have had one.</li>
+      <li>The colors work for color-blind readers, and stripes, badges and dashes carry the same meaning.
+        Blue always means a link that works.</li>
+      <li><strong>Unprocessed</strong> records haven't been cleaned up yet, so their details may be wrong.</li>
+    </ul>
   </main>
 </body>
 </html>

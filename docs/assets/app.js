@@ -584,8 +584,8 @@ function renderArticle(snap, main) {
         // Kept short (user, 2026-12-04); what counts as a copy is on the About page.
         ? `Does each of the ${what} have a copy in the Internet Archive, so it can still be checked if the original disappears?`
         : UNDER_REVIEW.has(way.id)
-          ? `An archive pass is looking for Archive copies of the ${what}; until it's done, the squares aren't coloured. Click any square for what we know about it.`
-          : `No archive pass has looked for Archive copies of the ${what} yet, so the squares aren't coloured. Click any square for what we know about it.`),
+          ? `An archive pass is looking for Archive copies of the ${what}; until it's done, the squares aren't colored. Click any square for what we know about it.`
+          : `No archive pass has looked for Archive copies of the ${what} yet, so the squares aren't colored. Click any square for what we know about it.`),
       h("p", { class: "quiet" }, source, ` · data as of ${snap.asOf}`, snap.linksCheckedOn ? ` · original links checked ${snap.linksCheckedOn}` : ""))));
 
   // Drawn legend in two rows (user, 2026-12-04: the fill and the border mean different things):
@@ -611,7 +611,7 @@ function renderArticle(snap, main) {
         words))))),
     // Only where there are link colours to explain.
     processed ? h("p", { class: "quiet v2-key-note" },
-      "Some sites block automated link checks, so a grey border means we couldn't tell, not that the link is broken.") : null,
+      "Some sites block automated link checks, so a gray border means we couldn't tell, not that the link is broken.") : null,
   ];
 
   // fill(), not main.append(): it skips the null parts (no issues) and flattens the legend.
