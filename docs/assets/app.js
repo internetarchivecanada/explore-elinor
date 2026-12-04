@@ -267,57 +267,58 @@ function itemCountLabel(w) {
 }
 
 /**
- * The body of a selected tile's detail card: what it cites, when Wikipedia accessed it, its
- * copies, notes and next steps, with its links at a glance on the right (linkSummary). Used by
- * the article page (renderArticle), which passes its own heading and gentleIssues.
+ * "2018-03-04" from a Wayback URL (/web/20180304055801/...), or null for other links.
+ * @param {string} url
+ * @returns {string|null}
+ */
+function waybackDate(url) {
+  const m = /\/web\/(\d{4})(\d{2})(\d{2})/.exec(url || "");
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+}
+
+/**
+ * The body of a selected tile's detail card on the article page. Left: the heading (title,
+ * meta line, pills; from renderArticle), a note only where the pills can't speak for
+ * themselves (the original link couldn't be checked), an open issue with its notes folded
+ * away, and the next steps. Right: the links at a glance (linkSummary), with Wayback dates.
+ * Kept minimal (user, 2026-12-04): no sentence repeating the "Safely archived" pill, no copy
+ * titles or state definitions, no "Wikipedia accessed" dates (those are on the work page).
  * @param {Object} snap - the snapshot.
  * @param {Object} way - the way in the tile belongs to.
  * @param {{ref?: Object, item?: Object}} t - the tile: its Wikipedia ref (if in article order) and record.
- * @param {{heading?: (Node|string)[], gentleIssues?: boolean}} [opts] - heading: replaces the
- *   default "Ref N · Title" h3; gentleIssues: show an open issue as a short callout with the
- *   working notes folded away, instead of a "Working notes" section.
+ * @param {{heading?: (Node|string)[]}} [opts] - heading: the title, meta line and pills (renderArticle).
  * @returns {Node[]}
  */
 function tileDetail(snap, way, t, opts = {}) {
   const item = t.item;
-  const state = stateOf(item);
   if (!item) {
     return [
       h("h3", {}, `Ref ${t.ref.n} · ${t.ref.title}`),
-      stateBadge(state),
-      h("p", {}, "This reference isn't matched to a Zotero record yet."),
+      h("p", {}, "This reference isn't matched to a record in the collection yet."),
       h("p", {}, h("a", { href: `browse.html?q=${encodeURIComponent(t.ref.title)}` }, "Search the collection for it →"))];
   }
-  const sameItem = t.ref ? way.refs.filter((r) => r.item === item.key && r.n !== t.ref.n).map((r) => r.n) : [];
-  // A date with no ref number applies to every ref of the item.
-  const dates = item.accessed.filter((a) => !t.ref || !a.refs.length || a.refs.includes(t.ref.n)).map((a) => a.date);
+  const link = item.link ? item.link.status : null;
+  const canSave = !item.copies.length && /^https?:\/\//.test(item.url);
   return [h("div", { class: "detail-main" },
-    opts.heading || [
-      h("h3", {}, t.ref ? `Ref ${t.ref.n} · ` : "", item.title),
-      h("p", { class: "quiet" }, [TYPE_LABELS[item.type] || item.type, item.source, item.year].filter(Boolean).join(" · ")),
-      h("p", {}, stateBadge(state), WEB_TYPES.has(item.type) ? h("span", { class: "state state-web" }, "Web source (fragile)") : null),
-      h("p", { class: "quiet" }, STATE_MEANINGS[state])],
-    linkLine(item, snap.linksCheckedOn) ? h("p", {}, linkLine(item, snap.linksCheckedOn)) : null,
-    dates.length ? h("p", {}, `Wikipedia accessed: ${[...new Set(dates)].join(", ")}`) : null,
-    item.copies.map((c) => h("p", {}, extLink(c.url, c.title || "Archive copy"))),
-    sameItem.length ? h("p", {}, `Same record as ref ${sameItem.join(", ")}: one work, several citations.`) : null,
-    item.flags.length ? h("p", {}, "Tagged: ", item.flags.map((f) => h("span", { class: "flag" }, f))) : null,
-    hasIssue(item) && opts.gentleIssues
-      // Trial page: a short callout, with the team's working notes folded away (they're written
-      // for the team, with raw DOIs and URLs, and overwhelmed newcomers on the article page).
+    opts.heading || h("h3", {}, t.ref ? `Ref ${t.ref.n} · ` : "", item.title),
+    // No copy yet: offer to make one, right under the pills and above the closing links (user,
+    // 2026-12-04). Save Page Now takes the original URL after /save/.
+    canSave ? h("p", { class: "v2-save" }, extLink(`https://web.archive.org/save/${item.url}`, "Save it now")) : null,
+    // The pills already say "works" or "gone"; only "couldn't tell" needs a word of explanation.
+    item.url && link !== "live" && link !== "gone"
+      ? h("p", { class: "quiet" }, "We couldn't check whether the original link still works: some sites block automated checks.")
+      : null,
+    // An open issue: a short callout, the team's working notes folded away (they're written for
+    // the team, with raw DOIs and URLs, and overwhelmed newcomers).
+    hasIssue(item)
       ? h("div", { class: "v2-callout" },
         h("p", {}, h("span", { class: "v2-issue-dot static", "aria-hidden": "true" }), "We're still checking this one."),
         h("details", {}, h("summary", {}, "Show working notes"),
           item.notes && item.notes.length ? item.notes.map(noteBlock) : h("p", { class: "quiet" }, "No note yet; see the Zotero record.")))
-      : hasIssue(item)
-        ? [h("h4", {}, "Working notes"),
-          item.notes && item.notes.length ? item.notes.map(noteBlock) : h("p", { class: "quiet" }, "No note yet; see the Zotero record.")]
-        : null,
+      : null,
     h("p", { class: "card-links" },
-      h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, "Open work page →"),
-      extLink(ZOTERO_ITEM(snap, item.key), "Zotero record"),
-      // No copy yet: offer to make one. Save Page Now takes the original URL after /save/.
-      !item.copies.length && /^https?:\/\//.test(item.url) ? extLink(`https://web.archive.org/save/${item.url}`, "Save Page Now") : null)),
+      h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, "See everything about this work →"),
+      extLink(ZOTERO_ITEM(snap, item.key), "Zotero record"))),
   linkSummary(item)];
 }
 
@@ -340,7 +341,8 @@ function renderHome(snap, main) {
       h("h3", {}, w.kind === "beyond" ? "Beyond Wikipedia" : w.name),
       h("p", { class: "quiet" }, itemCountLabel(w)),
       w.kind === "beyond"
-        ? h("p", {}, `${w.subject || "Ostrom"} works found on archive.org that no article cites`)
+        // "Its" article only: the archive pass compared against that one article's references.
+        ? h("p", {}, `${w.subject || "Ostrom"} works found on archive.org that the ${w.subject || "Ostrom"} article doesn't cite`)
         // No records yet: no bar or archive line, just the TBD above.
         : !w.count
           ? null
@@ -494,7 +496,7 @@ function renderArticle(snap, main) {
           h("p", {}, subject.summary)]
         : beyond
           ? h("p", {}, "Works about ", parent ? h("a", { href: `article.html?id=${encodeURIComponent(parent.id)}` }, parent.name) : "this subject",
-            " found on archive.org by an archive pass, that no Wikipedia article cites.")
+            " found on archive.org by an archive pass, that ", parent ? `the ${parent.name} article` : "the article", " doesn't cite.")
           : null,
       rev ? h("p", {}, h("a", { href: rev, target: "_blank", rel: "noopener" },
         `Read ${subject ? subject.pronoun : "the"} full Wikipedia article →`)) : null));
@@ -561,13 +563,16 @@ function renderArticle(snap, main) {
       const pill = { archived: "Safely archived", atrisk: "At risk", lost: "Lost", unchecked: "Not checked yet", unmatched: "Not matched yet" }[s];
       fill(detail, tileDetail(snap, way, t, {
         heading: t.item ? [
-          h("h3", { class: "v2-detail-title" }, t.ref ? h("span", { class: "v2-ref" }, `Ref ${t.ref.n}`) : null, t.item.title),
+          // A work the article cites more than once shows all its refs in the pill ("Refs 11, 16"),
+          // in article order, rather than in a sentence of its own.
+          h("h3", { class: "v2-detail-title" }, t.ref ? h("span", { class: "v2-ref", title: "Where the article cites this work" },
+            (() => { const all = way.refs.filter((r) => r.item === t.item.key).map((r) => r.n); return all.length > 1 ? `Refs ${all.join(", ")}` : `Ref ${t.ref.n}`; })())
+            : null, t.item.title),
           h("p", { class: "quiet" }, [TYPE_LABELS[t.item.type] || t.item.type, t.item.source, t.item.year].filter(Boolean).join(" · ")),
           h("p", {}, h("span", { class: `v2-pill v2-pill-${s}`, title: STATE_MEANINGS[s] }, pill),
             web(t) ? h("span", { class: "v2-pill v2-pill-web" }, "⏳ Fragile web link") : null,
             linkGone(t.item) ? h("span", { class: "v2-pill v2-pill-dead" }, "🪦 Original link gone")
               : t.item.link && t.item.link.status === "live" ? h("span", { class: "v2-pill v2-pill-live" }, "Original link works") : null)] : undefined,
-        gentleIssues: true,
       }));
     });
     grid.append(t.button);
@@ -642,25 +647,34 @@ function renderArticle(snap, main) {
         : h("p", { class: "v2-headline v2-serif" },
           `Archive copies ${UNDER_REVIEW.has(way.id) ? "under review" : "not checked yet"} for these ${tiles.length} ${unit}`),
       h("p", { class: "quiet" }, processed
-        ? `This page checks each of the ${what} and asks one question: is there a safe copy preserved in the Internet `
-          + "Archive (Wayback Machine, archive.org or Open Library), so the citation stays verifiable even if the original page disappears?"
+        // Kept short (user, 2026-12-04); what counts as a copy is on the About page.
+        ? `Does each of the ${what} have a copy in the Internet Archive, so it can still be checked if the original disappears?`
         : UNDER_REVIEW.has(way.id)
           ? `An archive pass is looking for Archive copies of the ${what}; until it's done, the squares aren't coloured. Click any square for what we know about it.`
           : `No archive pass has looked for Archive copies of the ${what} yet, so the squares aren't coloured. Click any square for what we know about it.`),
       h("p", { class: "quiet" }, source, ` · data as of ${snap.asOf}`, snap.linksCheckedOn ? ` · original links checked ${snap.linksCheckedOn}` : ""))));
 
-  // Drawn legend: each swatch is a mini tile, so the key shows the same marks as the grid.
-  const keyItems = processed
-    ? [["v2-archived", "Archived (has an Archive copy)"], ["v2-atrisk", "At risk (striped: no copy yet)"],
-      risk && tiles.some((t) => stateOf(t.item) === "lost") ? ["v2-lost", "Lost (no copy, and the original is gone)"] : null,
-      unchecked ? ["v2-unchecked", "Not checked yet"] : null,
-      ["v2-link-live", "Blue border: original link works"], ["v2-link-gone", "Vermillion border and × badge: original link gone"],
-      ["", "Grey border: couldn't tell"], ["v2-web", "Dashed: web source, which can vanish"], ["", "Solid: not a web source (book, journal…)"]]
-    : [["v2-web", "Dashed: web source, which can vanish"], ["", "Solid: not a web source (book, journal…)"]];
+  // Drawn legend in two rows (user, 2026-12-04: the fill and the border mean different things):
+  // Fill = Archive copy?; Border = the original link (colour) and the kind of source (dashed or
+  // solid). Each swatch is a mini tile showing only its row's channel (fill swatches keep a
+  // plain border, border swatches a plain fill), so the rows can't be read across each other.
+  // Uncoloured (unprocessed) pages keep only the dashed/solid part.
+  const lost = tiles.some((t) => stateOf(t.item) === "lost");
+  const rows = [
+    processed && ["Fill", "Archive copy?", [["v2-archived", "Archived"], ["v2-atrisk", "At risk"],
+      lost ? ["v2-lost", "Lost"] : null, unchecked ? ["v2-unchecked", "Not checked yet"] : null]],
+    ["Border", processed ? "Original link, and kind of source" : "Kind of source", [
+      processed ? ["v2-key-border v2-link-live", "Link works"] : null,
+      processed ? ["v2-key-border v2-link-gone", "Link gone", "×"] : null,
+      processed ? ["v2-key-border", "Couldn't tell"] : null,
+      ["v2-key-line v2-web", "Dashed: web source"], ["v2-key-line", "Solid: book, journal…"]]],
+  ].filter(Boolean);
   const legend = [
-    h("ul", { class: "v2-legend" }, keyItems.filter(Boolean).map(([cls, words]) =>
-      h("li", {}, h("span", { class: `v2-swatch ${cls}`, "aria-hidden": "true" },
-        cls === "v2-link-gone" ? h("span", { class: "v2-gone-badge" }, "×") : null), words))),
+    h("dl", { class: "v2-legend" }, rows.map(([name, question, keys]) => h("div", { class: "v2-legend-row" },
+      h("dt", {}, h("strong", {}, name), h("span", { class: "quiet" }, ` · ${question}`)),
+      keys.filter(Boolean).map(([cls, words, badge]) => h("dd", {},
+        h("span", { class: `v2-swatch ${cls}`, "aria-hidden": "true" }, badge ? h("span", { class: "v2-gone-badge" }, badge) : null),
+        words))))),
     // Only where there are link colours to explain.
     processed ? h("p", { class: "quiet v2-key-note" },
       "Some sites block automated link checks, so a grey border means we couldn't tell, not that the link is broken.") : null,
@@ -897,7 +911,10 @@ function linkSummary(item) {
       fanIcon(links.length ? links.map((l) => l.tone) : []),
       h("span", {}, links.length ? `${links.length} link${links.length > 1 ? "s" : ""}` : "No links yet")),
     links.length
-      ? h("ul", { class: "link-chips" }, links.map((l) => h("li", { class: `fan-${l.tone}`, title: l.url }, l.short)))
+      // A Wayback copy's chip carries its capture date ("Wayback 2025-10-19"): when it was saved
+      // is the one detail worth a glance (moved here from the left side, 2026-12-04).
+      ? h("ul", { class: "link-chips" }, links.map((l) => h("li", { class: `fan-${l.tone}`, title: l.url },
+        l.short, l.tone === "copy" && waybackDate(l.url) ? h("span", { class: "quiet" }, ` ${waybackDate(l.url)}`) : null)))
       : null,
     nRel ? h("p", { class: "quiet" }, `+ ${nRel} version${nRel > 1 ? "s" : ""} (editions, translations)`) : null);
 }
@@ -1247,12 +1264,10 @@ function linkHistory(snap, item) {
       h("p", {}, h("strong", {}, historySummary(hist.segments)), h("span", { class: "quiet" },
         ` · captured on ${hist.days} day${hist.days === 1 ? "" : "s"}, ${hist.first} to ${hist.last}`)),
       h("div", { class: "lh-scroll" }, timeline), list,
-      h("p", { class: "quiet" }, "Each tick is a capture that differed from the one before (identical re-captures aren't repeated). ",
-        "A dashed line on the band means the archive has no usable capture for that stretch. ",
-        "Redirects to the same page (http to https, adding “www.”) count as working, not as moves. ",
-        hist.blips ? `${hist.blips} one-capture blip${hist.blips === 1 ? "" : "s"} (e.g. a day the site blocked the archive's crawler) ${hist.blips === 1 ? "is" : "are"} smoothed out. ` : "",
-        "Titles are read from a sample of captures, so a change can be dated a little late. ",
-        "Click a numbered marker, or “See this capture”, to open the page as the archive saw it then."));
+      // Kept short (user, 2026-12-03); the finer rules (same-page redirects, smoothed blips,
+      // sampled titles) are in the README and the script's header.
+      h("p", { class: "quiet" }, "Each tick is a capture that changed; a dashed line means no usable capture. ",
+        "Click a number to see the page as the archive saw it then."));
   });
   return box;
 }
@@ -1279,8 +1294,9 @@ function relatedTable(snap, item, items) {
     h("td", {}, h("a", { href: `work.html?key=${encodeURIComponent(f.key)}` }, name(f))),
     h("td", {}, [TYPE_LABELS[f.type] || f.type, f.year].filter(Boolean).join(", ")),
     h("td", {}, f.language || "Not recorded"),
-    h("td", {}, f.copies.length ? f.copies.map((c) => [extLink(c.url, ({ wayback: "Wayback", openlibrary: "Open Library" })[c.kind] || "archive.org"), " "]) : "None yet"),
-    h("td", {}, f.links.length ? f.links.map((l) => [extLink(l.url, l.title || l.kind), " "]) : "None"));
+    // flatMap, not map: h() flattens only one level, so nested [link, " "] pairs printed as raw text.
+    h("td", {}, f.copies.length ? f.copies.flatMap((c) => [extLink(c.url, ({ wayback: "Wayback", openlibrary: "Open Library" })[c.kind] || "archive.org"), " "]) : "None yet"),
+    h("td", {}, f.links.length ? f.links.flatMap((l) => [extLink(l.url, l.title || l.kind), " "]) : "None"));
   const outsideRow = (key) => h("tr", {},
     h("td", {}, extLink(ZOTERO_ITEM(snap, key), `Zotero record ${key}`)),
     h("td", { colspan: "4", class: "quiet" }, "Outside this collection: details on Zotero"));
@@ -1387,6 +1403,166 @@ function renderWork(snap, main) {
   );
 }
 
+// ---------------------------------------------------------------------------------------------
+// Trial home and work pages (index-v2.html, work-v2.html; 2026-12-03): the article page's
+// style and concision carried over. Same data as the live pages; not linked from the menu.
+
+/**
+ * A way in's preservation score, counted the way its article page counts it: by reference
+ * when the article has a ref list (Ostrom: 56 of 60), otherwise by record.
+ * @param {Object} snap - the snapshot.
+ * @param {Object} w - a way in.
+ * @returns {{total: number, archived: number, unit: string, processed: boolean}}
+ */
+function wayScore(snap, w) {
+  const items = byKey(snap);
+  const recs = w.refs ? w.refs.map((r) => items.get(r.item)) : snap.items.filter((i) => i.ways.includes(w.id));
+  return {
+    total: recs.length,
+    archived: recs.filter((i) => i && i.copies.length).length,
+    unit: w.refs ? "references" : "items",
+    processed: w.kind === "beyond" || Boolean(w.archiveChecked),
+  };
+}
+
+/** Trial home page: kicker, serif title, the questions, then one card per article in the article page's style. */
+function renderHome2(snap, main) {
+  const column = (w) => {
+    const i = articles(snap).findIndex((a) => a.id === w.parent);
+    return w.kind === "beyond" && i >= 0 && i < 4 ? ` col-${i + 1}` : "";
+  };
+  const cards = snap.ways.map((w) => {
+    const s = wayScore(snap, w);
+    const subject = SUBJECTS[w.id];
+    const pct = s.total ? Math.round((100 * s.archived) / s.total) : 0;
+    const beyond = w.kind === "beyond";
+    // The score: a progress bar (the user preferred it to the article page's gauge here) in the
+    // archived colour once an archive pass has looked. Before that, no colour (as on the article
+    // page: colour would claim a check nobody has made): Westin's pass, under way, fills a
+    // striped track in grey; Arendt's, not started, is an empty striped track.
+    const bar = (cls, label, fillPct) => h("div", { class: `bar h2-bar ${cls}`, role: "img", "aria-label": label },
+      fillPct === null ? null : barFill(fillPct));
+    const score = !s.total
+      ? h("p", { class: "quiet" }, "Citations: TBD")
+      : s.processed
+        ? [bar("", `${s.archived} of ${s.total} ${s.unit} archived`, pct),
+          h("p", {}, h("strong", {}, `${pct}%`), ` · ${s.archived} of ${s.total} ${s.unit} archived`)]
+        : UNDER_REVIEW.has(w.id)
+          ? [bar("bar-unchecked h2-bar-review", `${s.archived} of ${s.total} with an Archive copy so far; under review`, pct),
+            h("p", { class: "quiet" }, `${s.archived} of ${s.total} ${s.unit} with an Archive copy so far · under review`)]
+          : [bar("bar-unchecked", "Archive copies not checked yet", null),
+            h("p", { class: "quiet" }, `${s.total} ${s.unit} · Archive copies not checked yet`)];
+    return h("a", { class: `card h2-card${beyond ? " h2-beyond" : ""}${column(w)}`, href: `article.html?id=${w.id}` },
+      // Beyond cards drop the serif class: their label is styled apart (.h2-beyond h3).
+      h("h3", { class: beyond ? null : "v2-serif" }, beyond ? "Beyond Wikipedia" : w.name),
+      // Short (user, 2026-12-04): the card sits under its article's card, so "the article" is clear.
+      beyond ? h("p", { class: "quiet" }, "On archive.org, not cited in the article")
+        : subject ? h("p", { class: "quiet" }, subject.description) : null,
+      score);
+  });
+  const chip = (label, href) => h("a", { class: "chip", href }, label);
+  fill(main,
+    h("p", { class: "v2-kicker" }, "A study in reusable citations"),
+    h("h1", { class: "v2-serif h2-title" }, "Elinor: a study in reusable citations for the knowledge commons"),
+    h("p", { class: "h2-lead" }, "The citations behind a few Wikipedia articles, and beyond them."),
+    h("p", { class: "quiet h2-questions" },
+      h("em", {}, "Where are they cited, are they safe, do their links converge on one work, and what versions exist?"),
+      h("br"),
+      h("em", {}, "Also, what does the URL history look like if available?")),
+    h("h2", { class: "v2-serif v2-section" }, "Start from a Wikipedia article"),
+    h("div", { class: "grid-4 way-grid" }, cards),
+    h("p", { class: "browse-by" }, h("span", { class: "quiet" }, "Or browse by "),
+      chip("Archive copy", "browse.html?copy=copy"), chip("Type", "browse.html#filters"),
+      chip("Language", "browse.html#filters"), chip("Unprocessed", "browse.html?flag=Unprocessed")),
+  );
+}
+
+/**
+ * Trial work page: the record as one card (title, pills, the four answers in one strip),
+ * open issue folded, then Convergence (with Link History) and Versions as cards. Drops the
+ * Archive copies list and the closing "Original:" line: the Convergence diagram shows both.
+ */
+function renderWork2(snap, main) {
+  const items = byKey(snap);
+  const item = items.get(param("key"));
+  if (!item) {
+    main.append(h("h1", {}, "Record not found"), h("p", {}, "It may be outside the collection or newer than this snapshot. ",
+      h("a", { href: "browse.html" }, "Browse the collection")));
+    return;
+  }
+  document.title = `${item.title} · Explore Elinor`;
+  const firstWay = snap.ways.find((w) => item.ways.includes(w.id));
+  const citedIn = snap.ways.filter((w) => w.kind === "article" && item.ways.includes(w.id));
+  const citations = citedIn.map((w) => ({ way: w, refs: w.refs ? w.refs.filter((r) => r.item === item.key).map((r) => r.n) : null }));
+  const versions = item.related.map((k) => items.get(k)).filter(Boolean);
+  const links = recordLinks(item);
+  const state = stateOf(item);
+  const web = WEB_TYPES.has(item.type);
+  const link = item.link ? item.link.status : null;
+  const pill = { archived: "Safely archived", atrisk: "At risk", lost: "Lost", unchecked: "Not checked yet", unmatched: "Not matched yet" }[state];
+
+  // The four answers, one short cell each, linking down to the detail where there is one.
+  const cell = (q, answer, more) => h("div", { class: "w2-cell" }, h("p", { class: "w2-q" }, q), h("p", {}, answer), more || null);
+  const strip = h("div", { class: "w2-strip" },
+    // flatMap: h() flattens only one level of nested children.
+    cell("Where is it cited?", citations.length
+      ? citations.flatMap(({ way, refs }, i) => [i ? "; " : "", revisionUrl(way) ? extLink(revisionUrl(way), way.name) : way.name,
+        refs && refs.length ? `, ref ${refs.join(", ")}` : ""])
+      : "Not cited by an article here"),
+    cell("Is it safe?", item.copies.length ? `Yes: ${item.copies.length} Archive cop${item.copies.length === 1 ? "y" : "ies"}`
+      : state === "unchecked" ? "Not checked yet" : "No Archive copy yet",
+    h("p", { class: "quiet" }, link === "live" ? "Original link works" : link === "gone" ? "Original link gone" : item.url ? "Original link: couldn't tell" : "No original link")),
+    cell("How many links?", links.length ? [`${links.length} link${links.length > 1 ? "s" : ""} → 1 work `, h("a", { href: "#convergence" }, "↓")] : "None yet"),
+    cell("Other versions?", versions.length || item.related.length
+      ? [`${item.related.length}`, versions.some((v) => v.language) ? `: ${[...new Set(versions.map((v) => v.language).filter(Boolean))].join(", ")} ` : " ",
+        h("a", { href: "#versions" }, "↓")]
+      : "None recorded yet"));
+
+  const hero = h("section", { class: "card v2-hero" },
+    h("div", { class: "v2-subject" },
+      h("h1", { class: "v2-serif w2-title" }, item.title),
+      h("p", { class: "quiet" }, [TYPE_LABELS[item.type] || item.type, item.year, item.creators, item.source].filter(Boolean).join(" · "),
+        " · ", extLink(ZOTERO_ITEM(snap, item.key), "Zotero record")),
+      h("p", {}, h("span", { class: `v2-pill v2-pill-${state}`, title: STATE_MEANINGS[state] }, pill),
+        web ? h("span", { class: "v2-pill v2-pill-web" }, "⏳ Fragile web link") : null,
+        link === "gone" ? h("span", { class: "v2-pill v2-pill-dead" }, "🪦 Original link gone")
+          : link === "live" ? h("span", { class: "v2-pill v2-pill-live" }, "Original link works") : null,
+        item.flags.filter((f) => f !== "Open issue").map((f) => h("span", { class: "v2-pill" }, f))),
+      hasIssue(item) ? h("div", { class: "v2-callout" },
+        h("p", {}, h("span", { class: "v2-issue-dot static", "aria-hidden": "true" }), "We're still checking this one."),
+        h("details", {}, h("summary", {}, "Show working notes"),
+          item.notes && item.notes.length ? item.notes.map(noteBlock) : h("p", { class: "quiet" }, "No note yet; see the Zotero record.")))
+        : null),
+    strip);
+
+  // Versions as short cards: title (to its work page), type · year · language, copy links by name.
+  const versionCard = (f) => h("li", { class: "card w2-version" },
+    h("a", { href: `work.html?key=${encodeURIComponent(f.key)}` }, f.title),
+    h("p", { class: "quiet" }, [TYPE_LABELS[f.type] || f.type, f.year, f.language || "language not recorded"].filter(Boolean).join(" · ")),
+    h("p", {}, f.copies.length
+      ? f.copies.flatMap((c) => [extLink(c.url, (LINK_KINDS[c.kind] || { short: "Archive copy" }).short || "Archive copy"), " "])
+      : h("span", { class: "quiet" }, "No Archive copy yet")));
+  const outside = item.related.filter((k) => !items.has(k));
+  const versionsSection = h("section", { id: "versions" },
+    h("h2", { class: "v2-serif v2-section" }, "Versions"),
+    item.related.length
+      ? [h("ul", { class: "w2-versions" }, versions.map(versionCard),
+        outside.map((k) => h("li", { class: "card w2-version" }, extLink(ZOTERO_ITEM(snap, k), "A version outside this collection"),
+          h("p", { class: "quiet" }, "Details on Zotero")))),
+        h("p", { class: "quiet" }, "Other editions and languages not yet checked.")]
+      : h("p", { class: "quiet" }, "None recorded yet. Other editions and languages not yet checked."));
+
+  const conv = linkFan(snap, item);
+  conv.append(linkHistory(snap, item));
+  fill(main,
+    h("p", { class: "crumbs" }, h("a", { href: "index.html" }, "Collection"),
+      firstWay ? [" › ", h("a", { href: `article.html?id=${firstWay.id}` }, firstWay.name)] : null, " › ", item.title),
+    h("p", { class: "v2-kicker" }, "A cited work"),
+    hero,
+    h("div", { class: "w2-body" }, conv, versionsSection),
+  );
+}
+
 /** About: fill in the snapshot details; the rest of the page is static HTML. */
 function renderAbout(snap) {
   const slot = document.getElementById("snapshot-facts");
@@ -1400,7 +1576,7 @@ async function start() {
     const snap = await loadSnapshot();
     const page = document.body.dataset.page;
     renderChrome(snap, page);
-    ({ home: renderHome, article: renderArticle, browse: renderBrowse, work: renderWork, about: renderAbout })[page](snap, main);
+    ({ home: renderHome, article: renderArticle, home2: renderHome2, work2: renderWork2, browse: renderBrowse, work: renderWork, about: renderAbout })[page](snap, main);
   } catch (err) {
     main.append(h("p", { class: "error" }, `Couldn't load the data snapshot (${err.message}).`));
   }

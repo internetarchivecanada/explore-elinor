@@ -14,7 +14,7 @@ through four questions about each work, and a fifth where the data allows:
    ([Link History](#link-history), today for the Ostrom article's native web sources).
 
 The site starts from a few Wikipedia articles (Elinor Ostrom as the first), plus works found
-on archive.org that no article cites yet (for Ostrom and Westin). The data work (cleanup,
+on archive.org that their article doesn't cite yet (for Ostrom and Westin). The data work (cleanup,
 linking, review) happens in Zotero; this repo holds the site and the scripts that snapshot its
 data.
 
@@ -30,13 +30,19 @@ on `main`. Every page shows an "Under development" ribbon.
 
 | Page | File | What it shows |
 |---|---|---|
-| Home | `docs/index.html` | The collection, and a way in per article, with a "Beyond Wikipedia" card under Ostrom's and Westin's (works found on archive.org that no article cites) (search is a small field in the menu bar of every page) |
+| Home | `docs/index.html` | The collection, and a way in per article, with a "Beyond Wikipedia" card under Ostrom's and Westin's (works found on archive.org that the scholar's article doesn't cite) (search is a small field in the menu bar of every page) |
 | Article | `docs/article.html?id=ostrom` | A source-preservation check for one way in (after the "Are Her Wikipedia Sources Safe?" sketch): a subject card (who the article is about, from Wikipedia; summary text in `SUBJECTS` in app.js, today Ostrom only) over a score band with a gauge and "56 of 60 references safely archived — 4 at risk"; spotlight chips (All, Archived, At Risk, Fragile Web Links, Live Links, Dead Links; shift-click combines); one tile per reference in article order (Ostrom), or per item (others; smaller tiles past 100); open issues folded away under the grid; a drawn legend; a selected tile's record box with its links at a glance (e.g. Original · DOI · Wayback · OpenAlex · medra.org) beside a small link-fan icon; and a link to the same records in Browse |
 | Browse | `docs/browse.html` | Card catalog with search and filters (Found through, Archive copy, type, language, flags); filters live in the URL |
 | Work | `docs/work.html?key=KEY` | One record, through the four questions (and URL history where available): a box each for Wikipedia citations (articles, linked to the exact revision, and ref numbers from the same matches as the map), Preservation, Convergence and Versions; then the Convergence diagram (many-to-one lines from every link that stands for the record: original URL, DOI, Archive copies, attachments), with Link History below it for native web sources (see below), and the Versions table (related editions and translations, with type, year, language and copies) |
 | About | `docs/about.html` | Development warning, link to ReCite, where the data comes from |
 
 All page code is in `docs/assets/app.js`; styles in `docs/assets/style.css`.
+
+Trial layouts, not linked from the menu, for comparing before a page is replaced:
+`docs/index-v2.html` (home in the article page's style: serif headings, cards with who each
+article is about and a progress bar counted the article page's way) and `docs/work-v2.html?key=KEY`
+(the record as one card with the four answers in a strip, then Convergence and Versions as
+cards; drops the Archive copies list and "Original:" line, which the Convergence diagram shows).
 
 ### Data snapshot
 

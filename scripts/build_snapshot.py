@@ -37,8 +37,8 @@ OUT = os.path.join(REPO, "docs", "data", "snapshot.json")
 LINKCHECK = os.path.join(REPO, "data", "linkcheck.json")
 
 # The ways into the collection. Each Wikipedia article is a Zotero tag on the items it cites;
-# the "beyond" ways are archive passes that found a scholar's works no article cites (Ostrom's,
-# Westin's). The site links each
+# the "beyond" ways are archive passes that found a scholar's works their own article doesn't
+# cite (Ostrom's, Westin's). The site links each
 # article to its exact revision (wikiTitle + revision). revisionNote says how we know it:
 # Ostrom's revision is recorded in the review notes; Arendt's, Westin's and Sen's are not, so
 # we use the revision that was live on the tag date (their latest edits before the tag date,

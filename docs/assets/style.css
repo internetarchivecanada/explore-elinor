@@ -340,8 +340,16 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 .v2-link-gone { border-color: var(--st-gone); }
 .v2-gone-badge { position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; border-radius: 50%;
   background: var(--st-gone); color: #fff; font-size: 0.8rem; line-height: 16px; text-align: center; border: 2px solid var(--bg); box-sizing: content-box; }
-.v2-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin: 12px 0 4px; font-size: 0.8rem; color: var(--quiet); }
-.v2-legend li { display: flex; align-items: center; gap: 6px; }
+/* Legend: one row per channel (Fill / Border / Line), its question beside the name. */
+.v2-legend { margin: 14px 0 4px; font-size: 0.82rem; }
+.v2-legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0 0 6px; }
+/* The label leads its row; no fixed width, so the two rows don't line up into columns. */
+.v2-legend dt { margin-right: 4px; }
+.v2-legend dd { display: flex; align-items: center; gap: 6px; margin: 0; }
+/* Border and line swatches show only their channel: a plain fill. */
+.v2-swatch.v2-key-border, .v2-swatch.v2-key-line { background: var(--bg); }
+.v2-swatch.v2-key-line { border-color: var(--quiet); }
+@media (max-width: 700px) { .v2-legend dt { width: 100%; } }
 .v2-tile:hover { filter: brightness(0.96); }
 .v2-tile[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
 .v2-tile.dim { opacity: 0.18; }
@@ -363,6 +371,10 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 .v2-callout p { margin: 0.2em 0; }
 .v2-callout summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; }
 .v2-browse { margin: 8px 0 0; }
+/* "Save it now" on an at-risk tile's card: a small button-like link right under the pills. */
+.v2-save a { display: inline-block; font-size: 0.85rem; font-weight: 600; padding: 3px 12px; border-radius: 999px;
+  border: 1.5px solid var(--accent); text-decoration: none; }
+.v2-save a:hover { background: var(--accent-soft); }
 .v2-key-note { font-size: 0.8rem; margin: 2px 0 8px; }
 .v2-detail { margin: 16px 0; border-radius: 12px; }
 .v2-detail:has(.detail-links) { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 20px; }
@@ -379,3 +391,42 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 .v2-pill-live { border: 2px solid var(--st-live); }
 .v2-pill-dead { border: 2px solid var(--st-gone); }
 @media (max-width: 700px) { .v2-score { flex-direction: column; align-items: flex-start; } .v2-detail:has(.detail-links) { display: block; } }
+
+/* Trial home page (index-v2.html, renderHome2): the article page's kicker, serif type and gauge,
+   one card per article. */
+.h2-title { font-size: 1.9rem; line-height: 1.2; margin: 0 0 10px; }
+.h2-lead { font-size: 1.1rem; margin: 0 0 4px; }
+.h2-questions { margin: 0 0 8px; }
+.h2-card { display: flex; flex-direction: column; gap: 4px; border-radius: 12px; color: var(--ink); text-decoration: none;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 6%); }
+.h2-card:hover { border-color: var(--ink); }
+.h2-card h3 { font-size: 1.2rem; margin: 0; }
+.h2-card p { margin: 0; }
+/* Beyond Wikipedia cards: a little apart from the article cards above them (user, 2026-12-03):
+   an uppercase sans label instead of the serif name, an italic line, a lighter dashed frame. */
+.h2-beyond { background: var(--soft); border-style: dashed; box-shadow: none; padding: 12px 16px; }
+.h2-beyond h3 { font-family: inherit; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--quiet); }
+.h2-beyond > p.quiet { font-style: italic; color: var(--ink); }
+.h2-beyond .h2-bar { height: 7px; }
+.h2-beyond p:last-child { font-size: 0.9rem; }
+/* Progress bars: the archived colour (blue now means "link works", so not the old accent);
+   pushed to the card's foot so bars line up across a row. */
+.h2-bar { margin: auto 0 6px; height: 9px; }
+.h2-bar span { background: var(--st-archived); }
+.h2-bar-review span { background: var(--quiet); opacity: 0.55; }
+
+/* Trial work page (work-v2.html, renderWork2): one card for the record, with the four answers
+   in a strip along its foot; Convergence and Versions below under serif headings. */
+.w2-title { font-size: 1.6rem; line-height: 1.25; margin: 0 0 6px; }
+.w2-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--st-archived) 7%, var(--bg)); }
+.w2-cell { padding: 12px 18px; }
+.w2-cell + .w2-cell { border-left: 1px solid var(--line); }
+.w2-cell p { margin: 0.15em 0; }
+.w2-q { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--quiet); }
+@media (max-width: 760px) { .w2-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .w2-cell:nth-child(3) { border-left: 0; } }
+.w2-body section > h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 1.5rem;
+  margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.w2-versions { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.w2-version { border-radius: 12px; }
+.w2-version p { margin: 0.3em 0 0; }
