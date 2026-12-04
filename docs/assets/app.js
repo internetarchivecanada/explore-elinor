@@ -4,17 +4,18 @@
  * Every page is a thin HTML shell with <body data-page="...">. This script loads the dated
  * snapshot (data/snapshot.json, written by scripts/build_snapshot.py), draws the shared chrome
  * (menu bar, "Under development" ribbon, footer) and then the page itself:
- *   home    - the collection, its questions, and its ways in (articles, and "beyond Wikipedia"
- *             cards under Ostrom's and Westin's)
+ *   home    - the collection, its questions, and a card per article (who it's about, a progress
+ *             bar), with "Beyond Wikipedia" cards under Ostrom's and Westin's
  *   article - one way in as a source-preservation check (?id=ostrom): subject card with gauge
  *             and headline, spotlight chips, one tile per reference (fill = Archive copy,
  *             border = link check, dashed = web source), open issues folded away; a selected
  *             tile's record box shows its links at a glance beside a small link-fan icon
  *   browse  - the card catalog with search and filters (?q=&way=&copy=&type=&lang=&flag=)
- *   work    - one record through the four questions, plus URL history where available: Wikipedia citations, Preservation,
+ *   work    - one record (?key=ZOTEROKEY): a card with its pills and the four questions answered
+ *             in one strip (where cited, is it safe, how many links, other versions), then
  *             Convergence (link fan, then Link History: the cited address over time in the
- *             Wayback Machine, from data/linkhistory.json) and Versions (Related editions,
- *             translations) (?key=ZOTEROKEY)
+ *             Wayback Machine, from data/linkhistory.json) and Versions (Related editions and
+ *             translations, as cards)
  *   about   - the warning, the ReCite project, the data
  *
  * All text from Zotero is inserted with textContent (never innerHTML), and only http(s) links
@@ -173,7 +174,8 @@ function stateBadge(state) {
 }
 
 /**
- * One line on the original URL's link check, for the work page and the tile detail.
+ * One line on the original URL's link check, with its date and code, for the work page's
+ * "Is it safe?" answer.
  * @param {Object} item - snapshot item.
  * @param {string|null} checkedOn - snapshot.linksCheckedOn (YYYY-MM-DD).
  * @returns {string|null} null when the item has no URL.
@@ -250,21 +252,6 @@ function barFill(pct) {
   return span;
 }
 
-/** Count of a way's items that have an Archive copy. */
-function archivedCount(snap, wayId) {
-  return snap.items.filter((i) => i.ways.includes(wayId) && i.copies.length).length;
-}
-
-/**
- * Item count of a way in, as shown on the page.
- * A way with no records yet (its citations aren't tagged in Zotero yet) reads "TBD", not
- * "0 items", which would suggest the article cites nothing.
- * @param {object} w a way from the snapshot
- * @returns {string} "TBD" or e.g. "74 items"
- */
-function itemCountLabel(w) {
-  return w.count ? `${w.count} items` : "TBD";
-}
 
 /**
  * "2018-03-04" from a Wayback URL (/web/20180304055801/...), or null for other links.
@@ -324,59 +311,6 @@ function tileDetail(snap, way, t, opts = {}) {
 
 // ---------------------------------------------------------------------------------------------
 // Pages
-
-/** Home: the collection, its ways in, and browse-by links. (Search lives in the menu bar.) */
-function renderHome(snap, main) {
-  // A "beyond Wikipedia" card sits in its article's column, on the row below (.col-N in
-  // style.css; only where the grid has four columns).
-  const column = (w) => {
-    const i = articles(snap).findIndex((a) => a.id === w.parent);
-    return w.kind === "beyond" && i >= 0 && i < 4 ? ` col-${i + 1}` : "";
-  };
-  const cards = snap.ways.map((w) => {
-    const archived = archivedCount(snap, w.id);
-    const pct = w.count ? Math.round((100 * archived) / w.count) : 0;
-    return h("a", { class: `card way-card${w.kind === "beyond" ? " way-beyond" : ""}${column(w)}`, href: `article.html?id=${w.id}` },
-      // Under its article, a beyond card needs no scholar's name in its title.
-      h("h3", {}, w.kind === "beyond" ? "Beyond Wikipedia" : w.name),
-      h("p", { class: "quiet" }, itemCountLabel(w)),
-      w.kind === "beyond"
-        // "Its" article only: the archive pass compared against that one article's references.
-        ? h("p", {}, `${w.subject || "Ostrom"} works found on archive.org that the ${w.subject || "Ostrom"} article doesn't cite`)
-        // No records yet: no bar or archive line, just the TBD above.
-        : !w.count
-          ? null
-        // A way with no archive pass gets no bar: an empty bar would read as "none are safe".
-        : w.archiveChecked
-          ? [h("div", { class: "bar", role: "img", "aria-label": `${archived} of ${w.count} with an Archive copy` },
-              barFill(pct)),
-            h("p", {}, `${archived} with an Archive copy`)]
-        // A pass under way: the copies found so far fill the striped (unfinished) track, and the
-        // text says "so far", so the unfilled rest doesn't read as "not safe".
-        : UNDER_REVIEW.has(w.id)
-          ? [h("div", { class: "bar bar-unchecked", role: "img", "aria-label": `${archived} of ${w.count} with an Archive copy so far; under review` },
-              barFill(pct)),
-            h("p", {}, `${archived} of ${w.count} with an Archive copy so far · under review`)]
-          : [h("div", { class: "bar bar-unchecked", role: "img", "aria-label": "Archive copies not checked yet" }),
-            h("p", {}, "Archive copies: not checked yet")]);
-  });
-
-  const chip = (label, href) => h("a", { class: "chip", href }, label);
-  main.append(
-    h("section", { class: "hero" },
-      h("h1", {}, "Elinor: a study in reusable citations for the knowledge commons"),
-      h("p", { class: "quiet" }, "The citations behind a few Wikipedia articles, and beyond them."),
-      h("p", { class: "quiet" },
-        // One paragraph with a line break, so the second question sits tight under the first.
-        h("em", {}, "Where are they cited, are they safe, do their links converge on one work, and what versions exist?"),
-        h("br"),
-        h("em", {}, "Also, what does the URL history look like if available?"))),
-    h("section", {}, h("h2", {}, "Start from a Wikipedia article"), h("div", { class: "grid-4 way-grid" }, cards)),
-    h("section", { class: "browse-by" }, h("span", { class: "quiet" }, "Or browse by "),
-      chip("Archive copy", "browse.html?copy=copy"), chip("Type", "browse.html#filters"),
-      chip("Language", "browse.html#filters"), chip("Unprocessed", "browse.html?flag=Unprocessed")),
-  );
-}
 
 /**
  * Who each article is about, for the subject card at the top of its article page. The summary
@@ -954,9 +888,9 @@ function fanLines(tones) {
 /**
  * The "link fan" for the work page: each URL that represents this record, in a column, with
  * a line from each into a single node for the citation record (many to one).
- * This is the work page's Convergence section (the Convergence box links to #convergence).
+ * This is the work page's Convergence section (the "How many links?" answer links to #convergence).
  * Versions (Related editions, translations) are not drawn, to keep the figure narrow; the node
- * points down to the Versions table (#versions, relatedTable).
+ * points down to the Versions cards (#versions, in renderWork).
  * The rows, the SVG and the record node are all vertically centred in one grid row, so every
  * line meets the node's middle even when the node is taller than the list.
  * @param {Object} snap - the snapshot (for the Zotero link).
@@ -1272,140 +1206,9 @@ function linkHistory(snap, item) {
   return box;
 }
 
-/**
- * The work page's Versions table: each Related record (editions, translations), with type and
- * year, language, Archive copies and other links. This record itself isn't a row: the link fan
- * above already shows it. Related keys that aren't in this collection get a row linking to
- * Zotero, as we have no details for them.
- * @param {Object} snap - the snapshot (for Zotero links).
- * @param {Object} item - snapshot item for this page.
- * @param {Map<string, Object>} items - all snapshot items by key (byKey).
- * @returns {HTMLElement} a <section id="versions"> (the Versions box and the link fan's "↓"
- *   links jump here), with a short note instead of the table when there are no versions.
- */
-function relatedTable(snap, item, items) {
-  const heading = h("h2", {}, "Versions: related editions and translations");
-  if (!item.related.length) {
-    return h("section", { id: "versions" }, heading,
-      h("p", { class: "quiet" }, "None recorded yet. Other editions and languages not yet checked."));
-  }
-  const name = (f) => `${f.title}${f.year ? `, ${f.year}` : ""}`;
-  const row = (f) => h("tr", {},
-    h("td", {}, h("a", { href: `work.html?key=${encodeURIComponent(f.key)}` }, name(f))),
-    h("td", {}, [TYPE_LABELS[f.type] || f.type, f.year].filter(Boolean).join(", ")),
-    h("td", {}, f.language || "Not recorded"),
-    // flatMap, not map: h() flattens only one level, so nested [link, " "] pairs printed as raw text.
-    h("td", {}, f.copies.length ? f.copies.flatMap((c) => [extLink(c.url, ({ wayback: "Wayback", openlibrary: "Open Library" })[c.kind] || "archive.org"), " "]) : "None yet"),
-    h("td", {}, f.links.length ? f.links.flatMap((l) => [extLink(l.url, l.title || l.kind), " "]) : "None"));
-  const outsideRow = (key) => h("tr", {},
-    h("td", {}, extLink(ZOTERO_ITEM(snap, key), `Zotero record ${key}`)),
-    h("td", { colspan: "4", class: "quiet" }, "Outside this collection: details on Zotero"));
-  return h("section", { id: "versions" }, heading,
-    h("table", {},
-      h("thead", {}, h("tr", {}, ["Edition", "Type, year", "Language", "Archive copy", "Other links"].map((t) => h("th", {}, t)))),
-      h("tbody", {}, item.related.map((k) => (items.has(k) ? row(items.get(k)) : outsideRow(k))))),
-    h("p", { class: "quiet" }, "Other editions and languages not yet checked."));
-}
-
-/**
- * Work: one record, through the project's four questions: Wikipedia citations, Preservation,
- * Convergence (the link fan) and Versions (the Related table); plus, where available, the URL
- * history (Link History, below the link fan, for native web sources).
- */
-function renderWork(snap, main) {
-  const items = byKey(snap);
-  const item = items.get(param("key"));
-  if (!item) {
-    main.append(h("h1", {}, "Record not found"), h("p", {}, "It may be outside the collection or newer than this snapshot. ",
-      h("a", { href: "browse.html" }, "Browse the collection")));
-    return;
-  }
-  document.title = `${item.title} · Explore Elinor`;
-  const firstWay = snap.ways.find((w) => item.ways.includes(w.id));
-  const citedIn = snap.ways.filter((w) => w.kind === "article" && item.ways.includes(w.id));
-  // Versions: the Related records (editions, translations); this record itself isn't counted.
-  const versions = item.related.map((k) => items.get(k)).filter(Boolean);
-  const nVersions = item.related.length;
-  const vOutside = nVersions - versions.length;
-  const languages = [...new Set(versions.map((f) => f.language).filter(Boolean))];
-  const unrecorded = versions.filter((f) => !f.language).length;
-  const langText = [languages.join(", "), unrecorded ? `${unrecorded} with no language recorded` : "",
-    vOutside ? `${vOutside} outside this collection` : ""].filter(Boolean).join("; ");
-  // Convergence: the links that all stand for this one record (the link fan's left column).
-  const links = recordLinks(item);
-  // Archive copies section: the original link first when it's an archive link, then the copies.
-  // Newer snapshots already list such an original among the copies (marked original: true by
-  // build_snapshot.py); the first line covers snapshots built before that rule.
-  const archived = [
-    ...(item.url && isArchiveUrl(item.url) && !item.copies.some((c) => c.url === item.url) ? [{ url: item.url, original: true }] : []),
-    ...item.copies.map((c) => ({ url: c.url, original: Boolean(c.original) || c.url === item.url })),
-  ];
-
-  // Ref numbers per article, from the same ref-list matches the article page's map uses
-  // (way.refs), so the two pages agree. Articles without a ref list have no numbers yet.
-  const citations = citedIn.map((w) => ({ way: w, refs: w.refs ? w.refs.filter((r) => r.item === item.key).map((r) => r.n) : null }));
-  const refTotal = citations.reduce((n, c) => n + (c.refs ? c.refs.length : 0), 0);
-
-  // body.flat(): h() flattens only one level, and a tile part may itself be a list (one line per article).
-  const tile = (name, ...body) => h("div", { class: "card measure" }, h("h3", {}, name), body.flat());
-  // fill, not main.append: append would print the null parts (no flags, no issue) as "null".
-  fill(main,
-    h("p", { class: "crumbs" }, h("a", { href: "index.html" }, "Collection"),
-      firstWay ? [" › ", h("a", { href: `article.html?id=${firstWay.id}` }, firstWay.name)] : null, " › ", item.title),
-    item.flags.length ? h("p", {}, item.flags.map((f) => h("span", { class: "flag" }, f))) : null,
-    h("h1", {}, item.title),
-    h("p", { class: "quiet" }, [TYPE_LABELS[item.type] || item.type, item.year, item.creators, item.source].filter(Boolean).join(" · "),
-      " · ", extLink(ZOTERO_ITEM(snap, item.key), "Zotero record")),
-    // The four questions, in order: where it's cited (the starting point), whether it's safe,
-    // how many paths converge on it, and what versions of it exist. URL history, where
-    // available, sits under Convergence (linkHistory). See the README.
-    h("div", { class: "grid-3" },
-      tile("Wikipedia citations",
-        citations.length
-          // The article name links to the exact revision the refs were collected from, since
-          // ref numbers shift as the live article is edited.
-          ? citations.map(({ way, refs }) => h("p", {}, "Cited in ",
-            revisionUrl(way) ? extLink(revisionUrl(way), `${way.name} (revision ${way.revision})`) : way.name,
-            refs && refs.length ? `: ref ${refs.join(", ")}` : h("span", { class: "quiet" }, refs ? " (no ref matched yet)" : " (ref numbers not listed yet)")))
-          : h("p", {}, "Not cited by an article in this collection"),
-        refTotal > 1 ? h("p", { class: "quiet" }, `${refTotal} citations resolve to this one record.`) : null),
-      tile("Preservation", stateBadge(stateOf(item)),
-        h("p", { class: "quiet" }, STATE_MEANINGS[stateOf(item)]),
-        linkLine(item, snap.linksCheckedOn) ? h("p", {}, linkLine(item, snap.linksCheckedOn)) : null,
-        WEB_TYPES.has(item.type) ? h("p", { class: "quiet" }, "A web source: the original can vanish.") : null),
-      tile("Convergence",
-        links.length
-          ? [h("p", {}, `${links.length} link${links.length > 1 ? "s" : ""} stand${links.length > 1 ? "" : "s"} for this one work`),
-            h("p", { class: "quiet" }, links.map((l) => l.short).join(" · ")),
-            h("p", {}, h("a", { href: "#convergence" }, "See them converge ↓"))]
-          : h("p", { class: "quiet" }, "No URLs or attachments on this record yet.")),
-      tile("Versions",
-        nVersions
-          ? [h("p", {}, `${nVersions} related edition${nVersions > 1 ? "s" : ""} or translation${nVersions > 1 ? "s" : ""}`),
-            langText ? h("p", { class: "quiet" }, langText) : null,
-            h("p", {}, h("a", { href: "#versions" }, "See the versions ↓"))]
-          : h("p", { class: "quiet" }, "None recorded yet. Other editions and languages not yet checked."))),
-    // Link History sits inside the Convergence section, below the link fan.
-    (() => { const conv = linkFan(snap, item); conv.append(linkHistory(snap, item)); return conv; })(),
-    hasIssue(item)
-      ? h("section", { class: "issues" }, h("h2", {}, "Open issue: working notes"),
-        item.notes && item.notes.length ? item.notes.map(noteBlock) : h("p", { class: "quiet" }, "No note yet; see the Zotero record."))
-      : null,
-    h("h2", {}, "Archive copies"),
-    // Plain full URLs here (the Convergence diagram shows each copy's descriptive title), and
-    // the original link too when it's itself on the Archive.
-    archived.length
-      ? h("ul", { class: "archive-urls" }, archived.map((a) => h("li", {}, extLink(a.url, a.url),
-        a.original ? h("span", { class: "quiet" }, " (original link)") : null)))
-      : h("p", { class: "quiet" }, item.archiveChecked ? "No Archive copy found." : "Not checked yet: no archive pass has looked for a copy of this record."),
-    relatedTable(snap, item, items),
-    item.url ? h("p", {}, "Original: ", extLink(item.url, item.url)) : null,
-  );
-}
-
 // ---------------------------------------------------------------------------------------------
-// Trial home and work pages (index-v2.html, work-v2.html; 2026-12-03): the article page's
-// style and concision carried over. Same data as the live pages; not linked from the menu.
+// Home and work pages, in the article page's style and concision (tried as index-v2/work-v2,
+// made live 2026-12-04).
 
 /**
  * A way in's preservation score, counted the way its article page counts it: by reference
@@ -1425,8 +1228,12 @@ function wayScore(snap, w) {
   };
 }
 
-/** Trial home page: kicker, serif title, the questions, then one card per article in the article page's style. */
-function renderHome2(snap, main) {
+/**
+ * Home: kicker, serif title, the questions, then one card per article (who it's about, a
+ * progress bar counted the article page's way) with its Beyond Wikipedia card below, and
+ * browse-by chips. (Search lives in the menu bar.)
+ */
+function renderHome(snap, main) {
   const column = (w) => {
     const i = articles(snap).findIndex((a) => a.id === w.parent);
     return w.kind === "beyond" && i >= 0 && i < 4 ? ` col-${i + 1}` : "";
@@ -1478,11 +1285,11 @@ function renderHome2(snap, main) {
 }
 
 /**
- * Trial work page: the record as one card (title, pills, the four answers in one strip),
+ * Work page (?key=ZOTEROKEY): the record as one card (title, pills, the four answers in one strip),
  * open issue folded, then Convergence (with Link History) and Versions as cards. Drops the
  * Archive copies list and the closing "Original:" line: the Convergence diagram shows both.
  */
-function renderWork2(snap, main) {
+function renderWork(snap, main) {
   const items = byKey(snap);
   const item = items.get(param("key"));
   if (!item) {
@@ -1508,10 +1315,14 @@ function renderWork2(snap, main) {
     cell("Where is it cited?", citations.length
       ? citations.flatMap(({ way, refs }, i) => [i ? "; " : "", revisionUrl(way) ? extLink(revisionUrl(way), way.name) : way.name,
         refs && refs.length ? `, ref ${refs.join(", ")}` : ""])
-      : "Not cited by an article here"),
+      : "Not cited by an article here",
+    // When Wikipedia's editors last visited the original (the citation's access-date); kept
+    // here, not on the article page's card (user, 2026-12-04).
+    item.accessed.length ? h("p", { class: "quiet" }, `Editors last visited it ${[...new Set(item.accessed.map((a) => a.date))].join(", ")}`) : null),
     cell("Is it safe?", item.copies.length ? `Yes: ${item.copies.length} Archive cop${item.copies.length === 1 ? "y" : "ies"}`
       : state === "unchecked" ? "Not checked yet" : "No Archive copy yet",
-    h("p", { class: "quiet" }, link === "live" ? "Original link works" : link === "gone" ? "Original link gone" : item.url ? "Original link: couldn't tell" : "No original link")),
+    // The full link-check line, with its date and code: the work page is where details live.
+    h("p", { class: "quiet" }, linkLine(item, snap.linksCheckedOn) || "No original link")),
     cell("How many links?", links.length ? [`${links.length} link${links.length > 1 ? "s" : ""} → 1 work `, h("a", { href: "#convergence" }, "↓")] : "None yet"),
     cell("Other versions?", versions.length || item.related.length
       ? [`${item.related.length}`, versions.some((v) => v.language) ? `: ${[...new Set(versions.map((v) => v.language).filter(Boolean))].join(", ")} ` : " ",
@@ -1576,7 +1387,7 @@ async function start() {
     const snap = await loadSnapshot();
     const page = document.body.dataset.page;
     renderChrome(snap, page);
-    ({ home: renderHome, article: renderArticle, home2: renderHome2, work2: renderWork2, browse: renderBrowse, work: renderWork, about: renderAbout })[page](snap, main);
+    ({ home: renderHome, article: renderArticle, browse: renderBrowse, work: renderWork, about: renderAbout })[page](snap, main);
   } catch (err) {
     main.append(h("p", { class: "error" }, `Couldn't load the data snapshot (${err.message}).`));
   }

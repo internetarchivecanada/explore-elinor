@@ -107,11 +107,7 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 /* Cards and grids */
 .card { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: var(--bg); }
 .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
-.grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 16px 0; }
 .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-.way-card { color: var(--ink); text-decoration: none; display: block; }
-.way-card:hover { border-color: var(--accent); }
-.way-beyond { border-style: dashed; background: var(--soft); }
 /* Home: a "beyond Wikipedia" card sits under its article's card (app.js renderHome). Only
    where the grid is sure to have four columns; narrower, the cards just flow. */
 @media (min-width: 900px) {
@@ -125,8 +121,7 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 .item-card p { margin: 0.3em 0; }
 .card-links a { margin-right: 12px; }
 
-/* Home */
-.hero { margin: 16px 0 28px; }
+/* Search box (Browse) and the home page's browse-by chips */
 .search { display: flex; gap: 8px; margin: 16px 0; }
 .search input { flex: 1; font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); }
 .search button, .more { font: inherit; padding: 9px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); color: var(--ink); cursor: pointer; }
@@ -136,7 +131,6 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 
 /* States: always a symbol and a word, never colour alone */
 .state { display: inline-block; margin-right: 8px; font-size: 0.9rem; }
-.state-web::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--warn); }
 .flag { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: var(--warn-soft); border: 1px solid var(--warn); font-size: 0.8rem; }
 
 /* Shared bits: breadcrumbs, the home card's "not checked yet" bar, button-styled links, working
@@ -168,14 +162,6 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 .more { margin-top: 16px; }
 @media (max-width: 720px) { .browse { grid-template-columns: 1fr; } }
 
-/* Work page */
-.measure p { margin: 0.4em 0; }
-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--soft); vertical-align: top; }
-th { color: var(--quiet); font-weight: 500; border-bottom-color: var(--line); }
-td a { margin-right: 8px; }
-/* Archive copies section: full URLs, which are long and have no spaces to wrap at. */
-.archive-urls a { overflow-wrap: anywhere; }
 
 /* Work page: the link fan (app.js linkFan). Three columns: links → lines → citation record.
    Rows have a fixed height because the SVG lines assume one viewBox unit per row. */
@@ -392,8 +378,8 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 .v2-pill-dead { border: 2px solid var(--st-gone); }
 @media (max-width: 700px) { .v2-score { flex-direction: column; align-items: flex-start; } .v2-detail:has(.detail-links) { display: block; } }
 
-/* Trial home page (index-v2.html, renderHome2): the article page's kicker, serif type and gauge,
-   one card per article. */
+/* Home page (index.html, renderHome): the article page's kicker and serif type, one card per
+   article with a progress bar. ("h2-" = home v2, from the trial it replaced, 2026-12-04.) */
 .h2-title { font-size: 1.9rem; line-height: 1.2; margin: 0 0 10px; }
 .h2-lead { font-size: 1.1rem; margin: 0 0 4px; }
 .h2-questions { margin: 0 0 8px; }
@@ -415,8 +401,8 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 .h2-bar span { background: var(--st-archived); }
 .h2-bar-review span { background: var(--quiet); opacity: 0.55; }
 
-/* Trial work page (work-v2.html, renderWork2): one card for the record, with the four answers
-   in a strip along its foot; Convergence and Versions below under serif headings. */
+/* Work page (work.html, renderWork): one card for the record, with the four answers in a strip
+   along its foot; Convergence and Versions below under serif headings. ("w2-" = work v2.) */
 .w2-title { font-size: 1.6rem; line-height: 1.25; margin: 0 0 6px; }
 .w2-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line);
   background: color-mix(in srgb, var(--st-archived) 7%, var(--bg)); }
