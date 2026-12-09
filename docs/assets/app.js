@@ -1555,8 +1555,8 @@ const HAVE = {
   atrisk: { symbol: "◌", count: "no copy yet", pill: "No copy yet", chip: "No copy yet",
     meaning: "A web source with no Archive copy yet; the original still works, or we couldn't tell. It can be saved." },
   lost: { symbol: "✕", count: "lost", pill: "Lost", chip: "Lost", meaning: STATE_MEANINGS.lost },
-  // The pill says just "No" (user's wording, 2026-12-09); the chip and tooltip say why.
-  restricted: { symbol: "⊘", count: "no (rights)", pill: "No", chip: "No (rights)",
+  // Just "No" on the pill, chip and count (user's wording, 2026-12-09); the tooltip says why.
+  restricted: { symbol: "⊘", count: "no", pill: "No", chip: "No",
     meaning: "No Archive copy, and as a book, article or other work under rights it isn't ours to copy (judged by its type)" },
   unchecked: { symbol: "–", count: "not checked yet", pill: "Not checked yet", chip: "Not checked yet",
     meaning: "No archive pass has looked for a copy yet" },
