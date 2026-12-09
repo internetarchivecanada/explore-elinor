@@ -76,7 +76,23 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
   display: flex; justify-content: space-between; align-items: center;
   padding: 14px 170px 14px 24px; border-bottom: 1px solid var(--soft);
 }
-.site-name { font-weight: 700; color: var(--ink); text-decoration: none; }
+/* The site name echoes the home page's pairing of a small spaced-out label (.v2-kicker) over a
+   bold serif title (.v2-serif): "EXPLORE" small, letter-spaced and grey, then "Elinor" bold in
+   Georgia. The size and style contrast makes the pair look deliberate. */
+/* Top-aligned (user, 2026-12-09): the label hangs from the top of "Elinor", like a superscript.
+   line-height 1 on both so their boxes start at their letters; the label's small padding-top
+   lines its capitals up with Georgia's (whose capitals sit a little below the top of its box).
+   The whole name is one link: padding widens the click area, and on hover both words turn the
+   accent colour together, so it reads as one link rather than just "Elinor". */
+.site-name { color: var(--ink); text-decoration: none; display: inline-flex; align-items: flex-start; gap: 3px;
+  padding: 4px 6px; margin: -4px -6px; border-radius: 6px; cursor: pointer; }
+.site-name-verb { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; color: var(--quiet);
+  line-height: 1; padding-top: 0.12rem;
+  /* letter-spacing also trails the colon; take it back so the gap is just the 3px above. */
+  margin-right: -0.14em; }
+.site-name-title { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 1.2rem; letter-spacing: 0.01em; line-height: 1; }
+.site-name:hover .site-name-title, .site-name:hover .site-name-verb, .site-name:focus-visible .site-name-title, .site-name:focus-visible .site-name-verb { color: var(--accent); }
+.site-name:hover { background: var(--soft); }
 .site-header nav a { margin-left: 20px; color: var(--quiet); text-decoration: none; }
 .site-header nav a:hover { color: var(--accent); }
 .site-header nav { display: flex; align-items: center; }
@@ -355,6 +371,10 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 .about-key { font-size: 0.92rem; margin: 12px 0 14px; }
 .about-key .v2-legend-row { margin-bottom: 10px; }
 .about-notes { padding-left: 1.2em; }
+/* About: the citation index's "Archived?" pills, each followed by what it means. */
+.about-pills { list-style: none; padding: 0; margin: 10px 0 14px; }
+.about-pills li { margin: 0.5em 0; }
+.about-pills .v2-pill { min-width: 7.5em; text-align: center; margin-right: 10px; }
 .about-notes li { margin: 0.35em 0; }
 .v2-tile:hover { filter: brightness(0.96); }
 .v2-tile[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }

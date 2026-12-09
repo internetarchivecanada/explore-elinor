@@ -235,7 +235,12 @@ function renderChrome(snap, page) {
       h("input", { id: "site-q", name: "q", type: "search", placeholder: "Search the collection" }));
   document.body.prepend(
     h("header", { class: "site-header" },
-      h("a", { class: "site-name", href: "index.html" }, "Explore Elinor"),
+      // The home page's own pairing, small-caps label then bold serif title (user, 2026-12-09):
+      // the label marks "Elinor" as the project's name, so the menu bar drops the quotes (About
+      // keeps them). aria-label keeps it one name for screen readers.
+      h("a", { class: "site-name", href: "index.html", "aria-label": "Explore Elinor, home" },
+        // A colon after the label, like the home title's "Elinor: a study in…" (user, 2026-12-09).
+        h("span", { class: "site-name-verb" }, "Explore:"), " ", h("span", { class: "site-name-title" }, "Elinor")),
       // Two equal ways to explore the same data (user's option A, 2026-12-09): from the article
       // (home → article page) or from the citation (the index). The current view is marked,
       // including on its deeper pages; work pages are shared by both, so they mark neither.

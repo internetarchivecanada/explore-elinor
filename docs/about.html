@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Explore Elinor about page: the development warning, the ReCite project, the four questions and URL history, and where the data comes from. Mostly static; assets/app.js fills in the snapshot facts (renderAbout). -->
+<!-- Explore Elinor about page: the development warning, the ReCite project, the two ways to explore (by article, by citation), the four questions and URL history, where the data comes from, and how to read the article squares and the citation index. Mostly static; assets/app.js fills in the snapshot facts (renderAbout). -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -15,7 +15,7 @@
 </head>
 <body data-page="about">
   <main>
-    <h1>About Explore Elinor</h1>
+    <h1>About “Elinor”</h1>
     <p class="quiet">A study in reusable citations for the knowledge commons</p>
 
     <div class="notice" role="note">
@@ -27,6 +27,19 @@
     <h2>Part of the ReCite project</h2>
     <p>Explore Elinor is part of the ReCite project. Read more about ReCite on Meta-Wiki:
       <a href="https://meta.wikimedia.org/wiki/WikiCite/ReCite" target="_blank" rel="noopener">ReCite on Meta-Wiki ↗</a></p>
+
+    <h2>Two ways to explore</h2>
+    <p>The same records, from two starting points (both in the menu bar):</p>
+    <ul class="about-notes">
+      <li><strong>By article</strong> starts from a Wikipedia article: who it's about, how many of its
+        references are safely archived, and a square for each reference.</li>
+      <li><strong>By citation</strong> starts from the citations themselves. The citation index lists every
+        work we've traced, once each: is it archived, how many links lead to it, and where it's cited (which
+        source, and which reference in it). It isn't tied to Wikipedia: so far its sources are Wikipedia
+        articles, and other places on the web that cite works can be added.</li>
+    </ul>
+    <p>Either way, a work's own page answers the four questions below. <strong>Browse</strong> lists the whole
+      collection, with search and filters.</p>
 
     <h2>Four questions, and URL history</h2>
     <p>Each record is explored through four questions, in this order on its work page:</p>
@@ -82,6 +95,32 @@
       <li><strong>Couldn't tell</strong> means it blocked our check or timed out. Each link was checked once, on the date shown on the article page.</li>
       <li><strong>No color</strong> means no archive pass has looked for copies yet.</li>
     </ul>
+
+    <h2>Reading the citation index</h2>
+    <p>The <strong>Archived?</strong> column answers for each work (Browse shows the same answers):</p>
+    <!-- The same pills as the citation index and Browse (style.css .v2-pill-*; words from HAVE in
+         app.js), so readers meet here exactly what they'll see there. Keep in step with HAVE. -->
+    <ul class="about-pills">
+      <li><span class="v2-pill v2-pill-archived">Yes</span> There is an Archive copy. The kinds of copy
+        (Wayback, archive.org, Open Library) are listed under it.</li>
+      <li><span class="v2-pill v2-pill-atrisk">No copy yet</span> A web source with no copy yet. It can still be saved.</li>
+      <li><span class="v2-pill v2-pill-lost">Lost</span> A web source with no copy, and its original link is gone.</li>
+      <li><span class="v2-pill v2-pill-restricted">No</span> A book, journal article or other work under rights,
+        with no copy: it isn't ours to copy. For now this is judged by the kind of work, not by its actual rights.</li>
+      <li><span class="v2-pill v2-pill-unchecked">Not checked yet</span> No archive pass has looked for a copy yet.</li>
+    </ul>
+    <h3>Other marks</h3>
+    <ul class="about-notes">
+      <li><strong>⚑</strong> in the <strong>Issue</strong> column: the team has flagged the record in Zotero
+        (an open question, or something still to add). Open the row to read the working notes.</li>
+      <li><strong>Not cited yet</strong>: found on archive.org by an archive pass, but not cited by any source here.</li>
+      <li><strong>×2</strong>: cited more than once (for example in two references of the same article).</li>
+      <li><strong>No ref matched</strong>: the record is tagged to an article in Zotero, but none of the
+        article's numbered references has been matched to it.</li>
+    </ul>
+    <p>The index opens with the Elinor Ostrom article's references in article order (1–60), then the other
+      works, each group in bibliographic order (by author, then year). The sort menu offers other orders;
+      <strong>All</strong> brings back the opening view.</p>
   </main>
 </body>
 </html>
