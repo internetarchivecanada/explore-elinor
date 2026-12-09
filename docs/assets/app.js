@@ -2395,23 +2395,6 @@ async function renderUrls(snap, main) {
   }
 
   /**
-   * Editor confirmed: each editor's confirmation (access date), with what the archive saw at the
-   * address then. Where each was cited (source, ref) is on hover, not in the row (user, 2026-12-09:
-   * ref numbers in the list are too busy), and in the opened row's record.
-   */
-  function citedCell(e) {
-    const vs = e.story.visits;
-    // Editors confirm the address they cite; the work's other addresses have none of their own.
-    if (!e.addr.primary) return h("td", { class: "url-when quiet" }, "—");
-    if (!vs.length) return h("td", { class: "url-when quiet" }, "No access date");
-    // flatMap: h() flattens only one level.
-    return h("td", { class: "url-when" }, vs.flatMap((v, i) => [i ? h("br") : null,
-      h("span", { title: v.where.length ? v.where.join("; ") : null }, v.date), " ",
-      v.state ? h("span", { class: `url-then url-then-${urlTone(v.state)}` }, HISTORY_STATES[v.state].word)
-        : h("span", { class: "quiet" }, e.hist && e.hist.captures ? "before any capture" : "")]));
-  }
-
-  /**
    * Latest: its reference-rot kind as a pill, the subtype as quiet text under it (user,
    * 2026-12-09: one pill per kind, else crowded), and a note when it changed after it was cited.
    */
@@ -2430,8 +2413,10 @@ async function renderUrls(snap, main) {
   function row(e) {
     const isOpen = open.has(e.id);
     const tr = h("tr", { class: `ci-row${isOpen ? " ci-open" : ""}` },
-      addressCell(e), historyCell(e), citedCell(e), nowCell(e), haveCell(e.item));
-    return isOpen ? [tr, h("tr", { class: "ci-detail" }, h("td", { colspan: "5" }, detail(e)))] : [tr];
+      // No "Editor confirmed" column (user, 2026-12-09): the strip's ticks show the confirmations,
+      // "Changed since cited" under Latest the upshot, and the opened row's record the details.
+      addressCell(e), historyCell(e), nowCell(e), haveCell(e.item));
+    return isOpen ? [tr, h("tr", { class: "ci-detail" }, h("td", { colspan: "4" }, detail(e)))] : [tr];
   }
 
   /**
@@ -2529,10 +2514,9 @@ async function renderUrls(snap, main) {
       h("thead", {}, h("tr", {},
         h("th", { scope: "col" }, "Address"),
         h("th", { scope: "col", class: "url-history" }, "Link history", h("br"), axis()),
-        h("th", { scope: "col", title: "Editor's confirmations: each citation's access date, when an editor checked the page supported it, and what the archive saw there then" }, "Editor confirmed"),
         h("th", { scope: "col", title: "The archive's latest state for the address (Gone if today's link check finds it gone)" }, "Latest"),
         h("th", { scope: "col" }, "Archived?"))),
-      h("tbody", {}, hits.length ? body : h("tr", {}, h("td", { colspan: "5", class: "quiet" }, "No addresses match."))));
+      h("tbody", {}, hits.length ? body : h("tr", {}, h("td", { colspan: "4", class: "quiet" }, "No addresses match."))));
   }
 
   search.addEventListener("input", () => { view.q = search.value; syncUrl(); draw(); });

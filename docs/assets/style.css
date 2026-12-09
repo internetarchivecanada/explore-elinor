@@ -547,12 +547,6 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 .url-strip, .url-axis { display: block; overflow: visible; }
 .url-axis text { font-size: 10px; fill: var(--quiet); letter-spacing: 0; }
 .url-visit { stroke: var(--ink); stroke-width: 2; }
-.url-when { width: 9.5rem; font-size: 0.85rem; white-space: nowrap; }
-.url-then { font-weight: 600; }
-.url-then-live { color: var(--st-live); }
-.url-then-moved { color: color-mix(in srgb, var(--st-moved) 75%, var(--ink)); }
-.url-then-warn { color: color-mix(in srgb, var(--st-none) 70%, var(--ink)); }
-.url-then-gone { color: var(--st-gone); }
 .url-now { width: 9rem; }
 .url-pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; border: 2px solid var(--st-unknown); white-space: nowrap; }
 .url-pill-live { border-color: var(--st-live); }
