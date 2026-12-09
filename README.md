@@ -18,8 +18,9 @@ on archive.org that their article doesn't cite yet (for Ostrom and Westin). The 
 linking, review) happens in Zotero; this repo holds the site and the scripts that snapshot its
 data.
 
-**Status (2026-12-03):** all five pages working, under active development; URL history (Link
-History) for all 36 of the Ostrom article's native web sources.
+**Status (2026-12-09):** all six pages working, under active development; URL history (Link
+History) for all 36 of the Ostrom article's native web sources; a second way to explore, the
+citation index, grounded in the citation rather than the article.
 Part of the ReCite project: https://meta.wikimedia.org/wiki/WikiCite/ReCite, specifically these trials:
 https://meta.wikimedia.org/wiki/WikiCite/ReCite/Trials
 
@@ -32,6 +33,7 @@ on `main`. Every page shows an "Under development" ribbon.
 |---|---|---|
 | Home | `docs/index.html` | The title and the questions, then a card per article (who it's about, and a progress bar in the archived colour counted the article page's way, e.g. 56 of 60 references; uncoloured for articles without an archive pass), with a "Beyond Wikipedia" card under Ostrom's and Westin's (works found on archive.org that the scholar's article doesn't cite), and browse-by chips (search is a small field in the menu bar of every page) |
 | Article | `docs/article.html?id=ostrom` | A source-preservation check for one way in (after the "Are Her Wikipedia Sources Safe?" sketch): a subject card (who the article is about, from Wikipedia; summary text in `SUBJECTS` in app.js) over a score band with a gauge and "56 of 60 references safely archived — 4 at risk"; spotlight chips (All, Archived, At Risk, Fragile Web Links, Live Links, Dead Links; shift-click combines); one tile per reference in article order (Ostrom), or per item (others; smaller tiles past 100); on the Beyond Wikipedia pages the tiles are grouped by source type: Books, Book chapters, then Grey literature (reports, working papers, conference materials, theses; shown even when none are found yet); open issues folded away under the grid; a drawn legend; a selected tile's record box with its links at a glance (e.g. Original · DOI · Wayback · OpenAlex · medra.org) beside a small link-fan icon; and a link to the same records in Browse |
+| Citation index | `docs/citations.html` | The same data grounded in the citation instead of the article. The menu bar offers the two views as a pair, "By article" (home and article pages) and "By citation" (this page), with the current one underlined; work pages are shared, so they mark neither. Built for citations anywhere on the web, not just Wikipedia: "where it's cited" is a citing source (today three Wikipedia articles; see [Citing sources](#citing-sources-beyond-wikipedia)) and a location in it (ref, footnote…). A citation is a cited work: locations citing the same record fold into one row (×2). For a source with a ref list (Ostrom) its refs give the location numbers (55 works from 60 refs), and records tagged to it that no ref matches are listed too, as "no ref matched" (19 for Ostrom); for the others, the records tagged to the source stand in. Beyond Wikipedia finds are listed as "Not cited yet". "Do we have it?" answers: We have it; No copy yet (web sources only, since those can be saved; Lost if the link is gone too); **No** (no copy of a book, journal article or other non-web work: not ours to copy under rights, judged by item type for now, with no "Save it now"); Not checked yet (dashed: no archive pass yet); Not matched. Top: what the Archive has across all works (a stacked bar by answer, counts, copies by kind). Then chips (do we have it; where: kind of source once there's more than one, which source or archive pass, cited more than once), search and sort (gaps first, source order, most cited, most links, title), all kept in the URL; and a ledger, one row per work: do we have it (with its copies), the citation, how many links stand for it, where it's cited (kind of source, its name linked to the version read, and location numbers). A row opens in place to where it's cited (with editors' last visits), what the Archive has (with the link check and "Save it now"), and its Convergence fan |
 | Browse | `docs/browse.html` | Card catalog with search and filters (Found through, Archive copy, type, language, flags); filters live in the URL |
 | Work | `docs/work.html?key=KEY` | One record as a card: title, pills (archived or at risk, fragile web link, link works or gone, flags), an open issue with its notes folded away, and the four questions answered in one strip: where is it cited (articles linked to the exact revision, ref numbers from the same matches as the map, when editors last visited it), is it safe (copies, and the link check with its date), how many links, other versions. Then the Convergence diagram (many-to-one lines from every link that stands for the record: the cited URL (original), the only row with a background (a tint of its link colour), DOI, Archive copies, attachments), with Link History below it for native web sources (see below), and Versions (related editions and translations as cards, with type, year, language and named copy links) |
 | About | `docs/about.html` | Development warning, link to ReCite, where the data comes from |
@@ -56,6 +58,12 @@ python3 scripts/build_snapshot.py
   "Beyond Wikipedia" ways are archive-pass tags too (`ArchivePass-20261113` for Ostrom,
   `ArchivePass-Westin-20261203` for Westin); `parent` puts each card under its article's card
   on the home page.
+- <a id="citing-sources-beyond-wikipedia"></a>**Citing sources beyond Wikipedia** (citation
+  index only, so far): a way in with `"kind": "citing"` adds any web page that cites works (a
+  blog post, a syllabus, a paper). Give it `name`, `url` (a permalink or archived copy, ideally),
+  `sourceKind` (singular, lower case: `"blog post"`), optionally `locUnit` (what its numbered
+  locations are called: `"footnote"`; default `"ref"`), and `tag` and/or `refs` like an article.
+  The home page doesn't know this kind yet: it would draw it as an article card.
 - Reference order for the preservation map comes from `data/refs/<article>.tsv` (today only
   Ostrom has one). Refs are matched to records by a Zotero key in the optional `zotero_key`
   column, then ref number in attachment titles and notes, then DOI, then URL (in `doi_or_id`),

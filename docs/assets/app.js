@@ -16,6 +16,12 @@
  *             Convergence (link fan, then Link History: the cited address over time in the
  *             Wayback Machine, from data/linkhistory.json) and Versions (Related editions and
  *             translations, as cards)
+ *   citations - the citation index: the same data grounded in the citation rather than the
+ *             article. What the Archive has across all works, then one row per work (refs
+ *             citing the same work fold together; archive-pass finds nothing cites are
+ *             "Not cited yet"): do we have it (a plain "No" for works not ours to copy), its links, where it's
+ *             cited (which source on the web, and where in it: today Wikipedia articles and
+ *             their refs); a row opens to its places, copies and Convergence fan
  *   about   - the warning, the ReCite project, the data
  *
  * All text from Zotero is inserted with textContent (never innerHTML), and only http(s) links
@@ -235,7 +241,15 @@ function renderChrome(snap, page) {
   document.body.prepend(
     h("header", { class: "site-header" },
       h("a", { class: "site-name", href: "index.html" }, "Explore Elinor"),
-      h("nav", {}, search, h("a", { href: "browse.html" }, "Browse"), h("a", { href: "about.html" }, "About"))),
+      // Two equal ways to explore the same data (user's option A, 2026-12-09): from the article
+      // (home → article page) or from the citation (the index). The current view is marked,
+      // including on its deeper pages; work pages are shared by both, so they mark neither.
+      h("nav", {}, search,
+        h("span", { class: "nav-views" },
+          h("a", { href: "index.html", "aria-current": page === "home" || page === "article" ? "page" : null }, "By article"),
+          h("a", { href: "citations.html", "aria-current": page === "citations" ? "page" : null }, "By citation")),
+        h("a", { href: "browse.html", "aria-current": page === "browse" ? "page" : null }, "Browse"),
+        h("a", { href: "about.html", "aria-current": page === "about" ? "page" : null }, "About"))),
     h("div", { class: "ribbon", "aria-hidden": "true" }, h("span", {}, "Under development")),
   );
   document.body.append(
@@ -929,19 +943,23 @@ function fanLines(tones) {
  * line meets the node's middle even when the node is taller than the list.
  * @param {Object} snap - the snapshot (for the Zotero link).
  * @param {Object} item - snapshot item.
+ * @param {{compact?: boolean}} [opts] - compact: for the citation index's opened rows (many on
+ *   one page): no id or h2 (a smaller h3 instead), and Versions links to the work page.
  * @returns {HTMLElement} a <section id="convergence"> with the figure, or a short note when
  *   there are no links.
  */
-function linkFan(snap, item) {
+function linkFan(snap, item, opts = {}) {
   const links = recordLinks(item);
-  const heading = h("h2", {}, "Convergence: one work, its links");
+  const heading = opts.compact ? h("h3", {}, "Convergence") : h("h2", {}, "Convergence: one work, its links");
   const nRel = item.related.length;
-  const toVersions = nRel ? h("p", {}, h("a", { href: "#versions" }, `${nRel} version${nRel > 1 ? "s" : ""} (editions, translations) ↓`)) : null;
+  const versionsHref = opts.compact ? `work.html?key=${encodeURIComponent(item.key)}#versions` : "#versions";
+  const toVersions = nRel ? h("p", {}, h("a", { href: versionsHref }, `${nRel} version${nRel > 1 ? "s" : ""} (editions, translations) ${opts.compact ? "→" : "↓"}`)) : null;
+  const attrs = opts.compact ? { class: "ci-fan" } : { id: "convergence" };
   if (!links.length) {
-    return h("section", { id: "convergence" }, heading, h("p", { class: "quiet" }, "No URLs or attachments on this record yet."), toVersions);
+    return h("section", attrs, heading, h("p", { class: "quiet" }, "No URLs or attachments on this record yet."), toVersions);
   }
   const n = links.length;
-  return h("section", { id: "convergence" }, heading,
+  return h("section", attrs, heading,
     h("figure", { class: "fan" },
       h("ol", { class: "fan-rows" }, links.map((l) =>
         // fan-original: the cited URL is the list's only shaded row (thicker bar, tint of its tone).
@@ -1407,6 +1425,415 @@ function renderWork(snap, main) {
   );
 }
 
+// ---------------------------------------------------------------------------------------------
+// Citation index: the same data seen from the citation instead of the article
+
+/**
+ * Every work we've traced, once each: the works citing sources cite, then the works archive
+ * passes found that nothing here cites yet ("Beyond Wikipedia"). A citation is a cited work: when
+ * two locations (or two sources) cite the same Zotero record, they fold into one entry that lists
+ * all its places. A location not matched to a record is an entry of its own.
+ * Location numbers come from the source's ref list (data/refs/*.tsv, the same matches as the
+ * article page). A record tagged to a source but matched to none of its refs (19 for Ostrom:
+ * often editions or related works) gets a place with no numbers (locs []); a source with no ref
+ * list (Arendt, Westin, Sen) gives places with locs null.
+ * @param {Object} snap - the snapshot.
+ * @returns {{id: string, item: (Object|undefined), title: string, places: {source: Object, locs: (number[]|null)}[], uses: number, order: number}[]}
+ *   id: the Zotero key, or "ref:<source>:<n>" for an unmatched location; places in source order
+ *   (source: a citingSources entry, or an archive-pass one with cites false); uses: how many
+ *   times it's cited (locations, or one per citing source without numbers; 0 when not cited
+ *   yet); order: position of its first appearance, for "Source order".
+ */
+function citationIndex(snap) {
+  const items = byKey(snap);
+  const entries = new Map();
+  let order = 0;
+  const entry = (id, item, title) => {
+    if (!entries.has(id)) entries.set(id, { id, item, title, places: [], order: order++ });
+    return entries.get(id);
+  };
+  const placeIn = (e, source) => {
+    let p = e.places.find((x) => x.source === source);
+    if (!p) { p = { source, locs: source.way.refs ? [] : null }; e.places.push(p); }
+    return p;
+  };
+  for (const source of citingSources(snap)) {
+    const way = source.way;
+    for (const r of way.refs || []) {
+      const item = r.item ? items.get(r.item) : undefined;
+      const e = item ? entry(item.key, item, item.title) : entry(`ref:${way.id}:${r.n}`, undefined, r.title);
+      placeIn(e, source).locs.push(r.n);
+    }
+    // Records tagged to the source: all of them when it has no ref list; otherwise the ones no
+    // ref matched, which stay in (user, 2026-12-09) with "no ref matched".
+    for (const item of snap.items) if (item.ways.includes(way.id)) placeIn(entry(item.key, item, item.title), source);
+  }
+  // Archive-pass finds that nothing here cites (user, 2026-12-09: they belong in the index).
+  // A find that is also cited somewhere keeps only its citing places.
+  for (const source of archivePassSources(snap)) {
+    for (const item of snap.items) {
+      if (!item.ways.includes(source.id)) continue;
+      const e = entries.get(item.key);
+      if (!e || e.places.every((p) => !p.source.cites)) placeIn(entry(item.key, item, item.title), source);
+    }
+  }
+  return [...entries.values()].map((e) => ({
+    ...e, uses: e.places.filter((p) => p.source.cites).reduce((n, p) => n + (p.locs && p.locs.length ? p.locs.length : 1), 0),
+  }));
+}
+
+/**
+ * The "Beyond Wikipedia" ways as places for the citation index: works an archive pass found on
+ * archive.org that nothing here cites yet. Same shape as citingSources, with cites false.
+ * @param {Object} snap - the snapshot.
+ * @returns {Object[]}
+ */
+function archivePassSources(snap) {
+  return snap.ways.filter((w) => w.kind === "beyond").map((w) => ({
+    id: w.id, way: w, name: w.name, kind: "archive pass", tag: "Not cited yet",
+    url: `article.html?id=${encodeURIComponent(w.id)}`, internal: true, urlNote: "", unit: "", cites: false,
+  }));
+}
+
+/**
+ * The places on the web that cite works, for the citation index. Citations needn't come from
+ * Wikipedia: today every source is a Wikipedia article (a way in of kind "article"), but a way in
+ * of kind "citing" can add any other web page that cites works (a blog post, a syllabus, a
+ * paper). Such a way needs `name`, `url` (a permalink or archived copy, ideally), `sourceKind`
+ * (what it is, singular and lower case as in a sentence: "blog post", "syllabus"), optionally
+ * `locUnit` (what its numbered locations are called: "footnote", "note"; default "ref"), and a
+ * ref list like an article's.
+ * @param {Object} snap - the snapshot.
+ * @returns {{id: string, way: Object, name: string, kind: string, tag: string, url: (string|null), urlNote: string, unit: string}[]}
+ *   kind: a singular noun for sentences ("Wikipedia article", "blog post"); tag: a short label
+ *   for rows and chips ("Wikipedia", "Blog post"); url: where to read it (a Wikipedia article's
+ *   exact revision); urlNote: which version that is; unit: what one location is called.
+ */
+function citingSources(snap) {
+  return snap.ways.filter((w) => w.kind === "article" || w.kind === "citing").map((w) => {
+    const wiki = Boolean(w.wikiTitle);
+    return {
+      id: w.id,
+      way: w,
+      name: w.name,
+      kind: w.sourceKind || (wiki ? "Wikipedia article" : "web page"),
+      tag: capitalize(w.sourceKind || (wiki ? "Wikipedia" : "Web page")),
+      url: revisionUrl(w) || (safeHref(w.url) && /^https?:/i.test(w.url) ? w.url : null),
+      urlNote: w.revisionDate ? `${w.revisionNote || "the revision"} (${w.revisionDate})` : "",
+      unit: w.locUnit || "ref",
+      cites: true,
+    };
+  });
+}
+
+/** "blog post" → "Blog post", for chips and labels; other letters are left alone. */
+function capitalize(s) {
+  return s ? s[0].toUpperCase() + s.slice(1) : s;
+}
+
+/**
+ * The index's answer to "do we have it?". The article explorer's states (stateOf), plus one:
+ * "restricted", a work with no Archive copy that isn't a web source (a book, a journal
+ * article…): we aren't legally permitted to copy it, so "No copy yet" would promise a copy that
+ * can't come (user, 2026-12-09). Judged by item type for now (WEB_TYPES), not by its rights.
+ * "No copy yet" and "Lost" are left for web sources, which can be saved.
+ * @param {Object|undefined} item - snapshot item, or undefined for an unmatched location.
+ * @returns {string} a key of HAVE.
+ */
+function indexState(item) {
+  const s = stateOf(item);
+  if ((s === "atrisk" || s === "lost") && !WEB_TYPES.has(item.type)) return "restricted";
+  return s;
+}
+
+/**
+ * Each indexState: a symbol and words for the counts (so colour is never the only signal), the
+ * row's pill, the chip label, and its meaning for the pill's tooltip. In display order.
+ */
+const HAVE = {
+  archived: { symbol: "●", count: "we have", pill: "We have it", chip: "We have it", meaning: STATE_MEANINGS.archived },
+  atrisk: { symbol: "◌", count: "no copy yet", pill: "No copy yet", chip: "No copy yet",
+    meaning: "A web source with no Archive copy yet; the original still works, or we couldn't tell. It can be saved." },
+  lost: { symbol: "✕", count: "lost", pill: "Lost", chip: "Lost", meaning: STATE_MEANINGS.lost },
+  // The pill says just "No" (user's wording, 2026-12-09); the chip and tooltip say why.
+  restricted: { symbol: "⊘", count: "no (rights)", pill: "No", chip: "No (rights)",
+    meaning: "No Archive copy, and as a book, article or other work under rights it isn't ours to copy (judged by its type)" },
+  unchecked: { symbol: "–", count: "not checked yet", pill: "Not checked yet", chip: "Not checked yet",
+    meaning: "No archive pass has looked for a copy yet" },
+  unmatched: { symbol: "?", count: "not matched", pill: "Not matched", chip: "Not matched to a record", meaning: STATE_MEANINGS.unmatched },
+};
+
+/**
+ * Where one citation sits, as page content: per source, a tag for what kind of source it is
+ * ("Wikipedia", or "Not cited yet" for an archive-pass find), its name linked to the exact
+ * version read, and its location numbers ("refs 6, 37"), or why there are none.
+ * @param {Object} e - a citationIndex entry.
+ * @param {boolean} [long] - spell out the no-numbers cases (opened row) rather than keep them short.
+ * @returns {Node[]}
+ */
+function placesLine(e, long = false) {
+  return e.places.map((p, i) => {
+    const s = p.source;
+    const locs = !s.cites
+      ? (long ? " (found on archive.org by an archive pass)" : "")
+      : p.locs === null
+        ? (long ? ` (${s.unit} numbers not mapped yet)` : "")
+        : p.locs.length
+          ? `: ${s.unit}${p.locs.length > 1 ? "s" : ""} ${p.locs.join(", ")}`
+          : long ? ` (tagged to it in Zotero, but no ${s.unit} matched yet)` : `: no ${s.unit} matched`;
+    const link = !s.url ? s.name
+      : s.internal ? h("a", { href: s.url }, s.name)
+        : h("a", { href: s.url, target: "_blank", rel: "noopener", title: [s.name, s.urlNote].filter(Boolean).join(", ") }, s.name);
+    return h("span", { class: "ci-place" }, i ? h("br") : null,
+      h("span", { class: `ci-tag${s.cites ? "" : " ci-tag-uncited"}` }, s.tag), " ", link, locs);
+  });
+}
+
+/**
+ * The citation index page (citations.html): the same data as the article explorer, grounded
+ * in the citation. Top: what the Archive has across all the citations (a stacked bar and counts,
+ * and copies by kind). Then a ledger, one row per citation: do we have it (and which copies),
+ * the citation, its convergence (number of links), and where it's cited (which source on the
+ * web, and where in it: today Wikipedia articles and their refs; see citingSources).
+ * A row opens in place: its places with editors' last-visit dates, its copies and link check,
+ * and the Convergence fan. Filters and sort live in the URL (?have=&kind=&in=&many=1&q=&sort=).
+ * @param {Object} snap - the snapshot.
+ * @param {HTMLElement} main - the page's <main>.
+ */
+function renderCitations(snap, main) {
+  const all = citationIndex(snap);
+  // Only the places with something here (Sen has no records yet); citing sources first, then
+  // the archive passes' not-cited-yet finds.
+  const used = (s) => all.some((e) => e.places.some((p) => p.source.id === s.id));
+  const sources = citingSources(snap).filter(used);
+  const passes0 = archivePassSources(snap).filter(used);
+  const sourceKinds = [...new Set(sources.map((s) => s.kind))];
+  const stateOfEntry = (e) => indexState(e.item);
+  const params = new URLSearchParams(location.search);
+  const view = {
+    have: params.get("have") || "",
+    kind: params.get("kind") || "",
+    in: params.get("in") || "",
+    many: params.get("many") === "1",
+    q: params.get("q") || "",
+    sort: params.get("sort") || "gaps",
+  };
+  const open = new Set();
+
+  // --- The holdings picture: what the Archive has, across every citation.
+  const count = (s) => all.filter((e) => stateOfEntry(e) === s).length;
+  const order = Object.keys(HAVE);
+  const counts = Object.fromEntries(order.map((s) => [s, count(s)]));
+  const cited = all.filter((e) => e.uses > 0);
+  const nLocs = all.reduce((n, e) => n + e.places.reduce((m, p) => m + (p.locs ? p.locs.length : 0), 0), 0);
+  // "3 Wikipedia articles", "2 Wikipedia articles and 1 Blog post": the sources by kind.
+  const sourcesByKind = sourceKinds.map((k) => {
+    const n = sources.filter((s) => s.kind === k).length;
+    return `${n} ${k}${n > 1 ? "s" : ""}`;
+  }).join(" and ");
+  const repeated = all.filter((e) => e.uses > 1).length;
+  const kinds = {};
+  for (const e of all) {
+    if (!e.item) continue;
+    for (const k of new Set(e.item.copies.map((c) => c.kind))) kinds[k] = (kinds[k] || 0) + 1;
+  }
+  // The stacked bar: one segment per state, widths set through the CSSOM (the CSP blocks style="").
+  const stack = h("div", { class: "ci-stack", role: "img",
+    "aria-label": order.filter((s) => counts[s]).map((s) => `${counts[s]} ${HAVE[s].count}`).join(", ") },
+  order.filter((s) => counts[s]).map((s) => {
+    const seg = h("span", { class: `ci-seg ci-seg-${s}`, title: `${HAVE[s].chip}: ${counts[s]}` });
+    seg.style.flexGrow = String(counts[s]);
+    return seg;
+  }));
+  const summary = h("section", { class: "card v2-hero ci-summary" },
+    h("div", { class: "v2-subject" },
+      h("p", { class: "ci-headline" },
+        h("strong", {}, `We have ${counts.archived} of ${all.length}`), " works on the Archive"),
+      stack,
+      h("p", { class: "ci-counts" }, order.filter((s) => counts[s]).map((s) =>
+        h("span", { class: `ci-count ci-count-${s}`, title: HAVE[s].meaning }, `${HAVE[s].symbol} ${counts[s]} ${HAVE[s].count}`))),
+      h("p", { class: "quiet" },
+        `${cited.length} works cited ${cited.reduce((n, e) => n + e.uses, 0)} times in ${sourcesByKind}`,
+        nLocs ? ` (${nLocs} numbered locations so far)` : "", `; ${repeated} cited more than once`,
+        all.length > cited.length ? `; ${all.length - cited.length} found on archive.org and not cited yet.` : ".",
+        Object.keys(kinds).length
+          ? [h("br"), "Copies by kind: ", Object.entries(kinds).sort((a, b) => b[1] - a[1])
+            .map(([k, n]) => `${(LINK_KINDS[k] || { short: k }).short || k} ${n}`).join(" · "),
+          " (a work can have more than one)."]
+          : null)));
+
+  // --- Filters.
+  const chipsHave = h("div", { class: "v2-chips", role: "group", "aria-label": "Do we have it?" });
+  const chipsIn = h("div", { class: "v2-chips", role: "group", "aria-label": "Cited in" });
+  const search = h("input", { id: "ci-q", type: "search", value: view.q, placeholder: "Search citations: title, author, year" });
+  const sort = h("select", { id: "ci-sort" },
+    [["gaps", "Gaps first"], ["source", "Source order"], ["most", "Most cited"], ["links", "Most links"], ["title", "Title"]]
+      .map(([v, label]) => h("option", { value: v, selected: view.sort === v }, label)));
+  const status = h("p", { class: "quiet ci-status", "aria-live": "polite" });
+  const table = h("table", { class: "ci-table" });
+
+  /** Does an entry pass the filters, skipping one (so a chip's count reflects the others)? */
+  function passes(e, skip) {
+    if (skip !== "have" && view.have && (view.have === "gap" ? !["atrisk", "lost"].includes(stateOfEntry(e)) : stateOfEntry(e) !== view.have)) return false;
+    if (skip !== "kind" && view.kind && !e.places.some((p) => p.source.kind === view.kind)) return false;
+    if (skip !== "in" && view.in && !e.places.some((p) => p.source.id === view.in)) return false;
+    if (skip !== "many" && view.many && e.uses < 2) return false;
+    const q = view.q.trim().toLowerCase();
+    if (q && ![e.title, e.item && e.item.creators, e.item && e.item.year].filter(Boolean).join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  }
+
+  /** Keep the view in the address bar, so it can be shared. */
+  function syncUrl() {
+    const p = new URLSearchParams();
+    if (view.have) p.set("have", view.have);
+    if (view.kind) p.set("kind", view.kind);
+    if (view.in) p.set("in", view.in);
+    if (view.many) p.set("many", "1");
+    if (view.q) p.set("q", view.q);
+    if (view.sort !== "gaps") p.set("sort", view.sort);
+    history.replaceState(null, "", `${location.pathname}${p.toString() ? `?${p}` : ""}`);
+  }
+
+  /** A filter chip: pressed when its value is chosen; pressing a pressed chip clears it. */
+  const chip = (label, n, pressed, cls, onpress) => h("button", {
+    type: "button", class: `v2-chip ${cls || ""}`, "aria-pressed": pressed ? "true" : "false",
+    onclick: () => { onpress(); syncUrl(); draw(); },
+  }, `${label} (${n})`);
+
+  // Gaps first: the ones to act on (lost, then no copy, then unmatched refs), then the ones we
+  // can't copy, then what we have, then the not-checked-yet records last (hundreds of them would
+  // otherwise bury what we have).
+  const RANK = { lost: 0, atrisk: 1, unmatched: 2, restricted: 3, archived: 4, unchecked: 5 };
+  const SORTS = {
+    gaps: (a, b) => RANK[stateOfEntry(a)] - RANK[stateOfEntry(b)] || a.order - b.order,
+    source: (a, b) => a.order - b.order,
+    most: (a, b) => b.uses - a.uses || a.order - b.order,
+    links: (a, b) => (b.item ? recordLinks(b.item).length : 0) - (a.item ? recordLinks(a.item).length : 0) || a.order - b.order,
+    title: (a, b) => a.title.localeCompare(b.title),
+  };
+
+  /**
+   * One citation's row: do we have it, the citation, its links, where it's cited. The title
+   * button opens the row in place (its detail row follows it).
+   */
+  function row(e) {
+    const item = e.item;
+    const state = stateOfEntry(e);
+    const links = item ? recordLinks(item) : [];
+    const isOpen = open.has(e.id);
+    const toggle = () => { isOpen ? open.delete(e.id) : open.add(e.id); draw(); };
+    // From item.copies, not recordLinks: a cited URL that is itself on the Archive is a copy too,
+    // but recordLinks lists it as the original.
+    const copies = item ? item.copies.map((c) => ({ url: c.url, short: (LINK_KINDS[c.kind] || {}).short || "Archive copy" })) : [];
+    const tr = h("tr", { class: `ci-row${isOpen ? " ci-open" : ""}` },
+      h("td", { class: "ci-have" }, h("span", { class: `v2-pill v2-pill-${state}`, title: HAVE[state].meaning }, HAVE[state].pill),
+        copies.length ? h("ul", { class: "link-chips" }, copies.map((l) => h("li", { class: "fan-copy", title: l.url },
+          l.short, waybackDate(l.url) ? h("span", { class: "quiet" }, ` ${waybackDate(l.url).slice(0, 4)}`) : null))) : null),
+      h("td", { class: "ci-cite" },
+        h("button", { type: "button", class: "ci-toggle", "aria-expanded": isOpen ? "true" : "false", onclick: toggle },
+          h("span", { class: "ci-caret", "aria-hidden": "true" }, isOpen ? "▾" : "▸"), e.title),
+        item ? h("p", { class: "quiet" }, [TYPE_LABELS[item.type] || item.type, item.year, item.creators].filter(Boolean).join(" · "),
+          WEB_TYPES.has(item.type) ? " · ⏳ web" : "") : h("p", { class: "quiet" }, "Not matched to a record yet")),
+      h("td", { class: "ci-links" }, item && links.length
+        ? h("span", { class: "ci-fan-count", title: links.map((l) => l.short).join(" · ") }, fanIcon(links.map((l) => l.tone)), ` ${links.length}`)
+        : h("span", { class: "quiet" }, "—")),
+      h("td", { class: "ci-where" }, placesLine(e), e.uses > 1 ? h("span", { class: "ci-uses", title: `Cited ${e.uses} times` }, `×${e.uses}`) : null));
+    return isOpen ? [tr, h("tr", { class: "ci-detail" }, h("td", { colspan: "4" }, detail(e)))] : [tr];
+  }
+
+  /** An opened row: where it's cited (with editors' visits), what the Archive has, the Convergence fan. */
+  function detail(e) {
+    const item = e.item;
+    if (!item) {
+      return h("div", { class: "ci-detail-body" },
+        h("div", {}, h("h3", {}, "Where it's cited"), h("p", {}, placesLine(e, true)),
+          h("p", {}, "This reference isn't matched to a record in the collection yet. ",
+            h("a", { href: `browse.html?q=${encodeURIComponent(e.title)}` }, "Search the collection for it →"))));
+    }
+    const visits = [...new Set(item.accessed.map((a) => a.date))];
+    const state = stateOfEntry(e);
+    // No "Save it now" for a work we can't copy: it would only capture a paywall or a catalog page.
+    const canSave = !item.copies.length && state !== "restricted" && /^https?:\/\//.test(item.url);
+    return h("div", { class: "ci-detail-body" },
+      h("div", {},
+        h("h3", {}, e.uses ? "Where it's cited" : "Where it was found"),
+        h("p", {}, placesLine(e, true)),
+        visits.length ? h("p", { class: "quiet" }, `Editors last visited it ${visits.join(", ")}`) : null,
+        h("h3", {}, "What the Archive has"),
+        h("p", {}, item.copies.length
+          ? `${item.copies.length} Archive cop${item.copies.length === 1 ? "y" : "ies"}`
+          : state === "restricted" ? `No Archive copy: a ${(TYPE_LABELS[item.type] || "work").toLowerCase()} under rights isn't ours to copy.`
+            : item.archiveChecked ? "No Archive copy yet" : "Not checked yet"),
+        h("p", { class: "quiet" }, linkLine(item, snap.linksCheckedOn) || "No original link"),
+        canSave ? h("p", { class: "v2-save" }, extLink(`https://web.archive.org/save/${item.url}`, "Save it now")) : null,
+        hasIssue(item) ? h("p", {}, h("span", { class: "v2-issue-dot static", "aria-hidden": "true" }), "We're still checking this one.") : null,
+        h("p", { class: "card-links" },
+          h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, "See everything about this work →"),
+          extLink(ZOTERO_ITEM(snap, item.key), "Zotero record"))),
+      linkFan(snap, item, { compact: true }));
+  }
+
+  /** Redraw the chips (with counts under the other filters), the status line and the ledger. */
+  function draw() {
+    const nHave = (fn) => all.filter((e) => passes(e, "have") && fn(stateOfEntry(e))).length;
+    fill(chipsHave,
+      chip("All", nHave(() => true), !view.have, "", () => { view.have = ""; }),
+      ["archived", "gap", "lost", "restricted", "unchecked", "unmatched"].map((s) => {
+        const n = nHave((st) => (s === "gap" ? st === "atrisk" || st === "lost" : st === s));
+        if (!n && view.have !== s) return null;
+        // "gap": web sources we could still save (no copy yet, including lost ones).
+        const label = s === "gap" ? "No copy yet" : HAVE[s].chip;
+        const cls = { archived: "v2-chip-archived", gap: "v2-chip-atrisk", lost: "v2-chip-dead", restricted: "ci-chip-restricted", unchecked: "ci-chip-unchecked" }[s];
+        return chip(label, n, view.have === s, cls, () => { view.have = view.have === s ? "" : s; });
+      }));
+    // Kinds of source ("Wikipedia articles", "Blog posts"): offered only once there's more than one.
+    const nKind = (k) => all.filter((e) => passes(e, "kind") && e.places.some((p) => p.source.kind === k)).length;
+    const nIn = (id) => all.filter((e) => passes(e, "in") && (!id || e.places.some((p) => p.source.id === id))).length;
+    fill(chipsIn,
+      h("span", { class: "ci-chips-label" }, "Where"),
+      sourceKinds.length > 1
+        ? sourceKinds.map((k) => chip(`${capitalize(k)}s`, nKind(k), view.kind === k, "", () => { view.kind = view.kind === k ? "" : k; }))
+        : null,
+      chip("Everywhere", nIn(""), !view.in, "", () => { view.in = ""; }),
+      // Citing sources by tag and name; archive passes by name alone ("Beyond Wikipedia: Ostrom").
+      [...sources, ...passes0].map((s) => (nIn(s.id) || view.in === s.id
+        ? chip(s.cites ? `${s.tag}: ${s.name}` : s.name, nIn(s.id), view.in === s.id, s.cites ? "" : "ci-chip-uncited",
+          () => { view.in = view.in === s.id ? "" : s.id; }) : null)),
+      chip("Cited more than once", all.filter((e) => passes(e, "many") && e.uses > 1).length, view.many, "",
+        () => { view.many = !view.many; }));
+
+    const hits = all.filter((e) => passes(e)).sort(SORTS[view.sort] || SORTS.gaps);
+    status.textContent = `Showing ${hits.length} of ${all.length} works`;
+    fill(table,
+      h("thead", {}, h("tr", {},
+        h("th", { scope: "col" }, "Do we have it?"), h("th", { scope: "col" }, "Citation"),
+        h("th", { scope: "col", title: "How many links stand for this one work" }, "Links"), h("th", { scope: "col" }, "Where it's cited"))),
+      h("tbody", {}, hits.length ? hits.flatMap(row) : h("tr", {}, h("td", { colspan: "4", class: "quiet" }, "No citations match."))));
+  }
+
+  search.addEventListener("input", () => { view.q = search.value; syncUrl(); draw(); });
+  sort.addEventListener("change", () => { view.sort = sort.value; syncUrl(); draw(); });
+  fill(main,
+    h("p", { class: "v2-kicker" }, "A citation index"),
+    h("h1", { class: "v2-serif h2-title" }, "What the Archive has, citation by citation"),
+    // Worded for citations anywhere on the web, not just Wikipedia (user, 2026-12-09): today's
+    // sources are Wikipedia articles, and the page says so without being built around them.
+    h("p", { class: "h2-lead" }, "Every work we've traced, once each: do we have it, how many links lead to it, and where it's cited."),
+    h("p", { class: "quiet" }, `So far the citing sources are ${sourcesByKind}`,
+      passes0.length ? ", plus works found on archive.org that nothing here cites yet. " : ". ",
+      "Prefer to start from a Wikipedia article? ", h("a", { href: "index.html" }, "Go to the article explorer →")),
+    summary,
+    h("div", { class: "ci-controls" },
+      chipsHave, chipsIn,
+      h("div", { class: "ci-search" },
+        h("label", { for: "ci-q", class: "visually-hidden" }, "Search citations"), search,
+        h("label", { for: "ci-sort" }, "Sort "), sort)),
+    status,
+    h("div", { class: "ci-scroll" }, table));
+  draw();
+}
+
 /** About: fill in the snapshot details; the rest of the page is static HTML. */
 function renderAbout(snap) {
   const slot = document.getElementById("snapshot-facts");
@@ -1420,7 +1847,7 @@ async function start() {
     const snap = await loadSnapshot();
     const page = document.body.dataset.page;
     renderChrome(snap, page);
-    ({ home: renderHome, article: renderArticle, browse: renderBrowse, work: renderWork, about: renderAbout })[page](snap, main);
+    ({ home: renderHome, article: renderArticle, browse: renderBrowse, work: renderWork, citations: renderCitations, about: renderAbout })[page](snap, main);
   } catch (err) {
     main.append(h("p", { class: "error" }, `Couldn't load the data snapshot (${err.message}).`));
   }

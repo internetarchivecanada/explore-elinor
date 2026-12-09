@@ -437,3 +437,69 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 .w2-versions { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .w2-version { border-radius: 12px; }
 .w2-version p { margin: 0.3em 0 0; }
+
+/* Citation index (citations.html, renderCitations): the same data grounded in the citation. A
+   holdings card (stacked bar by state), filter chips, then a ledger table, one row per cited
+   work, that opens in place. ("ci-" = citation index.) */
+/* The two views ("By article", "By citation") as a pair, set off from Browse and About by a
+   divider; the current one is underlined in the accent colour. */
+.nav-views { display: inline-flex; align-items: center; padding-right: 20px; border-right: 1px solid var(--line); }
+.site-header nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+.nav-views a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.ci-summary { margin: 16px 0 20px; }
+.ci-headline { font-size: 1.35rem; margin: 0 0 8px !important; }
+.ci-stack { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--soft); gap: 2px; }
+.ci-seg { display: block; min-width: 4px; }
+/* Same fills as the article page's tiles, so the two explorers read alike. */
+.ci-seg-archived { background: var(--st-archived); }
+.ci-seg-atrisk { background: repeating-linear-gradient(135deg, var(--st-none) 0 4px, color-mix(in srgb, var(--st-none) 45%, var(--bg)) 4px 8px); }
+.ci-seg-lost { background: repeating-linear-gradient(135deg, var(--st-gone) 0 4px, color-mix(in srgb, var(--st-gone) 45%, var(--bg)) 4px 8px); }
+.ci-seg-unchecked, .ci-seg-unmatched { background: repeating-linear-gradient(45deg, var(--line) 0 4px, var(--bg) 4px 8px); }
+/* "No" (rights): a settled answer, not a gap to fill, so solid and neutral rather than amber. */
+.ci-seg-restricted { background: var(--quiet); }
+.v2-pill-restricted { border-color: var(--quiet); background: var(--soft); font-weight: 600; }
+.v2-pill-restricted::before { content: "⊘ "; color: var(--quiet); }
+/* Not checked yet: nobody has looked, so a dashed outline with nothing in it. */
+.v2-pill-unchecked, .v2-pill-unmatched { border-style: dashed; border-color: var(--quiet); color: var(--quiet); }
+.ci-chip-restricted { border-color: var(--quiet); background: var(--soft); }
+.ci-chip-unchecked, .ci-chip-uncited { border-style: dashed; border-color: var(--quiet); }
+.ci-count-restricted { color: var(--quiet); font-weight: 600; }
+.ci-counts { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.9rem; }
+.ci-count-archived { color: color-mix(in srgb, var(--st-archived) 80%, var(--ink)); font-weight: 600; }
+.ci-count-atrisk { color: color-mix(in srgb, var(--st-none) 70%, var(--ink)); font-weight: 600; }
+.ci-count-lost { color: color-mix(in srgb, var(--st-gone) 80%, var(--ink)); font-weight: 600; }
+.ci-controls .v2-chips { margin-bottom: 8px; align-items: center; }
+.ci-chips-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--quiet); margin-right: 2px; }
+/* What kind of source cites it ("Wikipedia", later "Blog post"…): a small grey label before its name. */
+.ci-tag { display: inline-block; font-size: 0.7rem; padding: 0 6px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line); color: var(--quiet); }
+.ci-open .ci-tag, .ci-detail .ci-tag { background: var(--bg); }
+.ci-tag-uncited { border-style: dashed; background: var(--bg); }
+.ci-search { display: flex; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.ci-search input { flex: 1; font: inherit; padding: 7px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); }
+.ci-search select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); }
+.ci-status { font-size: 0.85rem; margin: 6px 0; }
+.ci-scroll { overflow-x: auto; }
+.ci-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.ci-table th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--quiet);
+  font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.ci-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ci-row:hover > td { background: var(--soft); }
+.ci-open > td { background: var(--soft); border-bottom: 0; }
+.ci-have { width: 11rem; }
+.ci-have .link-chips { margin: 6px 0 0; }
+.ci-cite p { margin: 2px 0 0 1.2em; font-size: 0.82rem; }
+.ci-toggle { font: inherit; font-weight: 600; text-align: left; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.ci-toggle:hover { color: var(--accent); }
+.ci-caret { display: inline-block; width: 1.2em; color: var(--quiet); }
+.ci-links { width: 4.5rem; white-space: nowrap; }
+.ci-fan-count { display: inline-flex; align-items: center; gap: 2px; }
+.ci-where { width: 13rem; }
+.ci-uses { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  background: var(--ink); color: var(--bg); }
+.ci-detail > td { background: var(--soft); padding: 4px 14px 16px 2.2em; }
+.ci-detail-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 24px; }
+.ci-detail-body h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--quiet); margin: 12px 0 4px; }
+.ci-detail-body p { margin: 0.3em 0; }
+.ci-detail-body .card-links a { margin-right: 14px; }
+.ci-fan .fan { margin: 4px 0 0; }
+@media (max-width: 760px) { .ci-detail-body { grid-template-columns: 1fr; } }
