@@ -23,6 +23,9 @@
  *             "Not cited yet"): do we have it (a plain "No" for works not ours to copy), its links, where it's
  *             cited (which source on the web, and where in it: today Wikipedia articles and
  *             their refs); a row opens to its places, copies and Convergence fan
+ *   urls    - By URL: every cited web address on one shared timeline (its Link History), with
+ *             editors' visits marked, so it shows when a citation stopped holding: what the
+ *             archive saw when it was cited, what it is now, and whether we have the work
  *   about   - the warning, the ReCite project, the data
  *
  * All text from Zotero is inserted with textContent (never innerHTML), and only http(s) links
@@ -247,7 +250,9 @@ function renderChrome(snap, page) {
       h("nav", {}, search,
         h("span", { class: "nav-views" },
           h("a", { href: "index.html", "aria-current": page === "home" || page === "article" ? "page" : null }, "By article"),
-          h("a", { href: "citations.html", "aria-current": page === "citations" ? "page" : null }, "By citation")),
+          h("a", { href: "citations.html", "aria-current": page === "citations" ? "page" : null }, "By citation"),
+          // A third view (user, 2026-12-09): the cited address over time (Link History).
+          h("a", { href: "urls.html", "aria-current": page === "urls" ? "page" : null }, "By URL")),
         h("a", { href: "browse.html", "aria-current": page === "browse" ? "page" : null }, "Browse"),
         h("a", { href: "about.html", "aria-current": page === "about" ? "page" : null }, "About"))),
     h("div", { class: "ribbon", "aria-hidden": "true" }, h("span", {}, "Under development")),
@@ -1233,7 +1238,7 @@ function historyTimeline(hist, item, today) {
  * records the history doesn't cover (not a native web source, or not run yet).
  * @param {Object} snap - the snapshot (for the link-check date).
  * @param {Object} item - snapshot item.
- * @returns {HTMLElement} a <div id="link-history">, empty until the data arrives.
+ * @returns {HTMLElement} a <div id="link-history"> (By URL links here), empty until the data arrives.
  */
 function linkHistory(snap, item) {
   const box = h("div", { id: "link-history", class: "link-history" });
@@ -1952,7 +1957,7 @@ function renderCitations(snap, main) {
     const hits = all.filter((e) => passes(e));
     status.textContent = `Showing ${hits.length} of ${all.length} works`;
     // One continuous list either way: reference order has no header rows (user, 2026-12-09).
-    const body = (view.sort === "ref" || !SORTS[view.sort] ? referenceOrder(hits) : [...hits].sort(SORTS[view.sort])).flatMap(row);
+    const body = (view.sort === "ref" || !SORTS[view.sort] ? referenceOrder(snap, hits) : [...hits].sort(SORTS[view.sort])).flatMap(row);
     fill(table,
       h("thead", {}, h("tr", {},
         h("th", { scope: "col" }, "Archived?"),
@@ -1960,26 +1965,6 @@ function renderCitations(snap, main) {
         h("th", { scope: "col", title: "How many links stand for this one work" }, "Links"), h("th", { scope: "col" }, "Where it's cited"),
         h("th", { scope: "col", class: "ci-flagcol", title: "Flagged by the team: an open issue or something still to add" }, "Issue"))),
       h("tbody", {}, hits.length ? body : h("tr", {}, h("td", { colspan: "5", class: "quiet" }, "No citations match."))));
-  }
-
-  /**
-   * "Article references" order, what a visitor sees on landing (user, 2026-12-09): one continuous list,
-   * grouped by where each work was first found, with no headers. A source with a ref list
-   * (Ostrom) comes first in its own order, refs 1–60 as in the article (a work cited twice sits
-   * at its first ref); then the records tagged to it that no ref matched; then each source
-   * without a ref list (Arendt, Westin); then the archive passes' not-cited-yet finds. Each group
-   * after a ref list is in bibliographic order. A work appears once, in the group of its first place.
-   * @param {Object[]} hits - the citationIndex entries that pass the filters.
-   * @returns {Object[]} the same entries, in reference order.
-   */
-  function referenceOrder(hits) {
-    // By id: citationIndex builds its own source objects, so they aren't these ones.
-    const sourceRank = (s) => [...sources, ...passes0].findIndex((x) => x.id === s.id);
-    // Within a source: its numbered refs (0) before its tagged-only records (1).
-    const group = (e) => sourceRank(e.places[0].source) * 2 + (e.places[0].locs && !e.places[0].locs.length ? 1 : 0);
-    const firstRef = (e) => (e.places[0].locs && e.places[0].locs.length ? Math.min(...e.places[0].locs) : null);
-    return [...hits].sort((a, b) => group(a) - group(b)
-      || (firstRef(a) !== null && firstRef(b) !== null ? firstRef(a) - firstRef(b) : SORTS.record(a, b)));
   }
 
   search.addEventListener("input", () => { view.q = search.value; syncUrl(); draw(); });
@@ -2005,10 +1990,601 @@ function renderCitations(snap, main) {
   draw();
 }
 
-/** About: fill in the snapshot details; the rest of the page is static HTML. */
-function renderAbout(snap) {
+/**
+ * "Article references" order, what a visitor sees on landing in the citation index and By URL
+ * (user, 2026-12-09): one continuous list, grouped by where each work was first found, with no
+ * headers. A source with a ref list (Ostrom) comes first in its own order, refs 1–60 as in the
+ * article (a work cited twice sits at its first ref); then the records tagged to it that no ref
+ * matched; then each source without a ref list (Arendt, Westin); then the archive passes'
+ * not-cited-yet finds. Each group after a ref list is in bibliographic order. A work appears
+ * once, in the group of its first place.
+ * @param {Object} snap - the snapshot.
+ * @param {Object[]} hits - citationIndex entries.
+ * @returns {Object[]} the same entries, in reference order (a new array).
+ */
+function referenceOrder(snap, hits) {
+  // By id: citationIndex builds its own source objects.
+  const all = [...citingSources(snap), ...archivePassSources(snap)];
+  const sourceRank = (s) => all.findIndex((x) => x.id === s.id);
+  // Within a source: its numbered refs (0) before its tagged-only records (1). An entry with no
+  // places (a By URL test case) goes after every source.
+  const group = (e) => (e.places.length ? sourceRank(e.places[0].source) * 2 + (e.places[0].locs && !e.places[0].locs.length ? 1 : 0) : all.length * 2);
+  const firstRef = (e) => (e.places.length && e.places[0].locs && e.places[0].locs.length ? Math.min(...e.places[0].locs) : null);
+  const bib = (a, b) => (bibKey(a) < bibKey(b) ? -1 : bibKey(a) > bibKey(b) ? 1 : 0);
+  return [...hits].sort((a, b) => group(a) - group(b)
+    || (firstRef(a) !== null && firstRef(b) !== null ? firstRef(a) - firstRef(b) : bib(a, b)));
+}
+
+// ---------------------------------------------------------------------------------------------
+// By URL: the cited addresses and their Link History. For a web source, and grey literature
+// above all, a citation may only hold for a while: the address worked when an editor cited it,
+// then moved, lapsed or broke. This view puts every cited address on one shared timeline.
+
+/**
+ * What became of a cited address, in the terms of reference rot (Klein, Van de Sompel et al.,
+ * 2014–16; user's choice, 2026-12-09): link rot (the address no longer leads to the resource)
+ * and content drift (it works, but serves something else), with "Moved" as a middle ground
+ * (most redirects are a site reorganizing, not rot). One pill per kind; the subtype (soft 404,
+ * parked…) is quiet text under the pill rather than a pill of its own, to keep the list calm.
+ * Each has a word, so colour is never the only signal; tone is a .lh-* tone in style.css.
+ * In display order. Wikipedia's citation templates say the same with url-status: live, dead
+ * (link rot), usurped (a takeover, a kind of content drift not detected yet).
+ */
+const URL_FATES = {
+  live: { label: "Intact", tone: "live", meaning: "The archive last saw the page served at this address, and today's check didn't find it gone" },
+  moved: { label: "Moved", tone: "moved", meaning: "The address now redirects to another address: often the same work in a new place, sometimes not, so worth a check" },
+  rot: { label: "Link rot", tone: "gone",
+    meaning: "The address no longer leads to the page: not found, a server error, or a soft 404 (sent to the home page, or an error page served as OK)" },
+  drift: { label: "Content drift", tone: "warn",
+    meaning: "The address works but serves something else: so far detected only for parked domains; takeovers and changed pages aren't detected yet" },
+  none: { label: "No history", tone: "quiet", meaning: "No Link History for this address: not read yet, never captured, or its captures aren't public" },
+};
+
+/** Link History state → URL_FATES key, and the subtype shown under the pill. */
+const FATE_OF_STATE = {
+  live: { fate: "live" }, moved: { fate: "moved" },
+  home: { fate: "rot", sub: "soft 404: sent to the home page" }, dead: { fate: "rot", sub: "soft 404: error page" },
+  missing: { fate: "rot", sub: "not found" }, error: { fate: "rot", sub: "server error" },
+  parked: { fate: "drift", sub: "parked domain" },
+};
+
+/**
+ * A work's editor's confirmations: the access dates on its citations ("Retrieved 13 October
+ * 2009"), each an editor's statement that on that day the page supported the citation (user,
+ * 2026-12-09: the mark is the editor's confirmation). One per place the work is cited, since a
+ * work cited in two refs, or two articles, may have been checked on different days. Read from
+ * item.accessed (build_snapshot.accessed_dates): a date with ref numbers belongs to those refs;
+ * one without applies to every place the work is cited. Places on the same day are grouped.
+ * @param {Object} item - snapshot item.
+ * @param {Object[]} places - its citationIndex places (to name the source of a ref number).
+ * @returns {{date: string, where: string[]}[]} by date; where: "Wikipedia: Elinor Ostrom, ref 11", or the
+ *   source's name alone when there are no ref numbers (empty when nothing names it).
+ */
+function confirmations(item, places) {
+  const citing = places.filter((p) => p.source.cites);
+  const byDate = new Map();
+  for (const a of item.accessed) {
+    if (!a.date) continue;
+    const where = a.refs.length
+      ? a.refs.map((n) => {
+        const p = citing.find((x) => x.locs && x.locs.includes(n)) || (citing.length === 1 ? citing[0] : null);
+        // "Wikipedia: Elinor Ostrom": the kind of source first, so the article isn't read as the person.
+        return `${p ? `${p.source.tag}: ${p.source.name}, ` : ""}${p ? p.source.unit : "ref"} ${n}`;
+      })
+      : citing.map((p) => `${p.source.tag}: ${p.source.name}`);
+    if (!byDate.has(a.date)) byDate.set(a.date, []);
+    for (const w of where) if (!byDate.get(a.date).includes(w)) byDate.get(a.date).push(w);
+  }
+  return [...byDate].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, where]) => ({ date, where }));
+}
+
+/**
+ * Read one address's history into what the By URL view needs.
+ * @param {Object|undefined} hist - its entry in linkhistory.json, if any.
+ * @param {Object} item - snapshot item.
+ * @param {boolean} [primary] - the work's URL field (default). Editor's confirmations and
+ *   today's link check are about that address only, so the work's other addresses (DOI, Open
+ *   Library…) get neither.
+ * @param {Object[]} [places] - the work's citationIndex places (see confirmations).
+ * @returns {{fate: string, why: string, window: ({from: string, to: string, still: boolean}|null),
+ *   visits: {date: string, where: string[], state: (string|null)}[], broke: boolean, stale: boolean}}
+ *   fate: a URL_FATES key; sub: its subtype in words, for under the pill ("soft 404: error
+ *   page", "to new/address", "title changed 2019"), or ""; why: for "none", the reason in words;
+ *   window: when the archive saw it working (first to last working capture; still: working at
+ *   the last capture); visits: the editor's confirmations (see confirmations) with the state the
+ *   archive saw then (null before the first capture, or with no history); broke: confirmed while
+ *   working, not working now; stale: confirmed when it already wasn't.
+ */
+function urlStory(hist, item, primary = true, places = []) {
+  const visits = primary ? confirmations(item, places) : [];
+  if (!hist || !hist.captures || !hist.segments || !hist.segments.length) {
+    const why = !hist ? "Link History not read yet" : hist.restricted ? "Captures aren't public for this site" : "Never captured by the Wayback Machine";
+    return { fate: "none", sub: "", why, linkStatus: primary && item.link ? item.link.status : null, window: null, visits: visits.map((v) => ({ ...v, state: null })), broke: false, stale: false };
+  }
+  const segs = hist.segments;
+  const lastSeg = segs[segs.length - 1];
+  const last = lastSeg.state;
+  const byState = FATE_OF_STATE[last] || { fate: "none" };
+  // Today's link check overrides the history: the archive may not have looked lately.
+  const gone = primary && linkGone(item) && byState.fate !== "rot";
+  const fate = gone ? "rot" : byState.fate;
+  const titled = (hist.events || []).filter((ev) => ev.kind === "retitled").pop();
+  const sub = gone ? "gone at today's link check"
+    // The address itself, shortened: many moves stay on the same host, so the host alone says little.
+    : fate === "moved" && lastSeg.target ? `to ${shortUrl(lastSeg.target).replace(/^(.{38}).+$/, "$1…")}`
+      // A big title change on a page that still works: possible drift, not proof, so a note only.
+      : fate === "live" && titled ? `title changed ${titled.date.slice(0, 4)}`
+        : byState.sub || "";
+  const live = segs.filter((s) => s.state === "live");
+  const window = live.length ? { from: live[0].from, to: live[live.length - 1].to, still: last === "live" && fate === "live" } : null;
+  // A visit between two segments takes the earlier one's state: the last thing the archive saw.
+  const stateOn = (d) => (d < hist.first ? null : [...segs].reverse().find((s) => s.from <= d).state);
+  const vs = visits.map((v) => ({ ...v, state: stateOn(v.date) }));
+  return {
+    fate, sub, why: "", linkStatus: primary && item.link ? item.link.status : null, window, visits: vs,
+    broke: fate !== "live" && vs.some((v) => v.state === "live"),
+    stale: vs.some((v) => v.state && v.state !== "live"),
+  };
+}
+
+/**
+ * A row's small Link History strip on the page's shared time axis: the state band (dashed where
+ * the archive saw nothing usable, and from the last capture to today), a dark tick per editor's
+ * confirmation (one per day; a work cited in several places confirmed on different days gets
+ * several ticks), and today's link check as a diamond. Every row uses the same scale, so the strips line
+ * up down the page and a short-lived address looks short.
+ * @param {Object|undefined} hist - linkhistory.json entry.
+ * @param {Object} story - urlStory() (its linkStatus is today's link check, null when not checked).
+ * @param {function(string): number} x - date → x on the shared axis.
+ * @param {string} today - YYYY-MM-DD at the right edge.
+ * @returns {SVGSVGElement}
+ */
+function urlStrip(hist, story, x, today) {
+  const W = URL_STRIP.width;
+  const H = 24;
+  const mid = 12;
+  const parts = [];
+  if (hist && hist.segments && hist.segments.length) {
+    hist.segments.forEach((s, i) => {
+      const next = hist.segments[i + 1];
+      const sx = x(s.from);
+      const ex = Math.max(sx + 3, x(s.to));
+      parts.push(svgEl("rect", { class: `lh-band lh-${urlTone(s.state)}`, x: sx, y: mid - 4, width: ex - sx, height: 8, rx: 2 },
+        svgEl("title", {}, `${s.from} to ${s.to}: ${HISTORY_STATES[s.state].word}`)));
+      if (next && x(next.from) - ex > 3) parts.push(svgEl("line", { class: "lh-since", x1: ex + 1, x2: x(next.from) - 1, y1: mid, y2: mid }));
+    });
+    parts.push(svgEl("line", { class: "lh-since", x1: x(hist.last) + 1, x2: x(today) - 5, y1: mid, y2: mid }));
+  }
+  for (const v of story.visits) {
+    if (x(v.date) < 0) continue;
+    parts.push(svgEl("line", { class: "url-visit", x1: x(v.date), x2: x(v.date), y1: 1, y2: H - 1 },
+      svgEl("title", {}, `Editor's confirmation, ${v.date}${v.where.length ? ` (${v.where.join("; ")})` : ""}: `
+        + `the citation's access date, when an editor checked the page supported it${v.state ? `. The archive saw it ${HISTORY_STATES[v.state].word} then` : ""}.`)));
+  }
+  const status = story.linkStatus;
+  const tone = status === "gone" ? "gone" : status === "live" && story.fate === "live" ? "live" : "quiet";
+  const tx = x(today) - 5;
+  parts.push(svgEl("path", { class: `lh-today lh-${tone}`, d: `M${tx} ${mid - 5} L${tx + 5} ${mid} L${tx} ${mid + 5} L${tx - 5} ${mid} Z` },
+    svgEl("title", {}, `Today (link check): ${{ live: "answers", gone: "gone", unknown: "couldn't tell" }[status] || "not checked"}`)));
+  return svgEl("svg", { class: "url-strip", viewBox: `0 0 ${W} ${H}`, width: W, height: H, "aria-hidden": "true" }, parts);
+}
+
+/**
+ * Address roles in By URL, in the order a work's addresses are listed. Archive copies (Wayback,
+ * archive.org items, archive.today) aren't among them for now (user, 2026-12-09): they're
+ * copies, not the work's own addresses. Open Library stays: a catalog page with a life of its own.
+ */
+const URL_ROLES = ["Cited URL", "DOI", "Open Library", "WorldCat", "Amazon", "OpenAlex", "Wikidata", "Other link"];
+
+/** Hosts of archive copies, left out of By URL's addresses (see URL_ROLES). */
+const ARCHIVE_HOSTS = /^(web\.)?archive\.org$|^archive\.(today|ph|is|li|vn|fo|md)$/;
+
+/**
+ * Every address of a work for By URL, once each, with its role: the URL field ("Cited URL"),
+ * the DOI, then its attachment links and copies, skipping archive copies.
+ * @param {Object} item - snapshot item.
+ * @returns {{url: string, role: string, primary: boolean}[]} in URL_ROLES order; primary marks
+ *   the URL field, the only address Link History and the link check read so far.
+ */
+function workAddresses(item) {
+  const seen = new Set();
+  const out = [];
+  // Same address despite spelling: scheme, "www.", "dx." on doi.org, a trailing slash, letter
+  // case, and %-encoding (a DOI's "/" is often written %2F).
+  const key = (u) => {
+    let s = u.replace(/^https?:\/\/(www\.|dx\.)?/i, "").replace(/\/$/, "").toLowerCase();
+    try { s = decodeURIComponent(s); } catch { /* malformed %: compare as written */ }
+    return s;
+  };
+  const add = (url, role, primary = false) => {
+    if (!/^https?:\/\//i.test(url || "") || ARCHIVE_HOSTS.test(siteName(url)) || seen.has(key(url))) return;
+    seen.add(key(url));
+    out.push({ url, role, primary });
+  };
+  add(item.url, "Cited URL", true);
+  if (item.doi) add(`https://doi.org/${item.doi}`, "DOI");
+  for (const l of [...item.copies, ...item.links]) {
+    const host = siteName(l.url);
+    const role = l.kind === "openlibrary" ? "Open Library" : l.kind === "openalex" ? "OpenAlex" : l.kind === "wikidata" ? "Wikidata"
+      : /(^|\.)doi\.org$/.test(host) ? "DOI" : /(^|\.)worldcat\.org$/.test(host) ? "WorldCat" : /(^|\.)amazon\.[a-z.]+$/.test(host) ? "Amazon" : "Other link";
+    add(l.url, role);
+  }
+  return out.sort((a, b) => URL_ROLES.indexOf(a.role) - URL_ROLES.indexOf(b.role));
+}
+
+/**
+ * A Link History state's tone in By URL: its reference-rot kind's (URL_FATES), so a strip's
+ * colours match the pills (a soft 404 is red here; the work page's lanes keep their own tones).
+ */
+function urlTone(state) {
+  return URL_FATES[(FATE_OF_STATE[state] || { fate: "none" }).fate].tone;
+}
+
+/** The By URL strip's size: fixed, so every row shares one scale and the header's axis lines up. */
+const URL_STRIP = { width: 260, pad: 6 };
+
+/**
+ * The By URL page (urls.html): every address of every cited work (its URL field, DOI, Open
+ * Library, WorldCat, Amazon… but not archive copies; see workAddresses), once each, and that
+ * address's own history, its digital life, whatever the work is. Top: reference rot among the
+ * addresses whose history we know, how many that is, and how many changed after an editor
+ * cited them. Then one row per address: its role, the address, the citation and kind of work
+ * behind it, a Link History strip on a shared time axis (with editors' visits marked), when it
+ * was cited and what the archive saw then, its latest state, and whether the Archive has the
+ * work. A row opens to the history as a metadata record, then the full Link History. Link
+ * History (scripts/link_history.py), editors' visits and the link check cover only the URL
+ * field so far; the rest show "No history". Filters and sort live in the URL
+ * (?fate=&when=broke|stale&q=&sort=); no filter by role (user, 2026-12-09), the row's tag says it.
+ * @param {Object} snap - the snapshot.
+ * @param {HTMLElement} main - the page's <main>.
+ */
+async function renderUrls(snap, main) {
+  const data = await loadHistory();
+  const hists = (data && data.items) || {};
+  // Every cited work with a web address, whatever its type (user, 2026-12-09): a book or a
+  // journal article has a digital life through its address too, and that's what this view shows.
+  const index = citationIndex(snap);
+  // Records tagged TEST CASE in Zotero (added to try something out, e.g. an AEID article for
+  // journal hijacking) come in even though nothing cites them, with no places; they sort last.
+  const tests = snap.items.filter((i) => i.flags.includes("Test case") && !index.some((e) => e.id === i.key))
+    .map((i, n) => ({ id: i.key, item: i, title: i.title, places: [], uses: 0, order: index.length + n }));
+  // One row per address, not per work (user, 2026-12-09): the URL field, DOI, Open Library,
+  // WorldCat, Amazon… each has a history of its own. A work's addresses stay together, in
+  // URL_ROLES order (the sorts are stable). Link History, editors' visits and the link check
+  // cover only the URL field so far.
+  const works = [...index.filter((e) => e.item && e.uses > 0), ...tests];
+  const all = works.flatMap((e) => workAddresses(e.item).map((addr) => {
+    const hist = addr.primary ? hists[e.item.key] : undefined;
+    return { ...e, id: `${e.id} ${addr.url}`, addr, hist, story: urlStory(hist, e.item, addr.primary, e.places) };
+  }));
+  const nWorks = new Set(all.map((e) => e.item.key)).size;
+  const today = [snap.linksCheckedOn, data && data.checked].filter(Boolean).sort().pop() || new Date().toISOString().slice(0, 10);
+
+  // The shared axis: from the January of the earliest capture or visit to today.
+  const t = (d) => Date.parse(`${d}T00:00:00Z`);
+  const earliest = all.flatMap((e) => [e.hist && e.hist.first, ...e.story.visits.map((v) => v.date)]).filter(Boolean).sort()[0] || today;
+  const y0 = Number(earliest.slice(0, 4));
+  const start = t(`${y0}-01-01`);
+  const span = URL_STRIP.width - 2 * URL_STRIP.pad;
+  const x = (d) => URL_STRIP.pad + ((t(d) - start) / (t(today) - start)) * span;
+
+  const params = new URLSearchParams(location.search);
+  const view = { fate: params.get("fate") || "", when: params.get("when") || "", q: params.get("q") || "", sort: params.get("sort") || "ref" };
+  const open = new Set();
+
+  // --- Summary.
+  const fates = Object.keys(URL_FATES);
+  const counts = Object.fromEntries(fates.map((f) => [f, all.filter((e) => e.story.fate === f).length]));
+  const nBroke = all.filter((e) => e.story.broke).length;
+  const nStale = all.filter((e) => e.story.stale).length;
+  const stack = h("div", { class: "ci-stack", role: "img", "aria-label": fates.filter((f) => counts[f]).map((f) => `${counts[f]} ${URL_FATES[f].label.toLowerCase()}`).join(", ") },
+    fates.filter((f) => counts[f]).map((f) => {
+      const seg = h("span", { class: `ci-seg url-seg-${URL_FATES[f].tone}`, title: `${URL_FATES[f].label}: ${counts[f]}` });
+      seg.style.flexGrow = String(counts[f]);
+      return seg;
+    }));
+  const summary = h("section", { class: "card v2-hero ci-summary" },
+    h("div", { class: "v2-subject" },
+      // Reference rot is the headline (user, 2026-12-09), counted over the addresses whose
+      // history we know; how many that is (the gap an archive wants closed) follows it.
+      // Wording chosen by the user (2026-12-09); "traced" = Link History has been read for it.
+      h("p", { class: "ci-headline" }, h("strong", {}, `${counts.rot + counts.drift} of the ${all.length - counts.none}`), " addresses we've traced show reference rot"),
+      stack,
+      // Content drift is always counted, 0 included, and says "detected": we only catch parked
+      // domains so far, so 0 is a limit of the check, not a finding.
+      h("p", { class: "ci-counts" }, fates.filter((f) => counts[f] || f === "drift").map((f) =>
+        h("span", { class: "url-count", title: URL_FATES[f].meaning }, h("span", { class: `lh-swatch lh-${URL_FATES[f].tone}` }),
+          ` ${counts[f]} ${URL_FATES[f].label.toLowerCase()}${f === "drift" ? " detected" : f === "none" ? " yet" : ""}`))),
+      h("p", { class: "quiet" },
+        `We know the history of ${all.length - counts.none} of ${all.length} addresses, for ${nWorks} cited works`,
+        tests.length ? ` (with ${tests.length} test case${tests.length > 1 ? "s" : ""}, not cited)` : "",
+        `. ${nBroke} changed after an editor confirmed ${nBroke === 1 ? "it" : "them"}${nStale ? `; ${nStale} had already changed when confirmed` : ""}. `,
+        // What counts as an address, the sources and the dates moved to About (user, 2026-12-09).
+        data ? null : "Link History couldn't be loaded. ",
+        h("a", { href: "about.html#by-url" }, "How to read this →"))));
+
+  // --- Controls.
+  const chips = h("div", { class: "v2-chips", role: "group", "aria-label": "Filter addresses" });
+  const search = h("input", { id: "url-q", type: "search", value: view.q, placeholder: "Search addresses and citations" });
+  const sort = h("select", { id: "url-sort" },
+    [["ref", "Article references"], ["short", "Shortest working life"], ["ended", "Stopped working earliest"], ["domain", "Address"]]
+      .map(([v, label]) => h("option", { value: v, selected: view.sort === v }, label)));
+  const status = h("p", { class: "quiet ci-status", "aria-live": "polite" });
+  const table = h("table", { class: "ci-table url-table" });
+
+  const WHEN = {
+    broke: { label: "Changed since cited", test: (e) => e.story.broke, tip: "Intact when an editor confirmed it; moved or rotted since" },
+    stale: { label: "Changed before cited", test: (e) => e.story.stale, tip: "Already moved or rotted when an editor confirmed it" },
+  };
+
+  /** Does an entry pass the filters, skipping one (so a chip's count reflects the others)? */
+  function passes(e, skip) {
+    if (skip !== "fate" && view.fate && e.story.fate !== view.fate) return false;
+    if (skip !== "when" && view.when && WHEN[view.when] && !WHEN[view.when].test(e)) return false;
+    const q = view.q.trim().toLowerCase();
+    if (q && ![e.addr.url, e.title, e.item.creators, e.item.year].filter(Boolean).join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  }
+
+  /** Keep the view in the address bar, so it can be shared. */
+  function syncUrl() {
+    const p = new URLSearchParams();
+    if (view.fate) p.set("fate", view.fate);
+    if (view.when) p.set("when", view.when);
+    if (view.q) p.set("q", view.q);
+    if (view.sort !== "ref") p.set("sort", view.sort);
+    history.replaceState(null, "", `${location.pathname}${p.toString() ? `?${p}` : ""}`);
+  }
+
+  const chip = (label, n, pressed, cls, onpress, tip) => h("button", {
+    type: "button", class: `v2-chip ${cls || ""}`, "aria-pressed": pressed ? "true" : "false", title: tip || null,
+    onclick: () => { onpress(); syncUrl(); draw(); },
+  }, label, ` (${n})`);
+
+  // Working life in days (first to last working capture); none sorts last.
+  const life = (e) => (e.story.window ? t(e.story.window.to) - t(e.story.window.from) : Infinity);
+  const SORTS = {
+    short: (a, b) => life(a) - life(b) || a.order - b.order,
+    // Addresses that stopped working, earliest first; still working (or no history) after.
+    ended: (a, b) => (a.story.fate === "live" || !a.story.window) - (b.story.fate === "live" || !b.story.window)
+      || (a.story.window && b.story.window ? t(a.story.window.to) - t(b.story.window.to) : 0) || a.order - b.order,
+    domain: (a, b) => shortUrl(a.addr.url).localeCompare(shortUrl(b.addr.url)),
+  };
+
+  /**
+   * The address cell: its role (Cited URL, DOI, Open Library…), the host in bold, then the
+   * path; the citation behind it underneath.
+   */
+  function addressCell(e) {
+    const item = e.item;
+    const isOpen = open.has(e.id);
+    const short = shortUrl(e.addr.url);
+    const cut = short.indexOf("/");
+    return h("td", { class: "ci-cite url-address" },
+      h("button", { type: "button", class: "ci-toggle", "aria-expanded": isOpen ? "true" : "false",
+        onclick: () => { isOpen ? open.delete(e.id) : open.add(e.id); draw(); } },
+      h("span", { class: "ci-caret", "aria-hidden": "true" }, isOpen ? "▾" : "▸"),
+      h("span", { class: `ci-tag url-role${e.addr.primary ? " url-role-cited" : ""}` }, e.addr.role), " ",
+      h("span", { class: "url-host" }, cut < 0 ? short : short.slice(0, cut)),
+      cut < 0 ? null : h("span", { class: "url-path" }, short.slice(cut)),
+      // The citation is part of the toggle, not a link (user, 2026-12-09: a calmer list): a click
+      // anywhere on the address or citation opens the row, and the links live in the opened row.
+      h("span", { class: "url-cite" }, citationText(item, e.title))),
+      // The kind of work: the address of a book is as much the point as a web page's. Where it's
+      // cited (source and ref numbers) is left out here (user, 2026-12-09: too busy); the
+      // citation index and the work page have it.
+      h("p", { class: "quiet" }, h("span", { class: "ci-tag" }, TYPE_LABELS[item.type] || item.type),
+        item.flags.includes("Test case") && !e.places.length ? [" ", h("span", { class: "ci-tag url-test" }, "Test case: not cited")] : null));
+  }
+
+  /**
+   * The Link History cell: the strip, and in words when the archive saw it working (first to
+   * last working capture: "since" would claim more than the archive saw).
+   */
+  function historyCell(e) {
+    const s = e.story;
+    const w = s.window;
+    const years = (a, b) => (a.slice(0, 4) === b.slice(0, 4) ? a.slice(0, 4) : `${a.slice(0, 4)}–${b.slice(0, 4)}`);
+    // Never seen intact: say what it was seen doing instead ("Only seen redirected, 2025"), since
+    // "never seen working" read as always broken (user, 2026-12-09) when a redirect still led on.
+    const words = s.fate === "none" ? s.why
+      : !w ? `Only seen ${[...new Set(e.hist.segments.map((x) => HISTORY_STATES[x.state].word))].join(", then ")}, ${years(e.hist.first, e.hist.last)}`
+        : `Seen intact ${years(w.from, w.to)}`;
+    return h("td", { class: "url-history" }, urlStrip(e.hist, s, x, today),
+      h("p", { class: "quiet", title: e.hist && e.hist.segments ? historySummary(e.hist.segments) : null }, words));
+  }
+
+  /**
+   * Editor confirmed: each editor's confirmation (access date), with what the archive saw at the
+   * address then. Where each was cited (source, ref) is on hover, not in the row (user, 2026-12-09:
+   * ref numbers in the list are too busy), and in the opened row's record.
+   */
+  function citedCell(e) {
+    const vs = e.story.visits;
+    // Editors confirm the address they cite; the work's other addresses have none of their own.
+    if (!e.addr.primary) return h("td", { class: "url-when quiet" }, "—");
+    if (!vs.length) return h("td", { class: "url-when quiet" }, "No access date");
+    // flatMap: h() flattens only one level.
+    return h("td", { class: "url-when" }, vs.flatMap((v, i) => [i ? h("br") : null,
+      h("span", { title: v.where.length ? v.where.join("; ") : null }, v.date), " ",
+      v.state ? h("span", { class: `url-then url-then-${urlTone(v.state)}` }, HISTORY_STATES[v.state].word)
+        : h("span", { class: "quiet" }, e.hist && e.hist.captures ? "before any capture" : "")]));
+  }
+
+  /**
+   * Latest: its reference-rot kind as a pill, the subtype as quiet text under it (user,
+   * 2026-12-09: one pill per kind, else crowded), and a note when it changed after it was cited.
+   */
+  function nowCell(e) {
+    const f = URL_FATES[e.story.fate];
+    const flags = flagged(e.item);
+    return h("td", { class: "url-now" },
+      h("span", { class: `url-pill url-pill-${f.tone}`, title: f.meaning }, f.label),
+      // The team's flag (ISSUE / TO ADD) beside the state it may qualify (user, 2026-12-09), e.g.
+      // the AEID hijacking note; what it says is in the opened row.
+      flags.length ? [" ", h("span", { class: "ci-flag", role: "img", "aria-label": flags.join("; "), title: flags.join("\n") }, "⚑")] : null,
+      e.story.sub ? h("p", { class: "url-sub quiet" }, e.story.sub) : null,
+      e.story.broke ? h("p", { class: "url-broke" }, "Changed since cited") : null);
+  }
+
+  function row(e) {
+    const isOpen = open.has(e.id);
+    const tr = h("tr", { class: `ci-row${isOpen ? " ci-open" : ""}` },
+      addressCell(e), historyCell(e), citedCell(e), nowCell(e), haveCell(e.item));
+    return isOpen ? [tr, h("tr", { class: "ci-detail" }, h("td", { colspan: "5" }, detail(e)))] : [tr];
+  }
+
+  /**
+   * An opened row: the address's history as a metadata record (what an archive could keep and
+   * share about any address: user, 2026-12-09), then the full Link History (the work page's), or
+   * why there's none.
+   */
+  function detail(e) {
+    const item = e.item;
+    return h("div", { class: "url-detail" },
+      // A team flag first, with its notes open (unlike the citation index, where they're folded):
+      // here a note is usually about the address itself, e.g. the AEID journal-hijacking note.
+      flagged(item).length
+        ? h("div", { class: "v2-callout ci-callout" },
+          flagged(item).map((f) => h("p", {}, h("span", { class: "ci-flag static", "aria-hidden": "true" }, "⚑"), f)),
+          hasIssue(item) && item.notes && item.notes.length ? item.notes.map(noteBlock) : null)
+        : null,
+      metadata(e),
+      // No full Link History here (user, 2026-12-09): the strip and the record above say enough
+      // in a list; the work page has the timeline, one click on.
+      e.addr.primary && !item.copies.length && WEB_TYPES.has(item.type)
+        ? h("p", {}, "No Archive copy yet. ", extLink(`https://web.archive.org/save/${item.url}`, "Save it now")) : null,
+      h("p", { class: "card-links" },
+        h("a", { href: `work.html?key=${encodeURIComponent(item.key)}${e.hist && e.hist.captures ? "#link-history" : ""}` },
+          e.hist && e.hist.captures ? "See the full Link History and the work →" : "See everything about this work →"),
+        extLink(e.addr.url, "Open this address")));
+  }
+
+  /**
+   * One address's history as metadata, field by field: the address, the work it stands for,
+   * captures, first and last capture, the history in words, its latest state, today's check,
+   * editors' visits, and where the record comes from. Fields with nothing known say so, since
+   * the gaps are part of the record.
+   * @param {Object} e - a By URL entry (citationIndex entry with hist and story).
+   * @returns {HTMLElement} a <section> with a <dl>.
+   */
+  function metadata(e) {
+    const item = e.item;
+    const hist = e.hist;
+    const known = hist && hist.captures;
+    const status = e.story.linkStatus;
+    const fields = [
+      ["Address", e.addr.url],
+      ["Role", e.addr.role],
+      ["Stands for", `${TYPE_LABELS[item.type] || item.type}: ${e.title}`],
+      ["Captures", known ? `${hist.captures} (on ${hist.days} day${hist.days === 1 ? "" : "s"})` : e.story.why],
+      ["First capture", known ? hist.first : "—"],
+      ["Last capture", known ? hist.last : "—"],
+      ["History", known ? historySummary(hist.segments) : "—"],
+      ["Latest state", `${URL_FATES[e.story.fate].label}${e.story.sub ? ` (${e.story.sub})` : ""}`],
+      ["Link check", status ? `${{ live: "answers", gone: "gone", unknown: "couldn't tell" }[status] || status}${item.link.code ? ` (${item.link.code})` : ""}, ${item.link.checked || snap.linksCheckedOn}` : "not checked"],
+      // One line per confirmation, with where it was cited and what the archive saw then.
+      ["Editor's confirmations", !e.addr.primary ? "— (editors confirm the cited URL)"
+        : e.story.visits.length ? e.story.visits.flatMap((v, i) => [i ? h("br") : null,
+          `${v.date}${v.where.length ? `, ${v.where.join("; ")}` : ""}${v.state ? ` (${HISTORY_STATES[v.state].word} then)` : ""}`])
+          : "no access date recorded"],
+    ];
+    return h("section", { class: "url-meta" },
+      h("h3", {}, "This address's history, as metadata"),
+      h("dl", {}, fields.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])),
+      h("p", { class: "quiet" }, "From the Wayback Machine's captures",
+        data ? ` (read ${data.checked}; ` : " (", h("a", { href: "data/linkhistory.json" }, "all of it as JSON"), "), the link check, and Zotero's access dates."));
+  }
+
+  /** The axis over the strip column: a year label every few years, on the strips' own scale. */
+  function axis() {
+    const y1 = Number(today.slice(0, 4));
+    const step = y1 - y0 <= 12 ? 2 : 5;
+    const years = [];
+    for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) years.push(y);
+    return svgEl("svg", { class: "url-axis", viewBox: `0 0 ${URL_STRIP.width} 14`, width: URL_STRIP.width, height: 14, "aria-hidden": "true" },
+      years.map((y) => svgEl("text", { x: x(`${y}-01-01`), y: 11, "text-anchor": "middle" }, String(y))));
+  }
+
+  function draw() {
+    fill(chips,
+      chip("All", all.length, !view.fate && !view.when && !view.q.trim(), "", () => {
+        Object.assign(view, { fate: "", when: "", q: "", sort: "ref" });
+        search.value = "";
+        sort.value = "ref";
+      }, "Every address, in article reference order"),
+      // Content drift's chip shows at 0 too, like its count: the gap is the point.
+      fates.map((f) => (counts[f] || view.fate === f || f === "drift"
+        ? chip([h("span", { class: `lh-swatch lh-${URL_FATES[f].tone}` }), ` ${URL_FATES[f].chip || URL_FATES[f].label}`],
+          all.filter((e) => passes(e, "fate") && e.story.fate === f).length, view.fate === f, "url-chip",
+          () => { view.fate = view.fate === f ? "" : f; }, URL_FATES[f].meaning)
+        : null)),
+      // Shown only when some address fits (none had changed before it was cited, 2026-12-09).
+      Object.entries(WHEN).filter(([k, w]) => all.some(w.test) || view.when === k).map(([k, w], i) => chip(w.label, all.filter((e) => passes(e, "when") && w.test(e)).length, view.when === k,
+        i === 0 ? "ci-chip-many" : "", () => { view.when = view.when === k ? "" : k; }, w.tip)));
+    const hits = all.filter((e) => passes(e));
+    status.textContent = `Showing ${hits.length} of ${all.length} addresses`;
+    const body = (SORTS[view.sort] ? [...hits].sort(SORTS[view.sort]) : referenceOrder(snap, hits)).flatMap(row);
+    fill(table,
+      h("thead", {}, h("tr", {},
+        h("th", { scope: "col" }, "Address"),
+        h("th", { scope: "col", class: "url-history" }, "Link history", h("br"), axis()),
+        h("th", { scope: "col", title: "Editor's confirmations: each citation's access date, when an editor checked the page supported it, and what the archive saw there then" }, "Editor confirmed"),
+        h("th", { scope: "col", title: "The archive's latest state for the address (Gone if today's link check finds it gone)" }, "Latest"),
+        h("th", { scope: "col" }, "Archived?"))),
+      h("tbody", {}, hits.length ? body : h("tr", {}, h("td", { colspan: "5", class: "quiet" }, "No addresses match."))));
+  }
+
+  search.addEventListener("input", () => { view.q = search.value; syncUrl(); draw(); });
+  sort.addEventListener("change", () => { view.sort = sort.value; syncUrl(); draw(); });
+  fill(main,
+    h("p", { class: "v2-kicker" }, "By URL"),
+    // The address as the subject (user, 2026-12-09): not "is it still the cited page?" but that
+    // every address has a life of its own, worth knowing and keeping as metadata.
+    h("h1", { class: "v2-serif h2-title" }, "Every cited address has a history"),
+    // Simplified at the user's request (2026-12-09).
+    h("p", { class: "h2-lead" }, "Each cited web address and its life online: what it showed over the years, when editors confirmed it, and what it shows now. ",
+      "Books and articles may now have digital addresses too, and an archive can keep their history as metadata."),
+    summary,
+    h("div", { class: "ci-controls" },
+      chips,
+      h("div", { class: "ci-search" },
+        h("label", { for: "url-q", class: "visually-hidden" }, "Search addresses"), search,
+        h("label", { for: "url-sort" }, "Sort "), sort)),
+    status,
+    legend(),
+    h("div", { class: "ci-scroll" }, table));
+  draw();
+}
+
+/**
+ * The By URL strips' key, right above the table (user, 2026-12-09: it was a sentence up top,
+ * far from the strips). Each entry is drawn with the strip's own marks, so it reads as a key.
+ * @returns {HTMLElement} a <div class="url-legend">.
+ */
+function legend() {
+  const mark = (...children) => svgEl("svg", { class: "url-legend-mark", viewBox: "0 0 22 16", width: 22, height: 16, "aria-hidden": "true" }, children);
+  const band = (tone) => mark(svgEl("rect", { class: `lh-band lh-${tone}`, x: 1, y: 4, width: 20, height: 8, rx: 2 }));
+  const item = (m, words) => h("span", { class: "url-legend-item" }, m, words);
+  return h("div", { class: "url-legend quiet" },
+    h("span", { class: "url-legend-lead" }, "Strips run from the first capture to today, on one scale:"),
+    // In the pills' words and colours (urlTone), so strip and pill read alike.
+    ["live", "moved", "rot", "drift"].map((f) => item(band(URL_FATES[f].tone), URL_FATES[f].label.toLowerCase())),
+    item(mark(svgEl("line", { class: "lh-since", x1: 1, x2: 21, y1: 8, y2: 8 })), "no usable capture"),
+    item(mark(svgEl("line", { class: "url-visit", x1: 11, x2: 11, y1: 1, y2: 15 })), "editor's confirmation (access date)"),
+    item(mark(svgEl("path", { class: "lh-today lh-quiet", d: "M11 3 L16 8 L11 13 L6 8 Z" })), "today's link check"));
+}
+
+/**
+ * About: fill in the snapshot details and, under "Reading By URL", when Link History and the
+ * link check last ran; the rest of the page is static HTML.
+ */
+async function renderAbout(snap) {
   const slot = document.getElementById("snapshot-facts");
   if (slot) slot.replaceChildren(`Counts come from a snapshot of the Zotero library as of ${snap.asOf} (library version ${snap.libraryVersion}): ${snap.items.length} items in the collection.`);
+  const dates = document.getElementById("by-url-dates");
+  const data = dates ? await loadHistory() : null;
+  if (dates && data) dates.replaceChildren(`Link History last read the Wayback Machine's captures on ${data.checked}; the link check last ran on ${snap.linksCheckedOn || "(not yet)"}.`);
 }
 
 /** Entry point: load data, draw chrome, then the page named by <body data-page>. */
@@ -2018,7 +2594,7 @@ async function start() {
     const snap = await loadSnapshot();
     const page = document.body.dataset.page;
     renderChrome(snap, page);
-    ({ home: renderHome, article: renderArticle, browse: renderBrowse, work: renderWork, citations: renderCitations, about: renderAbout })[page](snap, main);
+    await ({ home: renderHome, article: renderArticle, browse: renderBrowse, work: renderWork, citations: renderCitations, urls: renderUrls, about: renderAbout })[page](snap, main);
   } catch (err) {
     main.append(h("p", { class: "error" }, `Couldn't load the data snapshot (${err.message}).`));
   }

@@ -1,7 +1,8 @@
 """Build the Link History timelines for the work page, from the Wayback Machine.
 
 For each record that is a native web source (web pages, blog posts, online news and magazine
-articles, and journal articles cited on the journal's own site, see in_scope), this asks the
+articles, and journal articles cited on the journal's own site, see in_scope), and each record
+tagged TEST CASE in Zotero, this asks the
 Wayback Machine's capture index (CDX) how the cited address behaved over time, and boils that
 down to a few dated events a reader can click to see the capture: first capture, moves
 (redirects to another address, or to the site's home page), errors and 404s, big title changes
@@ -102,7 +103,8 @@ def host_of(url):
 
 
 def in_scope(item):
-    """True when a snapshot item is a native web source cited by the article (see module doc).
+    """True when a snapshot item is a native web source cited by the article (see module doc),
+    or a record tagged TEST CASE in Zotero with a web address, whatever its type or host.
 
     Args:
         item: a snapshot item.
@@ -110,7 +112,12 @@ def in_scope(item):
         bool.
     """
     url = item["url"]
-    if WAY not in item["ways"] or not url.startswith(("http://", "https://")):
+    if not url.startswith(("http://", "https://")):
+        return False
+    # A test case is there to see how its address behaved, so the usual scope doesn't apply.
+    if "Test case" in item.get("flags", []):
+        return True
+    if WAY not in item["ways"]:
         return False
     host = host_of(url)
     if any(host == s or host.endswith("." + s) for s in NOT_JOURNAL_SITES):

@@ -1,10 +1,10 @@
 <!doctype html>
-<!-- Explore Elinor about page: the development warning, the ReCite project, the two ways to explore (by article, by citation), the four questions and URL history, where the data comes from, and how to read the article squares and the citation index. Mostly static; assets/app.js fills in the snapshot facts (renderAbout). -->
+<!-- Explore Elinor about page: the development warning, what the site is (part of ReCite), the three ways to explore (by article, by citation, by URL) and Browse, what a work page answers, where the data comes from, and how to read the article squares, the citation index and By URL. Mostly static; assets/app.js fills in the snapshot facts and the By URL dates (renderAbout). Copyedited 2026-12-09. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Content-Security-Policy: scripts, styles and data only from this site; no inline scripts or style attributes. Keep in sync on all six pages. -->
+  <!-- Content-Security-Policy: scripts, styles and data only from this site; no inline scripts or style attributes. Keep in sync on all seven pages. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'">
   <!-- Referrer policy: other sites see only this site's address, never a page's path or search terms. -->
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -19,53 +19,58 @@
     <p class="quiet">A study in reusable citations for the knowledge commons</p>
 
     <div class="notice" role="note">
-      <p><strong>This website is under active development.</strong></p>
-      <p>Information here is not complete, and some of it is not correct. Please don't treat it as final.</p>
+      <p><strong>This site is under active development.</strong></p>
+      <p>Some information is incomplete, and some is wrong. Please don't treat it as final.</p>
+      <!-- Filled in by renderAbout. -->
       <p id="snapshot-facts">Counts come from a dated snapshot of the Zotero library.</p>
     </div>
 
-    <h2>Part of the ReCite project</h2>
-    <p>Explore Elinor is part of the ReCite project. Read more about ReCite on Meta-Wiki:
+    <h2>What this is</h2>
+    <p>Explore Elinor follows the works cited in a few Wikipedia articles, starting with Elinor Ostrom's, and
+      asks what the Internet Archive holds for each of them. It is part of the ReCite project:
       <a href="https://meta.wikimedia.org/wiki/WikiCite/ReCite" target="_blank" rel="noopener">ReCite on Meta-Wiki ↗</a></p>
 
-    <h2>Two ways to explore</h2>
-    <p>The same records, from two starting points (both in the menu bar):</p>
+    <h2>Three ways to explore</h2>
+    <p>The same records, from three starting points in the menu bar:</p>
     <ul class="about-notes">
       <li><strong>By article</strong> starts from a Wikipedia article: who it's about, how many of its
         references are safely archived, and a square for each reference.</li>
-      <li><strong>By citation</strong> starts from the citations themselves. The citation index lists every
-        work we've traced, once each: is it archived, how many links lead to it, and where it's cited (which
-        source, and which reference in it). It isn't tied to Wikipedia: so far its sources are Wikipedia
-        articles, and other places on the web that cite works can be added.</li>
+      <li><strong>By citation</strong> starts from the cited works. The citation index lists each work once:
+        whether it's archived, how many links lead to it, and where it's cited. Its sources are Wikipedia articles
+        for now, but any page on the web that cites works can be added.</li>
+      <li><strong>By URL</strong> starts from the works' web addresses, and each address's own history: what it
+        showed over the years, and what it shows now.</li>
     </ul>
-    <p>Either way, a work's own page answers the four questions below. <strong>Browse</strong> lists the whole
-      collection, with search and filters.</p>
+    <p><strong>Browse</strong> lists the whole collection, with search and filters.</p>
 
-    <h2>Four questions, and URL history</h2>
-    <p>Each record is explored through four questions, in this order on its work page:</p>
+    <h2>A work's own page</h2>
+    <p>Every work has a page that answers four questions:</p>
     <ol>
-      <li><strong>Wikipedia citations:</strong> where is this work cited? Which articles, and which footnotes in a fixed revision, point to it.</li>
-      <li><strong>Preservation:</strong> is it safe? Is there an Archive copy, and does the original link still work?</li>
-      <li><strong>Convergence:</strong> how many paths lead to this one work? The URLs and identifiers (original link, DOI, Archive copies, OpenAlex, Wikidata…) that all stand for the same citation.</li>
-      <li><strong>Versions:</strong> what else stands in for it? Close editions and translations of the same work.</li>
+      <li><strong>Where is it cited?</strong> Which articles, and which references in a fixed revision of each, point to it.</li>
+      <li><strong>Is it safe?</strong> Is there an Archive copy, and does the original link still work?</li>
+      <li><strong>How many paths lead to it?</strong> The links and identifiers that all stand for the same work:
+        the original link, its DOI, Archive copies, OpenAlex, Wikidata… We call this <em>convergence</em>.</li>
+      <li><strong>What else stands in for it?</strong> Close editions and translations: its <em>versions</em>.</li>
     </ol>
-    <p><strong>Also, where available: URL history.</strong> What happened to the cited address over the years?
-      For web sources, the work page's Link History (under Convergence) reads the Wayback Machine's captures of the
-      cited address and shows when it worked, moved, broke, changed hands or died, with each turning point linked to
-      the capture itself. So far this covers the Elinor Ostrom article's web pages, blog posts, online news and
-      magazine articles, and journal articles cited on the journal's own site.</p>
+    <p>For web sources, the page also shows the address's <strong>Link History</strong>: when it worked, moved,
+      broke, changed hands or died, from the Wayback Machine's captures, with each turning point linked to the
+      capture itself. So far this covers the Elinor Ostrom article's web sources.</p>
 
     <h2>The data</h2>
     <p>Every record lives in the public Zotero group Wiki ReCite, in the collection "Elinor - under construction":
       <a href="https://www.zotero.org/groups/6513130/wiki_recite" target="_blank" rel="noopener">Wiki ReCite on Zotero ↗</a></p>
-    <p id="ways-in">The site starts from a few Wikipedia articles (Elinor Ostrom as the first), plus, for Elinor Ostrom and Alan F. Westin, works found on archive.org that their article doesn't cite yet.</p>
-    <p>Note that <strong>unprocessed</strong> records haven't been cleaned up yet, so their details may be wrong.</p>
-    
-    <h2>What "Archive copy" means</h2>
-    <p>A Wayback Machine snapshot, an archive.org item or an Open Library record is attached to the Zotero record.
-      Open Library is the Internet Archive's book catalog, so a book found there counts as an Archive copy.
-      A record whose original link is itself on the Archive (for example an archive.org book) counts too.</p>
-    <h2>Reading the squares on an article page</h2>
+    <p id="ways-in">The site starts from a few Wikipedia articles, Elinor Ostrom's first. For Elinor Ostrom and
+      Alan F. Westin, it also includes works found on archive.org that their articles don't cite yet.</p>
+    <ul class="about-notes">
+      <li><strong>Archive copy</strong> means a Wayback Machine snapshot, an archive.org item or an Open Library
+        record is attached to the Zotero record. (Open Library is the Internet Archive's book catalog.) A record
+        whose original link is itself on the Archive counts too.</li>
+      <li><strong>Unprocessed</strong> records haven't been cleaned up yet, so their details may be wrong.</li>
+      <li><strong>Test case</strong> records were added to try something out, not because a source cites them:
+        for example, a journal article whose journal's name was hijacked after it closed.</li>
+    </ul>
+
+    <h2>Reading an article page</h2>
     <p>Each square is one reference. Its fill and its border answer different questions.</p>
     <!-- The same swatches as the article page's legend (style.css .v2-swatch, .v2-legend), so
          readers see here exactly the marks they'll meet there. Keep in step with renderArticle. -->
@@ -85,42 +90,77 @@
         <dd><span class="v2-swatch v2-key-line" aria-hidden="true"></span>Solid: book, journal…</dd>
       </div>
     </dl>
-    <h3>Notes</h3>
     <ul class="about-notes">
-      <li>The colors are intended to work for color-blind readers; stripes, badges and dashes carry the same meaning. Blue always means a link that works.</li>
-      <li><strong>Working</strong> links also include those that now send you to the site's home page: the page loads,
-        even though the one the citation meant is gone. For example, <code>indiana.edu/~workshop</code> now goes to
-        indiana.edu. The work page's Link History shows when such a move happened.</li>
-      <li><strong>Gone</strong> means the site answered 404 or 410, or no longer exists.</li> 
-      <li><strong>Couldn't tell</strong> means it blocked our check or timed out. Each link was checked once, on the date shown on the article page.</li>
+      <li>The colors are chosen to work for color-blind readers, and stripes, badges and dashes carry the same
+        meaning. Blue always means a link that works.</li>
+      <li><strong>Link works</strong> only means the address answers. A link that now sends readers to the site's
+        home page still counts, even though the page the citation meant is gone (for example,
+        <code>indiana.edu/~workshop</code>). By URL and the work page's Link History tell these apart.</li>
+      <li><strong>Link gone</strong> means the site answered 404 or 410, or no longer exists.</li>
+      <li><strong>Couldn't tell</strong> means the site blocked our check or timed out. Each link was checked once,
+        on the date shown on the article page.</li>
       <li><strong>No color</strong> means no archive pass has looked for copies yet.</li>
     </ul>
 
     <h2>Reading the citation index</h2>
-    <p>The <strong>Archived?</strong> column answers for each work (Browse shows the same answers):</p>
+    <p>The <strong>Archived?</strong> column gives one answer per work (Browse uses the same answers):</p>
     <!-- The same pills as the citation index and Browse (style.css .v2-pill-*; words from HAVE in
          app.js), so readers meet here exactly what they'll see there. Keep in step with HAVE. -->
     <ul class="about-pills">
       <li><span class="v2-pill v2-pill-archived">Yes</span> There is an Archive copy. The kinds of copy
         (Wayback, archive.org, Open Library) are listed under it.</li>
       <li><span class="v2-pill v2-pill-atrisk">No copy yet</span> A web source with no copy yet. It can still be saved.</li>
-      <li><span class="v2-pill v2-pill-lost">Lost</span> A web source with no copy, and its original link is gone.</li>
+      <li><span class="v2-pill v2-pill-lost">Lost</span> A web source with no copy whose original link is gone.</li>
       <li><span class="v2-pill v2-pill-restricted">No</span> A book, journal article or other work under rights,
-        with no copy: it isn't ours to copy. For now this is judged by the kind of work, not by its actual rights.</li>
+        with no copy: it isn't ours to copy. For now this is judged by the kind of work, not its actual rights.</li>
       <li><span class="v2-pill v2-pill-unchecked">Not checked yet</span> No archive pass has looked for a copy yet.</li>
     </ul>
-    <h3>Other marks</h3>
     <ul class="about-notes">
       <li><strong>⚑</strong> in the <strong>Issue</strong> column: the team has flagged the record in Zotero
-        (an open question, or something still to add). Open the row to read the working notes.</li>
-      <li><strong>Not cited yet</strong>: found on archive.org by an archive pass, but not cited by any source here.</li>
-      <li><strong>×2</strong>: cited more than once (for example in two references of the same article).</li>
+        (an open question, or something still to add). Open the row to read the notes.</li>
+      <li><strong>Not cited yet</strong>: found on archive.org, but not cited by any source here.</li>
+      <li><strong>×2</strong>: cited more than once, for example in two references of the same article.</li>
       <li><strong>No ref matched</strong>: the record is tagged to an article in Zotero, but none of the
-        article's numbered references has been matched to it.</li>
+        article's numbered references has been matched to it yet.</li>
     </ul>
-    <p>The index opens with the Elinor Ostrom article's references in article order (1–60), then the other
-      works, each group in bibliographic order (by author, then year). The sort menu offers other orders;
-      <strong>All</strong> brings back the opening view.</p>
+    <p>The index opens with the Elinor Ostrom article's references in order (1–60), then the other works, each
+      group sorted by author and year. The sort menu offers other orders; <strong>All</strong> brings back the
+      opening view.</p>
+
+    <!-- Moved here from the By URL page's summary (user, 2026-12-09): what counts as an address,
+         where the history comes from, and the dates. Pills as on By URL (style.css .url-pill-*;
+         words from URL_FATES in app.js). Keep in step with URL_FATES and workAddresses. -->
+    <h2 id="by-url">Reading By URL</h2>
+    <p>Each row is one web address of a cited work: the URL the work is cited by, and its DOI, catalog and
+      bookseller links (Open Library, WorldCat, Amazon, OpenAlex, Wikidata…). A small tag says which kind it is.
+      Archive copies aren't listed: they're copies, not the work's own addresses.</p>
+    <p>An address's history comes from the Wayback Machine's captures, read by Link History. So far it covers the
+      cited URLs of the Elinor Ostrom article's web sources and the test cases; other addresses show
+      <em>No history</em> until it's run for them. Today's state comes from our own link check.</p>
+    <p><strong>Editor's confirmations.</strong> A citation's access date ("Retrieved 13 October 2009") is an
+      editor's statement that on that day the page supported what they wrote. Each one is a dark tick on the
+      address's strip, so you can see what the archive saw at that moment: for example, a page confirmed while
+      it still worked, and broken since. A work cited in several places (two references in one article, or
+      different articles) may have been confirmed on different days, so it can have several ticks. The
+      <strong>Editor confirmed</strong> column lists the dates; hover over a date to see where that citation is,
+      or open the row. The dates come from the Zotero records.</p>
+    <!-- Filled in by renderAbout. -->
+    <p id="by-url-dates" class="quiet">Link History and the link check each ran on a set date.</p>
+    <p>The latest state uses the terms of <strong>reference rot</strong>, the research term for citations that
+      no longer lead to what was cited:</p>
+    <ul class="about-pills">
+      <li><span class="url-pill url-pill-live">Intact</span> The archive last saw the page at this address.</li>
+      <li><span class="url-pill url-pill-moved">Moved</span> The address now redirects elsewhere: often the same
+        work in a new place, sometimes not. Worth a check.</li>
+      <li><span class="url-pill url-pill-gone">Link rot</span> The address no longer leads to the page: not found,
+        a server error, or a "soft 404" (sent to the home page, or an error page that still answers).</li>
+      <li><span class="url-pill url-pill-warn">Content drift</span> The address works but serves something else.
+        Only parked domains are detected so far; takeovers by a new owner aren't yet, hence "detected" in the count.</li>
+      <li><span class="url-pill url-pill-quiet">No history</span> Not read yet, never captured, or the site's
+        captures aren't public.</li>
+    </ul>
+    <p>The kind of rot (for example "soft 404: error page") is written small under the pill.
+      <strong>Changed since cited</strong> marks an address that was intact when an editor confirmed it, and isn't now.</p>
   </main>
 </body>
 </html>

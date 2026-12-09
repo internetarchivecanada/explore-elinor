@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-03",
+ "checked": "2026-12-09",
  "items": {
   "22PYUCLN": {
    "blips": 0,
@@ -61,6 +61,44 @@
     "2023": 1,
     "2024": 1,
     "2025": 1
+   }
+  },
+  "3G8H745B": {
+   "blips": 0,
+   "captures": 1,
+   "days": 2,
+   "events": [
+    {
+     "date": "2025-09-24",
+     "kind": "first",
+     "state": "moved",
+     "status": "301",
+     "target": "https://www.usc.es/economet/reviews/aeid2421.pdf",
+     "ts": "20250924034417",
+     "wayback": "https://web.archive.org/web/20250924034417/http://www.usc.es/~economet/reviews/aeid2421.pdf"
+    }
+   ],
+   "first": "2025-09-24",
+   "last": "2025-09-24",
+   "queried": "http://www.usc.es/~economet/reviews/aeid2421.pdf",
+   "segments": [
+    {
+     "captures": 1,
+     "from": "2025-09-24",
+     "state": "moved",
+     "target": "https://www.usc.es/economet/reviews/aeid2421.pdf",
+     "to": "2025-09-24"
+    }
+   ],
+   "ticks": [
+    [
+     "2025-09-24",
+     "moved"
+    ]
+   ],
+   "url": "http://www.usc.es/~economet/reviews/aeid2421.pdf",
+   "years": {
+    "2025": 2
    }
   },
   "3NAWHWFB": {
@@ -5742,6 +5780,202 @@
     "2020": 2,
     "2021": 1,
     "2024": 3
+   }
+  },
+  "IZWKZ79D": {
+   "blips": 0,
+   "captures": 37,
+   "days": 32,
+   "events": [
+    {
+     "date": "2014-01-31",
+     "kind": "first",
+     "state": "live",
+     "status": "200",
+     "title": "20 Songs by Women that Will Turn 20 in 2014 | The Hairpin",
+     "ts": "20140131070734",
+     "wayback": "https://web.archive.org/web/20140131070734/http://thehairpin.com:80/2014/01/20-songs-by-women-that-will-turn-20-in-2014"
+    },
+    {
+     "date": "2025-08-15",
+     "kind": "last",
+     "status": "301",
+     "ts": "20250815205410",
+     "wayback": "https://web.archive.org/web/20250815205410/http://thehairpin.com/2014/01/20-songs-by-women-that-will-turn-20-in-2014"
+    }
+   ],
+   "first": "2014-01-31",
+   "last": "2025-08-15",
+   "queried": "https://www.thehairpin.com/2014/01/20-songs-by-women-that-will-turn-20-in-2014/",
+   "segments": [
+    {
+     "captures": 31,
+     "from": "2014-01-31",
+     "state": "live",
+     "to": "2023-02-07"
+    }
+   ],
+   "ticks": [
+    [
+     "2014-01-31",
+     "live"
+    ],
+    [
+     "2014-02-01",
+     "live"
+    ],
+    [
+     "2014-02-01",
+     "live"
+    ],
+    [
+     "2014-02-02",
+     "live"
+    ],
+    [
+     "2014-02-03",
+     "live"
+    ],
+    [
+     "2014-02-03",
+     "live"
+    ],
+    [
+     "2014-02-04",
+     "live"
+    ],
+    [
+     "2014-02-05",
+     "live"
+    ],
+    [
+     "2014-02-19",
+     "live"
+    ],
+    [
+     "2014-03-01",
+     "live"
+    ],
+    [
+     "2014-03-03",
+     "live"
+    ],
+    [
+     "2014-04-23",
+     "live"
+    ],
+    [
+     "2014-04-25",
+     "live"
+    ],
+    [
+     "2014-07-08",
+     "live"
+    ],
+    [
+     "2014-08-26",
+     "live"
+    ],
+    [
+     "2014-09-28",
+     "live"
+    ],
+    [
+     "2014-10-03",
+     "live"
+    ],
+    [
+     "2014-11-03",
+     "live"
+    ],
+    [
+     "2014-12-03",
+     "live"
+    ],
+    [
+     "2015-01-03",
+     "live"
+    ],
+    [
+     "2015-02-17",
+     "live"
+    ],
+    [
+     "2015-05-09",
+     "live"
+    ],
+    [
+     "2015-06-20",
+     "live"
+    ],
+    [
+     "2015-08-23",
+     "live"
+    ],
+    [
+     "2016-02-18",
+     "live"
+    ],
+    [
+     "2016-12-20",
+     "live"
+    ],
+    [
+     "2018-01-18",
+     "live"
+    ],
+    [
+     "2018-01-19",
+     "live"
+    ],
+    [
+     "2018-01-19",
+     "live"
+    ],
+    [
+     "2018-01-19",
+     "live"
+    ],
+    [
+     "2018-01-19",
+     "live"
+    ],
+    [
+     "2019-09-16",
+     "live"
+    ],
+    [
+     "2020-11-11",
+     "live"
+    ],
+    [
+     "2020-11-11",
+     "live"
+    ],
+    [
+     "2022-12-01",
+     "live"
+    ],
+    [
+     "2023-02-07",
+     "live"
+    ],
+    [
+     "2025-08-15",
+     "live"
+    ]
+   ],
+   "url": "https://www.thehairpin.com/2014/01/20-songs-by-women-that-will-turn-20-in-2014/",
+   "years": {
+    "2014": 17,
+    "2015": 5,
+    "2016": 3,
+    "2018": 2,
+    "2019": 1,
+    "2020": 1,
+    "2022": 1,
+    "2023": 1,
+    "2025": 1
    }
   },
   "JS33JYCI": {

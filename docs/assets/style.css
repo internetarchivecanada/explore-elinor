@@ -374,7 +374,7 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 /* About: the citation index's "Archived?" pills, each followed by what it means. */
 .about-pills { list-style: none; padding: 0; margin: 10px 0 14px; }
 .about-pills li { margin: 0.5em 0; }
-.about-pills .v2-pill { min-width: 7.5em; text-align: center; margin-right: 10px; }
+.about-pills .v2-pill, .about-pills .url-pill { min-width: 7.5em; text-align: center; margin-right: 10px; }
 .about-notes li { margin: 0.35em 0; }
 .v2-tile:hover { filter: brightness(0.96); }
 .v2-tile[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -533,3 +533,57 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 .ci-detail-body .card-links a { margin-right: 14px; }
 .ci-fan .fan { margin: 4px 0 0; }
 @media (max-width: 760px) { .ci-detail-body { grid-template-columns: 1fr; } }
+
+/* By URL (urls.html, renderUrls): the citation index's ledger, one row per cited address, with a
+   Link History strip per row on one shared time axis. Colours are Link History's (.lh-*). */
+.url-host { font-weight: 600; }
+.url-path { color: var(--quiet); word-break: break-all; }
+.url-address { min-width: 16rem; }
+/* The citation sits inside the row's toggle button, on its own line under the address. */
+.url-address .url-cite { display: block; margin: 3px 0 0 1.2em; font-size: 0.82rem; color: var(--ink); }
+.url-address .ci-toggle:hover .url-cite { color: var(--accent); }
+.url-history { width: 270px; }
+.url-history p { margin: 2px 0 0; font-size: 0.82rem; }
+.url-strip, .url-axis { display: block; overflow: visible; }
+.url-axis text { font-size: 10px; fill: var(--quiet); letter-spacing: 0; }
+.url-visit { stroke: var(--ink); stroke-width: 2; }
+.url-when { width: 9.5rem; font-size: 0.85rem; white-space: nowrap; }
+.url-then { font-weight: 600; }
+.url-then-live { color: var(--st-live); }
+.url-then-moved { color: color-mix(in srgb, var(--st-moved) 75%, var(--ink)); }
+.url-then-warn { color: color-mix(in srgb, var(--st-none) 70%, var(--ink)); }
+.url-then-gone { color: var(--st-gone); }
+.url-now { width: 9rem; }
+.url-pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; border: 2px solid var(--st-unknown); white-space: nowrap; }
+.url-pill-live { border-color: var(--st-live); }
+.url-pill-moved { border-color: var(--st-moved); }
+.url-pill-warn { border-color: var(--st-none); background: var(--warn-soft); }
+.url-pill-gone { border-color: var(--st-gone); background: color-mix(in srgb, var(--st-gone) 10%, var(--bg)); }
+.url-pill-quiet { border-style: dashed; border-color: var(--quiet); color: var(--quiet); }
+/* The subtype under a pill ("soft 404: error page"): quiet, so the pills stay the signal. */
+.url-sub { margin: 3px 0 0; font-size: 0.76rem; line-height: 1.25; }
+.url-broke { margin: 4px 0 0; font-size: 0.78rem; font-weight: 600; color: var(--st-gone); }
+.url-seg-live { background: var(--st-live); }
+.url-seg-moved { background: var(--st-moved); }
+.url-seg-warn { background: var(--st-none); }
+.url-seg-gone { background: var(--st-gone); }
+.url-seg-quiet { background: repeating-linear-gradient(45deg, var(--line) 0 4px, var(--bg) 4px 8px); }
+.url-count { display: inline-flex; align-items: center; gap: 4px; }
+/* The strips' key, just above the table: each mark drawn as in the strips. */
+.url-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 0.8rem; margin: 4px 0 8px; }
+.url-legend-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.url-legend-mark { display: block; overflow: visible; }
+/* Square swatches here (the work page's are thin bars beside its lane labels). */
+.url-count .lh-swatch, .url-chip .lh-swatch { width: 10px; height: 10px; border-radius: 2px; margin-right: 2px; }
+.url-detail { max-width: 62rem; }
+/* An address's role (Cited URL, DOI, Open Library…) before its host; the cited URL in ink. */
+.url-role { margin-right: 2px; vertical-align: 1px; }
+.ci-toggle .url-role-cited { color: var(--ink); border-color: var(--quiet); }
+/* A record tagged TEST CASE: dashed, like other not-cited marks. */
+.url-test { border-style: dashed; background: var(--bg); }
+/* The history as a metadata record: field names in a narrow column, like a catalog record. */
+.url-meta h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--quiet); margin: 12px 0 6px; }
+.url-meta dl { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 3px 14px; margin: 0; font-size: 0.88rem; }
+.url-meta dt { color: var(--quiet); }
+.url-meta dd { margin: 0; word-break: break-word; }
+.url-detail .card-links a { margin-right: 14px; }

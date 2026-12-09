@@ -70,8 +70,10 @@ WAYS = [
 ]
 
 # Zotero tags shown as flags on cards and work pages. Tag a record "Unprocessed" in Zotero to
-# mark it as not yet cleaned up (for example, a TV interview typed as a book).
-FLAG_TAGS = {"Unprocessed": "Unprocessed", "ISSUE": "Open issue", "TO ADD": "To add"}
+# mark it as not yet cleaned up (for example, a TV interview typed as a book). "TEST CASE" marks
+# a record added to try something out, not because a source cites it (2026-12-09: an AEID
+# article, for journal hijacking); By URL and Link History take these in even when uncited.
+FLAG_TAGS = {"Unprocessed": "Unprocessed", "ISSUE": "Open issue", "TO ADD": "To add", "TEST CASE": "Test case"}
 
 LANGUAGES = {"en": "English", "eng": "English", "es": "Spanish", "spa": "Spanish",
              "zh": "Chinese", "chi": "Chinese", "fr": "French", "fre": "French",
