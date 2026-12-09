@@ -463,13 +463,22 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 .v2-pill-unchecked, .v2-pill-unmatched { border-style: dashed; border-color: var(--quiet); color: var(--quiet); }
 .ci-chip-restricted { border-color: var(--quiet); background: var(--soft); }
 .ci-chip-unchecked, .ci-chip-uncited { border-style: dashed; border-color: var(--quiet); }
+/* Set apart from the "do we have it?" chips: a different question about the same works. */
+.ci-chip-many { margin-left: 14px; }
+/* ⚑ the team's flag on a record (ISSUE / TO ADD in Zotero): amber, like "still checking". */
+.ci-flag { display: inline-block; color: color-mix(in srgb, var(--st-none) 75%, var(--ink)); font-size: 1.05rem; line-height: 1.2; cursor: help; }
+/* The flag column: narrow and centred, so the flags line up down the page. */
+.ci-table .ci-flagcol { width: 2.8rem; text-align: center; padding-left: 4px; padding-right: 4px; }
+.ci-flag.static { margin: 0 6px 0 0; cursor: auto; }
+.ci-chip-flag { margin-left: 14px; border-color: var(--st-none); }
+.ci-callout { margin: 8px 0; }
+.ci-callout summary { margin-top: 4px; }
 .ci-count-restricted { color: var(--quiet); font-weight: 600; }
 .ci-counts { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.9rem; }
 .ci-count-archived { color: color-mix(in srgb, var(--st-archived) 80%, var(--ink)); font-weight: 600; }
 .ci-count-atrisk { color: color-mix(in srgb, var(--st-none) 70%, var(--ink)); font-weight: 600; }
 .ci-count-lost { color: color-mix(in srgb, var(--st-gone) 80%, var(--ink)); font-weight: 600; }
 .ci-controls .v2-chips { margin-bottom: 8px; align-items: center; }
-.ci-chips-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--quiet); margin-right: 2px; }
 /* What kind of source cites it ("Wikipedia", later "Blog post"…): a small grey label before its name. */
 .ci-tag { display: inline-block; font-size: 0.7rem; padding: 0 6px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line); color: var(--quiet); }
 .ci-open .ci-tag, .ci-detail .ci-tag { background: var(--bg); }
@@ -488,7 +497,9 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
 .ci-have { width: 11rem; }
 .ci-have .link-chips { margin: 6px 0 0; }
 .ci-cite p { margin: 2px 0 0 1.2em; font-size: 0.82rem; }
-.ci-toggle { font: inherit; font-weight: 600; text-align: left; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+/* Author first, as in a reference list; the title carries the weight. */
+.ci-toggle { font: inherit; text-align: left; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.ci-title { font-weight: 600; }
 .ci-toggle:hover { color: var(--accent); }
 .ci-caret { display: inline-block; width: 1.2em; color: var(--quiet); }
 .ci-links { width: 4.5rem; white-space: nowrap; }

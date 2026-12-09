@@ -1442,7 +1442,8 @@ function renderWork(snap, main) {
  *   id: the Zotero key, or "ref:<source>:<n>" for an unmatched location; places in source order
  *   (source: a citingSources entry, or an archive-pass one with cites false); uses: how many
  *   times it's cited (locations, or one per citing source without numbers; 0 when not cited
- *   yet); order: position of its first appearance, for "Source order".
+ *   yet); order: position of its first appearance (the tiebreak within "Gaps first" and the
+ *   other sorts).
  */
 function citationIndex(snap) {
   const items = byKey(snap);
@@ -1526,6 +1527,49 @@ function citingSources(snap) {
   });
 }
 
+/**
+ * A text's filing form: lower case, accents dropped, leading punctuation dropped, and (for
+ * titles) a leading "The", "A" or "An" skipped, as library catalogs file them.
+ * @param {string} s
+ * @param {boolean} [title] - also skip a leading article.
+ * @returns {string}
+ */
+function filingForm(s, title = false) {
+  let out = (s || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/^[^\p{L}\p{N}]+/u, "");
+  if (title) out = out.replace(/^(the|a|an)\s+/, "");
+  return out;
+}
+
+/**
+ * The sort key for "Bibliographic" order: first author's last name, then
+ * year, then title. A work with no author files by its title, as in a reference list; one with
+ * no year comes after the dated ones. Plain string comparison of these keys gives that order.
+ * @param {Object} e - a citationIndex entry.
+ * @returns {string}
+ */
+function bibKey(e) {
+  const item = e.item;
+  const first = item && item.creators ? item.creators.split(",")[0].replace(/ et al\.$/, "") : "";
+  const author = first ? filingForm(first) : filingForm(e.title, true);
+  // \u0001 sorts before any letter, so "Ostrom" files ahead of "Ostrom-Smith".
+  return `${author}\u0001${item && item.year ? item.year : "9999"}\u0001${filingForm(e.title, true)}`;
+}
+
+/**
+ * What the team has flagged on a record in Zotero, in words, for the citation index's ⚑ flag:
+ * an ISSUE tag ("Open issue") or a TO ADD tag. Only the team's own flags: gaps a check could
+ * find (no year, a gone link) aren't flagged, since they'd mark a third of the works.
+ * @param {Object|undefined} item - snapshot item.
+ * @returns {string[]} empty when nothing is flagged.
+ */
+function flagged(item) {
+  if (!item) return [];
+  return [
+    hasIssue(item) ? "We're still checking this one (open issue)." : null,
+    item.flags.includes("To add") ? "Marked \"to add\": something still needs adding to this record." : null,
+  ].filter(Boolean);
+}
+
 /** "blog post" → "Blog post", for chips and labels; other letters are left alone. */
 function capitalize(s) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
@@ -1551,16 +1595,16 @@ function indexState(item) {
  * row's pill, the chip label, and its meaning for the pill's tooltip. In display order.
  */
 const HAVE = {
-  archived: { symbol: "●", count: "we have", pill: "We have it", chip: "We have it", meaning: STATE_MEANINGS.archived },
-  atrisk: { symbol: "◌", count: "no copy yet", pill: "No copy yet", chip: "No copy yet",
+  archived: { symbol: "●", count: "we have", pill: "We have it", chip: "Have", meaning: STATE_MEANINGS.archived },
+  atrisk: { symbol: "◌", count: "no copy yet", pill: "No copy yet", chip: "No copy",
     meaning: "A web source with no Archive copy yet; the original still works, or we couldn't tell. It can be saved." },
   lost: { symbol: "✕", count: "lost", pill: "Lost", chip: "Lost", meaning: STATE_MEANINGS.lost },
   // Just "No" on the pill, chip and count (user's wording, 2026-12-09); the tooltip says why.
   restricted: { symbol: "⊘", count: "no", pill: "No", chip: "No",
     meaning: "No Archive copy, and as a book, article or other work under rights it isn't ours to copy (judged by its type)" },
-  unchecked: { symbol: "–", count: "not checked yet", pill: "Not checked yet", chip: "Not checked yet",
+  unchecked: { symbol: "–", count: "not checked yet", pill: "Not checked yet", chip: "Unchecked",
     meaning: "No archive pass has looked for a copy yet" },
-  unmatched: { symbol: "?", count: "not matched", pill: "Not matched", chip: "Not matched to a record", meaning: STATE_MEANINGS.unmatched },
+  unmatched: { symbol: "?", count: "not matched", pill: "Not matched", chip: "Unmatched", meaning: STATE_MEANINGS.unmatched },
 };
 
 /**
@@ -1596,7 +1640,8 @@ function placesLine(e, long = false) {
  * the citation, its convergence (number of links), and where it's cited (which source on the
  * web, and where in it: today Wikipedia articles and their refs; see citingSources).
  * A row opens in place: its places with editors' last-visit dates, its copies and link check,
- * and the Convergence fan. Filters and sort live in the URL (?have=&kind=&in=&many=1&q=&sort=).
+ * and the Convergence fan. Filters and sort live in the URL (?have=&cited=many|none&flag=1&q=&sort=). There's
+ * no filter by source (user, 2026-12-09: not needed); each row's "Where" says it.
  * @param {Object} snap - the snapshot.
  * @param {HTMLElement} main - the page's <main>.
  */
@@ -1612,11 +1657,14 @@ function renderCitations(snap, main) {
   const params = new URLSearchParams(location.search);
   const view = {
     have: params.get("have") || "",
-    kind: params.get("kind") || "",
-    in: params.get("in") || "",
-    many: params.get("many") === "1",
+    // "many": cited more than once; "none": not cited yet (archive-pass finds). One at a time.
+    // ?many=1 is the older form of ?cited=many, from links shared before 2026-12-09.
+    cited: params.get("cited") || (params.get("many") === "1" ? "many" : ""),
+    flag: params.get("flag") === "1",
     q: params.get("q") || "",
-    sort: params.get("sort") || "gaps",
+    // Reference order on landing (user, 2026-12-09): Ostrom's refs 1–60, then the rest,
+    // bibliographic within each group (see referenceOrder).
+    sort: params.get("sort") || "ref",
   };
   const open = new Set();
 
@@ -1641,7 +1689,7 @@ function renderCitations(snap, main) {
   const stack = h("div", { class: "ci-stack", role: "img",
     "aria-label": order.filter((s) => counts[s]).map((s) => `${counts[s]} ${HAVE[s].count}`).join(", ") },
   order.filter((s) => counts[s]).map((s) => {
-    const seg = h("span", { class: `ci-seg ci-seg-${s}`, title: `${HAVE[s].chip}: ${counts[s]}` });
+    const seg = h("span", { class: `ci-seg ci-seg-${s}`, title: `${HAVE[s].pill}: ${counts[s]}` });
     seg.style.flexGrow = String(counts[s]);
     return seg;
   }));
@@ -1664,10 +1712,9 @@ function renderCitations(snap, main) {
 
   // --- Filters.
   const chipsHave = h("div", { class: "v2-chips", role: "group", "aria-label": "Do we have it?" });
-  const chipsIn = h("div", { class: "v2-chips", role: "group", "aria-label": "Cited in" });
   const search = h("input", { id: "ci-q", type: "search", value: view.q, placeholder: "Search citations: title, author, year" });
   const sort = h("select", { id: "ci-sort" },
-    [["gaps", "Gaps first"], ["source", "Source order"], ["most", "Most cited"], ["links", "Most links"], ["title", "Title"]]
+    [["ref", "Article references"], ["record", "Bibliographic"], ["gaps", "Gaps first"], ["most", "Most cited"], ["links", "Most links"], ["title", "Title"]]
       .map(([v, label]) => h("option", { value: v, selected: view.sort === v }, label)));
   const status = h("p", { class: "quiet ci-status", "aria-live": "polite" });
   const table = h("table", { class: "ci-table" });
@@ -1675,9 +1722,9 @@ function renderCitations(snap, main) {
   /** Does an entry pass the filters, skipping one (so a chip's count reflects the others)? */
   function passes(e, skip) {
     if (skip !== "have" && view.have && (view.have === "gap" ? !["atrisk", "lost"].includes(stateOfEntry(e)) : stateOfEntry(e) !== view.have)) return false;
-    if (skip !== "kind" && view.kind && !e.places.some((p) => p.source.kind === view.kind)) return false;
-    if (skip !== "in" && view.in && !e.places.some((p) => p.source.id === view.in)) return false;
-    if (skip !== "many" && view.many && e.uses < 2) return false;
+    if (skip !== "cited" && view.cited === "many" && e.uses < 2) return false;
+    if (skip !== "cited" && view.cited === "none" && e.uses > 0) return false;
+    if (skip !== "flag" && view.flag && !flagged(e.item).length) return false;
     const q = view.q.trim().toLowerCase();
     if (q && ![e.title, e.item && e.item.creators, e.item && e.item.year].filter(Boolean).join(" ").toLowerCase().includes(q)) return false;
     return true;
@@ -1687,17 +1734,19 @@ function renderCitations(snap, main) {
   function syncUrl() {
     const p = new URLSearchParams();
     if (view.have) p.set("have", view.have);
-    if (view.kind) p.set("kind", view.kind);
-    if (view.in) p.set("in", view.in);
-    if (view.many) p.set("many", "1");
+    if (view.cited) p.set("cited", view.cited);
+    if (view.flag) p.set("flag", "1");
     if (view.q) p.set("q", view.q);
-    if (view.sort !== "gaps") p.set("sort", view.sort);
+    if (view.sort !== "ref") p.set("sort", view.sort);
     history.replaceState(null, "", `${location.pathname}${p.toString() ? `?${p}` : ""}`);
   }
 
-  /** A filter chip: pressed when its value is chosen; pressing a pressed chip clears it. */
-  const chip = (label, n, pressed, cls, onpress) => h("button", {
-    type: "button", class: `v2-chip ${cls || ""}`, "aria-pressed": pressed ? "true" : "false",
+  /**
+   * A filter chip: pressed when its value is chosen; pressing a pressed chip clears it. Labels
+   * are kept brief (user, 2026-12-09); `tip` spells the filter out on hover.
+   */
+  const chip = (label, n, pressed, cls, onpress, tip) => h("button", {
+    type: "button", class: `v2-chip ${cls || ""}`, "aria-pressed": pressed ? "true" : "false", title: tip || null,
     onclick: () => { onpress(); syncUrl(); draw(); },
   }, `${label} (${n})`);
 
@@ -1707,7 +1756,8 @@ function renderCitations(snap, main) {
   const RANK = { lost: 0, atrisk: 1, unmatched: 2, restricted: 3, archived: 4, unchecked: 5 };
   const SORTS = {
     gaps: (a, b) => RANK[stateOfEntry(a)] - RANK[stateOfEntry(b)] || a.order - b.order,
-    source: (a, b) => a.order - b.order,
+    // Bibliographic order, as in a reference list: first author, then year, then title.
+    record: (a, b) => bibKey(a) < bibKey(b) ? -1 : bibKey(a) > bibKey(b) ? 1 : 0,
     most: (a, b) => b.uses - a.uses || a.order - b.order,
     links: (a, b) => (b.item ? recordLinks(b.item).length : 0) - (a.item ? recordLinks(a.item).length : 0) || a.order - b.order,
     title: (a, b) => a.title.localeCompare(b.title),
@@ -1723,23 +1773,39 @@ function renderCitations(snap, main) {
     const links = item ? recordLinks(item) : [];
     const isOpen = open.has(e.id);
     const toggle = () => { isOpen ? open.delete(e.id) : open.add(e.id); draw(); };
-    // From item.copies, not recordLinks: a cited URL that is itself on the Archive is a copy too,
-    // but recordLinks lists it as the original.
-    const copies = item ? item.copies.map((c) => ({ url: c.url, short: (LINK_KINDS[c.kind] || {}).short || "Archive copy" })) : [];
+    // Which kinds of copy we have, once each ("Wayback ×2"), without capture years: at this level
+    // the kind is what matters (user, 2026-12-09); dates are in the opened row's fan. From
+    // item.copies, not recordLinks: a cited URL that is itself on the Archive is a copy too, but
+    // recordLinks lists it as the original.
+    const copyKinds = new Map();
+    for (const c of item ? item.copies : []) {
+      const short = (LINK_KINDS[c.kind] || {}).short || "Archive copy";
+      copyKinds.set(short, (copyKinds.get(short) || 0) + 1);
+    }
     const tr = h("tr", { class: `ci-row${isOpen ? " ci-open" : ""}` },
       h("td", { class: "ci-have" }, h("span", { class: `v2-pill v2-pill-${state}`, title: HAVE[state].meaning }, HAVE[state].pill),
-        copies.length ? h("ul", { class: "link-chips" }, copies.map((l) => h("li", { class: "fan-copy", title: l.url },
-          l.short, waybackDate(l.url) ? h("span", { class: "quiet" }, ` ${waybackDate(l.url).slice(0, 4)}`) : null))) : null),
+        copyKinds.size ? h("ul", { class: "link-chips" }, [...copyKinds].map(([short, n]) => h("li", { class: "fan-copy" },
+          short, n > 1 ? h("span", { class: "quiet" }, ` ×${n}`) : null))) : null),
+      // The citation as in a reference list: author first, then (year), then the title.
       h("td", { class: "ci-cite" },
         h("button", { type: "button", class: "ci-toggle", "aria-expanded": isOpen ? "true" : "false", onclick: toggle },
-          h("span", { class: "ci-caret", "aria-hidden": "true" }, isOpen ? "▾" : "▸"), e.title),
-        item ? h("p", { class: "quiet" }, [TYPE_LABELS[item.type] || item.type, item.year, item.creators].filter(Boolean).join(" · "),
-          WEB_TYPES.has(item.type) ? " · ⏳ web" : "") : h("p", { class: "quiet" }, "Not matched to a record yet")),
+          h("span", { class: "ci-caret", "aria-hidden": "true" }, isOpen ? "▾" : "▸"),
+          item && item.creators ? [h("span", { class: "ci-author" }, item.creators), " ", `(${item.year || "n.d."}). `] : null,
+          h("span", { class: "ci-title" }, e.title),
+          // No author: the title leads (as it files), with the year after it.
+          item && !item.creators && item.year ? ` (${item.year})` : null),
+        item ? h("p", { class: "quiet" }, TYPE_LABELS[item.type] || item.type, WEB_TYPES.has(item.type) ? " · ⏳ web" : "")
+          : h("p", { class: "quiet" }, "Not matched to a record yet")),
       h("td", { class: "ci-links" }, item && links.length
         ? h("span", { class: "ci-fan-count", title: links.map((l) => l.short).join(" · ") }, fanIcon(links.map((l) => l.tone)), ` ${links.length}`)
         : h("span", { class: "quiet" }, "—")),
-      h("td", { class: "ci-where" }, placesLine(e), e.uses > 1 ? h("span", { class: "ci-uses", title: `Cited ${e.uses} times` }, `×${e.uses}`) : null));
-    return isOpen ? [tr, h("tr", { class: "ci-detail" }, h("td", { colspan: "4" }, detail(e)))] : [tr];
+      h("td", { class: "ci-where" }, placesLine(e), e.uses > 1 ? h("span", { class: "ci-uses", title: `Cited ${e.uses} times` }, `×${e.uses}`) : null),
+      // Flags in a column of their own, last (user, 2026-12-09): the citation column stays the
+      // clean, official citation, and a record that isn't clean yet shows down this column.
+      h("td", { class: "ci-flagcol" }, flagged(item).length
+        ? h("span", { class: "ci-flag", role: "img", "aria-label": flagged(item).join("; "), title: flagged(item).join("\n") }, "⚑")
+        : null));
+    return isOpen ? [tr, h("tr", { class: "ci-detail" }, h("td", { colspan: "5" }, detail(e)))] : [tr];
   }
 
   /** An opened row: where it's cited (with editors' visits), what the Archive has, the Convergence fan. */
@@ -1767,49 +1833,88 @@ function renderCitations(snap, main) {
             : item.archiveChecked ? "No Archive copy yet" : "Not checked yet"),
         h("p", { class: "quiet" }, linkLine(item, snap.linksCheckedOn) || "No original link"),
         canSave ? h("p", { class: "v2-save" }, extLink(`https://web.archive.org/save/${item.url}`, "Save it now")) : null,
-        hasIssue(item) ? h("p", {}, h("span", { class: "v2-issue-dot static", "aria-hidden": "true" }), "We're still checking this one.") : null,
+        // A team flag: what it says, with the working notes folded away (as on the article page).
+        flagged(item).length
+          ? h("div", { class: "v2-callout ci-callout" },
+            flagged(item).map((f) => h("p", {}, h("span", { class: "ci-flag static", "aria-hidden": "true" }, "⚑"), f)),
+            hasIssue(item) ? h("details", {}, h("summary", {}, "Show working notes"),
+              item.notes && item.notes.length ? item.notes.map(noteBlock) : h("p", { class: "quiet" }, "No note yet; see the Zotero record.")) : null)
+          : null,
         h("p", { class: "card-links" },
           h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, "See everything about this work →"),
           extLink(ZOTERO_ITEM(snap, item.key), "Zotero record"))),
       linkFan(snap, item, { compact: true }));
   }
 
-  /** Redraw the chips (with counts under the other filters), the status line and the ledger. */
+  /**
+   * Redraw the chips (with counts under the other filters), the status line and the ledger.
+   * A chip shows whenever the whole index has works in its state, even when the other filters
+   * bring its count to 0: chips that came and went with each click were hard to find.
+   */
   function draw() {
+    const inState = (s) => (st) => (s === "gap" ? st === "atrisk" || st === "lost" : st === s);
     const nHave = (fn) => all.filter((e) => passes(e, "have") && fn(stateOfEntry(e))).length;
+    const nCited = (fn) => all.filter((e) => passes(e, "cited") && fn(e)).length;
+    const citedChip = (value, label, tip, test) => (all.some(test) || view.cited === value
+      ? chip(label, nCited(test), view.cited === value, value === "many" ? "ci-chip-many" : "ci-chip-uncited",
+        () => { view.cited = view.cited === value ? "" : value; }, tip)
+      : null);
     fill(chipsHave,
-      chip("All", nHave(() => true), !view.have, "", () => { view.have = ""; }),
+      // All: back to the landing view (user, 2026-12-09): every filter and the search cleared,
+      // reference order. Pressed only when nothing is filtered.
+      chip("All", all.length, !view.have && !view.cited && !view.flag && !view.q.trim(), "", () => {
+        Object.assign(view, { have: "", cited: "", flag: false, q: "", sort: "ref" });
+        search.value = "";
+        sort.value = "ref";
+      }, "All works, in article reference order"),
       ["archived", "gap", "lost", "restricted", "unchecked", "unmatched"].map((s) => {
-        const n = nHave((st) => (s === "gap" ? st === "atrisk" || st === "lost" : st === s));
-        if (!n && view.have !== s) return null;
+        if (!all.some((e) => inState(s)(stateOfEntry(e))) && view.have !== s) return null;
         // "gap": web sources we could still save (no copy yet, including lost ones).
-        const label = s === "gap" ? "No copy yet" : HAVE[s].chip;
+        const label = s === "gap" ? "No copy" : HAVE[s].chip;
+        const tip = s === "gap" ? "Web sources with no Archive copy yet (they can be saved)" : HAVE[s].meaning;
         const cls = { archived: "v2-chip-archived", gap: "v2-chip-atrisk", lost: "v2-chip-dead", restricted: "ci-chip-restricted", unchecked: "ci-chip-unchecked" }[s];
-        return chip(label, n, view.have === s, cls, () => { view.have = view.have === s ? "" : s; });
-      }));
-    // Kinds of source ("Wikipedia articles", "Blog posts"): offered only once there's more than one.
-    const nKind = (k) => all.filter((e) => passes(e, "kind") && e.places.some((p) => p.source.kind === k)).length;
-    const nIn = (id) => all.filter((e) => passes(e, "in") && (!id || e.places.some((p) => p.source.id === id))).length;
-    fill(chipsIn,
-      h("span", { class: "ci-chips-label" }, "Where"),
-      sourceKinds.length > 1
-        ? sourceKinds.map((k) => chip(`${capitalize(k)}s`, nKind(k), view.kind === k, "", () => { view.kind = view.kind === k ? "" : k; }))
-        : null,
-      chip("Everywhere", nIn(""), !view.in, "", () => { view.in = ""; }),
-      // Citing sources by tag and name; archive passes by name alone ("Beyond Wikipedia: Ostrom").
-      [...sources, ...passes0].map((s) => (nIn(s.id) || view.in === s.id
-        ? chip(s.cites ? `${s.tag}: ${s.name}` : s.name, nIn(s.id), view.in === s.id, s.cites ? "" : "ci-chip-uncited",
-          () => { view.in = view.in === s.id ? "" : s.id; }) : null)),
-      chip("Cited more than once", all.filter((e) => passes(e, "many") && e.uses > 1).length, view.many, "",
-        () => { view.many = !view.many; }));
+        return chip(label, nHave(inState(s)), view.have === s, cls, () => { view.have = view.have === s ? "" : s; }, tip);
+      }),
+      // About the citation rather than the copy; one at a time (a work can't be both).
+      citedChip("many", "Cited multiple", "Cited more than once", (e) => e.uses > 1),
+      citedChip("none", "Uncited", "Not cited yet: found on archive.org by an archive pass", (e) => e.uses === 0),
+      // The team's own flags (ISSUE, TO ADD in Zotero), marked ⚑ in the Issue column.
+      all.some((e) => flagged(e.item).length) || view.flag
+        ? chip("⚑ Issue", all.filter((e) => passes(e, "flag") && flagged(e.item).length).length, view.flag, "ci-chip-flag",
+          () => { view.flag = !view.flag; }, "Flagged by the team: an open issue or something still to add")
+        : null);
 
-    const hits = all.filter((e) => passes(e)).sort(SORTS[view.sort] || SORTS.gaps);
+    const hits = all.filter((e) => passes(e));
     status.textContent = `Showing ${hits.length} of ${all.length} works`;
+    // One continuous list either way: reference order has no header rows (user, 2026-12-09).
+    const body = (view.sort === "ref" || !SORTS[view.sort] ? referenceOrder(hits) : [...hits].sort(SORTS[view.sort])).flatMap(row);
     fill(table,
       h("thead", {}, h("tr", {},
-        h("th", { scope: "col" }, "Do we have it?"), h("th", { scope: "col" }, "Citation"),
-        h("th", { scope: "col", title: "How many links stand for this one work" }, "Links"), h("th", { scope: "col" }, "Where it's cited"))),
-      h("tbody", {}, hits.length ? hits.flatMap(row) : h("tr", {}, h("td", { colspan: "4", class: "quiet" }, "No citations match."))));
+        h("th", { scope: "col" }, "Do we have it?"),
+        h("th", { scope: "col" }, "Citation"),
+        h("th", { scope: "col", title: "How many links stand for this one work" }, "Links"), h("th", { scope: "col" }, "Where it's cited"),
+        h("th", { scope: "col", class: "ci-flagcol", title: "Flagged by the team: an open issue or something still to add" }, "Issue"))),
+      h("tbody", {}, hits.length ? body : h("tr", {}, h("td", { colspan: "5", class: "quiet" }, "No citations match."))));
+  }
+
+  /**
+   * "Article references" order, what a visitor sees on landing (user, 2026-12-09): one continuous list,
+   * grouped by where each work was first found, with no headers. A source with a ref list
+   * (Ostrom) comes first in its own order, refs 1–60 as in the article (a work cited twice sits
+   * at its first ref); then the records tagged to it that no ref matched; then each source
+   * without a ref list (Arendt, Westin); then the archive passes' not-cited-yet finds. Each group
+   * after a ref list is in bibliographic order. A work appears once, in the group of its first place.
+   * @param {Object[]} hits - the citationIndex entries that pass the filters.
+   * @returns {Object[]} the same entries, in reference order.
+   */
+  function referenceOrder(hits) {
+    // By id: citationIndex builds its own source objects, so they aren't these ones.
+    const sourceRank = (s) => [...sources, ...passes0].findIndex((x) => x.id === s.id);
+    // Within a source: its numbered refs (0) before its tagged-only records (1).
+    const group = (e) => sourceRank(e.places[0].source) * 2 + (e.places[0].locs && !e.places[0].locs.length ? 1 : 0);
+    const firstRef = (e) => (e.places[0].locs && e.places[0].locs.length ? Math.min(...e.places[0].locs) : null);
+    return [...hits].sort((a, b) => group(a) - group(b)
+      || (firstRef(a) !== null && firstRef(b) !== null ? firstRef(a) - firstRef(b) : SORTS.record(a, b)));
   }
 
   search.addEventListener("input", () => { view.q = search.value; syncUrl(); draw(); });
@@ -1820,12 +1925,13 @@ function renderCitations(snap, main) {
     // Worded for citations anywhere on the web, not just Wikipedia (user, 2026-12-09): today's
     // sources are Wikipedia articles, and the page says so without being built around them.
     h("p", { class: "h2-lead" }, "Every work we've traced, once each: do we have it, how many links lead to it, and where it's cited."),
-    h("p", { class: "quiet" }, `So far the citing sources are ${sourcesByKind}`,
-      passes0.length ? ", plus works found on archive.org that nothing here cites yet. " : ". ",
-      "Prefer to start from a Wikipedia article? ", h("a", { href: "index.html" }, "Go to the article explorer →")),
+    // User's wording (2026-12-09). The "Go to the article explorer" link went: the menu bar's
+    // "By article" does that now.
+    h("p", { class: "quiet" }, `Seeded sources from ${sourcesByKind}`,
+      passes0.length ? ", plus works found on archive.org that nothing here cites yet." : "."),
     summary,
     h("div", { class: "ci-controls" },
-      chipsHave, chipsIn,
+      chipsHave,
       h("div", { class: "ci-search" },
         h("label", { for: "ci-q", class: "visually-hidden" }, "Search citations"), search,
         h("label", { for: "ci-sort" }, "Sort "), sort)),

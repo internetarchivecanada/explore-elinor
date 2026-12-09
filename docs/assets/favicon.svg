@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Explore Elinor favicon: a simplified Internet Archive building (entablature, columns,
+       steps) with a magnifying glass over its lower right, for exploring the Archive's holdings.
+       Drawn on a light tile so it reads on both light and dark browser tabs. -->
+  <defs>
+    <!-- Everything stays inside the rounded tile (the glass's halo would poke past its corner). -->
+    <clipPath id="tile"><rect width="32" height="32" rx="6"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+  <rect width="32" height="32" fill="#fdfdfb"/>
+  <g fill="#1d1d1b">
+    <!-- Roof and frieze -->
+    <rect x="3" y="4" width="21" height="3.2" rx="0.4"/>
+    <rect x="4" y="8.2" width="19" height="1.6"/>
+    <!-- Four columns -->
+    <rect x="5" y="10.8" width="2.6" height="10.6"/>
+    <rect x="9.8" y="10.8" width="2.6" height="10.6"/>
+    <rect x="14.6" y="10.8" width="2.6" height="10.6"/>
+    <rect x="19.4" y="10.8" width="2.6" height="10.6"/>
+    <!-- Base and step -->
+    <rect x="4" y="22.4" width="19" height="1.6"/>
+    <rect x="3" y="25" width="21" height="3" rx="0.4"/>
+  </g>
+  <!-- Magnifying glass: a light halo first, so the lens stands clear of the building. -->
+  <circle cx="22" cy="21" r="6.6" fill="#fdfdfb"/>
+  <line x1="26.2" y1="25.2" x2="29.6" y2="28.6" stroke="#fdfdfb" stroke-width="5.4" stroke-linecap="round"/>
+  <circle cx="22" cy="21" r="4.6" fill="#fdfdfb" fill-opacity="0.85" stroke="#2a6fd6" stroke-width="2.4"/>
+  <line x1="25.6" y1="24.6" x2="29" y2="28" stroke="#2a6fd6" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>
