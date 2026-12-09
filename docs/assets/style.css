@@ -107,7 +107,6 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 /* Cards and grids */
 .card { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: var(--bg); }
 .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
-.grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 /* Home: a "beyond Wikipedia" card sits under its article's card (app.js renderHome). Only
    where the grid is sure to have four columns; narrower, the cards just flow. */
 @media (min-width: 900px) {
@@ -116,10 +115,10 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 }
 .bar { height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; margin: 8px 0; }
 .bar span { display: block; height: 100%; background: var(--accent); }
-.item-card h3 a { color: var(--ink); text-decoration: none; }
-.item-card h3 a:hover { color: var(--accent); }
-.item-card p { margin: 0.3em 0; }
-.card-links a { margin-right: 12px; }
+/* Browse's list rows: the citation links to its work page, in ink like the index's, accent on hover. */
+.browse-title { color: var(--ink); text-decoration: none; }
+.browse-title:hover .ci-title, .browse-title:focus .ci-title { color: var(--accent); text-decoration: underline; }
+.browse-table .ci-cite p { margin-left: 0; }.card-links a { margin-right: 12px; }
 
 /* Search box (Browse) and the home page's browse-by chips */
 .search { display: flex; gap: 8px; margin: 16px 0; }

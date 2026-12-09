@@ -10,7 +10,8 @@
  *             and headline, spotlight chips, one tile per reference (fill = Archive copy,
  *             border = link check, dashed = web source), open issues folded away; a selected
  *             tile's record box shows its links at a glance beside a small link-fan icon
- *   browse  - the card catalog with search and filters (?q=&way=&copy=&type=&lang=&flag=)
+ *   browse  - the whole collection as a list (rows like the citation index's, in bibliographic
+ *             order) with search and filters (?q=&way=&copy=&type=&lang=&flag=)
  *   work    - one record (?key=ZOTEROKEY): a card with its pills and the four questions answered
  *             in one strip (where cited, is it safe, how many links, other versions), then
  *             Convergence (link fan, then Link History: the cited address over time in the
@@ -187,12 +188,6 @@ function stateOf(item) {
   if (!item.archiveChecked) return "unchecked";
   // No copy: an unknown link (blocked, timed out, no URL) counts as at risk, not lost.
   return linkGone(item) ? "lost" : "atrisk";
-}
-
-/** A small "● Archived" badge for a state, with its meaning as a tooltip. */
-function stateBadge(state) {
-  const s = STATES[state];
-  return h("span", { class: `state state-${state}`, title: STATE_MEANINGS[state] }, `${s.symbol} ${s.label}`);
 }
 
 /**
@@ -685,12 +680,15 @@ function renderArticle(snap, main) {
     legend,
     detail,
     // Browse, filtered to this way in under "Found through".
-    h("p", { class: "v2-browse" }, h("a", { href: `browse.html?way=${encodeURIComponent(way.id)}` }, "Browse all items as cards →")),
+    h("p", { class: "v2-browse" }, h("a", { href: `browse.html?way=${encodeURIComponent(way.id)}` }, "Browse all items as a list →")),
   );
   spotlight();
 }
 
-/** Browse: search box, facet filters and catalog cards. State lives in the URL. */
+/**
+ * Browse: search box, facet filters and the records as a list in bibliographic order, its rows
+ * like the citation index's (see browseRow). State lives in the URL.
+ */
 function renderBrowse(snap, main) {
   const FACETS = [
     // "Found through" (user's wording, 2026-12-03): the code says "way in", but readers couldn't guess it.
@@ -707,6 +705,15 @@ function renderBrowse(snap, main) {
   const chosen = Object.fromEntries(FACETS.map((f) => [f.id, new Set(params.getAll(f.id))]));
   let query = params.get("q") || "";
   let shown = 60;
+  // In bibliographic order, like a reference list (the rows read author first).
+  const ordered = [...snap.items].sort((a, b) => {
+    const ka = bibKey({ item: a, title: a.title });
+    const kb = bibKey({ item: b, title: b.title });
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+  // Where each record was found, worked out the citation index's way (articles with ref
+  // numbers, archive passes), for the "Found through" column.
+  const places = new Map(citationIndex(snap).filter((e) => e.item).map((e) => [e.item.key, e]));
 
   const input = h("input", { id: "q", type: "search", value: query, placeholder: `Search ${snap.items.length} items: title, author, year` });
   const aside = h("aside", { id: "filters", class: "facets", "aria-label": "Filters" });
@@ -727,7 +734,7 @@ function renderBrowse(snap, main) {
     history.replaceState(null, "", `${location.pathname}${p.toString() ? `?${p}` : ""}`);
   }
 
-  /** Redraw the facets (counts reflect the other active filters) and the cards. */
+  /** Redraw the facets (counts reflect the other active filters) and the list. */
   function draw() {
     fill(aside, FACETS.map((f) => {
       const counts = new Map();
@@ -742,12 +749,39 @@ function renderBrowse(snap, main) {
       return h("fieldset", {}, h("legend", {}, f.label), rows);
     }));
 
-    const hits = snap.items.filter((i) => passes(i));
+    const hits = ordered.filter((i) => passes(i));
     fill(results,
       h("p", { class: "quiet" }, `Showing ${Math.min(shown, hits.length)} of ${hits.length}`),
-      h("div", { class: "grid-cards" }, hits.slice(0, shown).map((i) => itemCard(snap, i))),
+      h("div", { class: "ci-scroll" }, h("table", { class: "ci-table browse-table" },
+        h("thead", {}, h("tr", {},
+          h("th", { scope: "col" }, "Citation"),
+          h("th", { scope: "col", title: "How many links stand for this one work" }, "Links"),
+          h("th", { scope: "col" }, "Found through"),
+          h("th", { scope: "col" }, "Archived?"),
+          h("th", { scope: "col", class: "ci-flagcol", title: "Flagged by the team: an open issue or something still to add" }, "Issue"))),
+        h("tbody", {}, hits.length ? hits.slice(0, shown).map(browseRow)
+          : h("tr", {}, h("td", { colspan: "5", class: "quiet" }, "Nothing matches."))))),
       hits.length > shown ? h("button", { type: "button", class: "more", onclick: () => { shown += 60; draw(); } }, "Show more") : null,
     );
+  }
+
+  /**
+   * One record as a list row, like the citation index's (user, 2026-12-09: a list, not cards):
+   * the citation (authors first, its title linking to the work page), its links, where it was
+   * found (article and refs, or the archive pass), do we have it (after where it was found, in
+   * Browse: user, 2026-12-09), and the team's ⚑ flag. Rows don't open in place here: the title
+   * leads to the work page.
+   */
+  function browseRow(item) {
+    const entry = places.get(item.key);
+    return h("tr", { class: "ci-row" },
+      h("td", { class: "ci-cite" },
+        h("a", { class: "browse-title", href: `work.html?key=${encodeURIComponent(item.key)}` }, citationText(item, item.title)),
+        citationMeta(item, { language: true })),
+      linksCell(item),
+      h("td", { class: "ci-where" }, entry ? placesLine(entry) : h("span", { class: "quiet" }, "Not tagged to an article or archive pass")),
+      haveCell(item),
+      issueCell(item));
   }
 
   input.addEventListener("input", () => { query = input.value; shown = 60; syncUrl(); draw(); });
@@ -756,25 +790,6 @@ function renderBrowse(snap, main) {
     h("div", { class: "search", role: "search" }, h("label", { for: "q", class: "visually-hidden" }, "Search"), input),
     h("div", { class: "browse" }, aside, results));
   draw();
-}
-
-/** One catalog card for an item. */
-function itemCard(snap, item) {
-  const state = stateOf(item);
-  // Article names only: "beyond Wikipedia" ways (Ostrom's, Westin's) aren't citations.
-  const tagged = item.ways.map((w) => snap.ways.find((x) => x.id === w)).filter(Boolean);
-  const ways = tagged.filter((w) => w.kind === "article").map((w) => w.name);
-  return h("article", { class: "card item-card" },
-    h("p", { class: "quiet" }, [item.flags.join(" · "), TYPE_LABELS[item.type] || item.type, item.year, item.language].filter(Boolean).join(" · ")),
-    h("h3", {}, h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, item.title)),
-    item.creators || item.source ? h("p", { class: "quiet" }, [item.creators, item.source].filter(Boolean).join(" · ")) : null,
-    h("p", {}, tagged.length ? `Cited in: ${ways.join(", ") || "no article (beyond Wikipedia)"}` : "Not tagged to an article"),
-    item.refs.length > 1 ? h("p", {}, `Cited ${item.refs.length} times: refs ${item.refs.join(", ")}`) : null,
-    h("p", {}, stateBadge(state), item.related.length ? ` · ${item.related.length} related` : ""),
-    h("p", { class: "card-links" },
-      h("a", { href: `work.html?key=${encodeURIComponent(item.key)}` }, "Open work →"), " ",
-      extLink(ZOTERO_ITEM(snap, item.key), "Zotero")),
-  );
 }
 
 /**
@@ -1570,6 +1585,75 @@ function flagged(item) {
   ].filter(Boolean);
 }
 
+// ---------------------------------------------------------------------------------------------
+// List rows shared by the citation index and Browse, so the two lists read the same
+
+/**
+ * The "Archived?" cell (headed "Do we have it?" until 2026-12-09): the answer as a pill (indexState), and the kinds of copy we have,
+ * once each ("Wayback ×2"), without capture years: at this level the kind is what matters
+ * (user, 2026-12-09); dates are on the work page and in the opened row's fan. From item.copies,
+ * not recordLinks: a cited URL that is itself on the Archive is a copy too, but recordLinks
+ * lists it as the original.
+ * @param {Object|undefined} item - snapshot item, or undefined for an unmatched ref.
+ * @returns {HTMLTableCellElement}
+ */
+function haveCell(item) {
+  const state = indexState(item);
+  const copyKinds = new Map();
+  for (const c of item ? item.copies : []) {
+    const short = (LINK_KINDS[c.kind] || {}).short || "Archive copy";
+    copyKinds.set(short, (copyKinds.get(short) || 0) + 1);
+  }
+  return h("td", { class: "ci-have" }, h("span", { class: `v2-pill v2-pill-${state}`, title: HAVE[state].meaning }, HAVE[state].pill),
+    copyKinds.size ? h("ul", { class: "link-chips" }, [...copyKinds].map(([short, n]) => h("li", { class: "fan-copy" },
+      short, n > 1 ? h("span", { class: "quiet" }, ` ×${n}`) : null))) : null);
+}
+
+/**
+ * A citation as in a reference list: authors, (year), then the title in bold; with no author,
+ * the title leads (as it files) with the year after it.
+ * @param {Object|undefined} item - snapshot item.
+ * @param {string} title - the title to show (an unmatched ref's own title when there's no item).
+ * @returns {Node[]}
+ */
+function citationText(item, title) {
+  return [
+    item && item.creators ? [h("span", { class: "ci-author" }, item.creators), " ", `(${item.year || "n.d."}). `] : null,
+    h("span", { class: "ci-title" }, title),
+    item && !item.creators && item.year ? ` (${item.year})` : null,
+  ].flat().filter(Boolean);
+}
+
+/**
+ * The quiet line under a citation: its type, a ⏳ for web sources, and optionally its language
+ * and the flags that have no column of their own (e.g. Unprocessed).
+ * @param {Object} item - snapshot item.
+ * @param {{language?: boolean}} [opts] - language: add the language (Browse filters by it).
+ * @returns {HTMLElement}
+ */
+function citationMeta(item, opts = {}) {
+  const extraFlags = item.flags.filter((f) => f !== "Open issue" && f !== "To add");
+  return h("p", { class: "quiet" }, [TYPE_LABELS[item.type] || item.type, WEB_TYPES.has(item.type) ? "⏳ web" : null,
+    opts.language ? item.language : null, ...extraFlags].filter(Boolean).join(" · "));
+}
+
+/** The Links cell: a small link fan and how many links stand for the work ("—" for none). */
+function linksCell(item) {
+  const links = item ? recordLinks(item) : [];
+  return h("td", { class: "ci-links" }, links.length
+    ? h("span", { class: "ci-fan-count", title: links.map((l) => l.short).join(" · ") }, fanIcon(links.map((l) => l.tone)), ` ${links.length}`)
+    : h("span", { class: "quiet" }, "—"));
+}
+
+/**
+ * The Issue cell, last in the row (user, 2026-12-09): the citation column stays the clean,
+ * official citation, and a record the team has flagged shows as ⚑ down this column.
+ */
+function issueCell(item) {
+  const f = flagged(item);
+  return h("td", { class: "ci-flagcol" }, f.length ? h("span", { class: "ci-flag", role: "img", "aria-label": f.join("; "), title: f.join("\n") }, "⚑") : null);
+}
+
 /** "blog post" → "Blog post", for chips and labels; other letters are left alone. */
 function capitalize(s) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
@@ -1595,7 +1679,8 @@ function indexState(item) {
  * row's pill, the chip label, and its meaning for the pill's tooltip. In display order.
  */
 const HAVE = {
-  archived: { symbol: "●", count: "we have", pill: "We have it", chip: "Have", meaning: STATE_MEANINGS.archived },
+  // "Yes" answers the "Archived?" column and pairs with the "No" pill (user, 2026-12-09).
+  archived: { symbol: "●", count: "archived", pill: "Yes", chip: "Yes", meaning: STATE_MEANINGS.archived },
   atrisk: { symbol: "◌", count: "no copy yet", pill: "No copy yet", chip: "No copy",
     meaning: "A web source with no Archive copy yet; the original still works, or we couldn't tell. It can be saved." },
   lost: { symbol: "✕", count: "lost", pill: "Lost", chip: "Lost", meaning: STATE_MEANINGS.lost },
@@ -1711,7 +1796,7 @@ function renderCitations(snap, main) {
           : null)));
 
   // --- Filters.
-  const chipsHave = h("div", { class: "v2-chips", role: "group", "aria-label": "Do we have it?" });
+  const chipsHave = h("div", { class: "v2-chips", role: "group", "aria-label": "Archived?" });
   const search = h("input", { id: "ci-q", type: "search", value: view.q, placeholder: "Search citations: title, author, year" });
   const sort = h("select", { id: "ci-sort" },
     [["ref", "Article references"], ["record", "Bibliographic"], ["gaps", "Gaps first"], ["most", "Most cited"], ["links", "Most links"], ["title", "Title"]]
@@ -1769,42 +1854,17 @@ function renderCitations(snap, main) {
    */
   function row(e) {
     const item = e.item;
-    const state = stateOfEntry(e);
-    const links = item ? recordLinks(item) : [];
     const isOpen = open.has(e.id);
     const toggle = () => { isOpen ? open.delete(e.id) : open.add(e.id); draw(); };
-    // Which kinds of copy we have, once each ("Wayback ×2"), without capture years: at this level
-    // the kind is what matters (user, 2026-12-09); dates are in the opened row's fan. From
-    // item.copies, not recordLinks: a cited URL that is itself on the Archive is a copy too, but
-    // recordLinks lists it as the original.
-    const copyKinds = new Map();
-    for (const c of item ? item.copies : []) {
-      const short = (LINK_KINDS[c.kind] || {}).short || "Archive copy";
-      copyKinds.set(short, (copyKinds.get(short) || 0) + 1);
-    }
     const tr = h("tr", { class: `ci-row${isOpen ? " ci-open" : ""}` },
-      h("td", { class: "ci-have" }, h("span", { class: `v2-pill v2-pill-${state}`, title: HAVE[state].meaning }, HAVE[state].pill),
-        copyKinds.size ? h("ul", { class: "link-chips" }, [...copyKinds].map(([short, n]) => h("li", { class: "fan-copy" },
-          short, n > 1 ? h("span", { class: "quiet" }, ` ×${n}`) : null))) : null),
-      // The citation as in a reference list: author first, then (year), then the title.
+      haveCell(item),
       h("td", { class: "ci-cite" },
         h("button", { type: "button", class: "ci-toggle", "aria-expanded": isOpen ? "true" : "false", onclick: toggle },
-          h("span", { class: "ci-caret", "aria-hidden": "true" }, isOpen ? "▾" : "▸"),
-          item && item.creators ? [h("span", { class: "ci-author" }, item.creators), " ", `(${item.year || "n.d."}). `] : null,
-          h("span", { class: "ci-title" }, e.title),
-          // No author: the title leads (as it files), with the year after it.
-          item && !item.creators && item.year ? ` (${item.year})` : null),
-        item ? h("p", { class: "quiet" }, TYPE_LABELS[item.type] || item.type, WEB_TYPES.has(item.type) ? " · ⏳ web" : "")
-          : h("p", { class: "quiet" }, "Not matched to a record yet")),
-      h("td", { class: "ci-links" }, item && links.length
-        ? h("span", { class: "ci-fan-count", title: links.map((l) => l.short).join(" · ") }, fanIcon(links.map((l) => l.tone)), ` ${links.length}`)
-        : h("span", { class: "quiet" }, "—")),
+          h("span", { class: "ci-caret", "aria-hidden": "true" }, isOpen ? "▾" : "▸"), citationText(item, e.title)),
+        item ? citationMeta(item) : h("p", { class: "quiet" }, "Not matched to a record yet")),
+      linksCell(item),
       h("td", { class: "ci-where" }, placesLine(e), e.uses > 1 ? h("span", { class: "ci-uses", title: `Cited ${e.uses} times` }, `×${e.uses}`) : null),
-      // Flags in a column of their own, last (user, 2026-12-09): the citation column stays the
-      // clean, official citation, and a record that isn't clean yet shows down this column.
-      h("td", { class: "ci-flagcol" }, flagged(item).length
-        ? h("span", { class: "ci-flag", role: "img", "aria-label": flagged(item).join("; "), title: flagged(item).join("\n") }, "⚑")
-        : null));
+      issueCell(item));
     return isOpen ? [tr, h("tr", { class: "ci-detail" }, h("td", { colspan: "5" }, detail(e)))] : [tr];
   }
 
@@ -1890,7 +1950,7 @@ function renderCitations(snap, main) {
     const body = (view.sort === "ref" || !SORTS[view.sort] ? referenceOrder(hits) : [...hits].sort(SORTS[view.sort])).flatMap(row);
     fill(table,
       h("thead", {}, h("tr", {},
-        h("th", { scope: "col" }, "Do we have it?"),
+        h("th", { scope: "col" }, "Archived?"),
         h("th", { scope: "col" }, "Citation"),
         h("th", { scope: "col", title: "How many links stand for this one work" }, "Links"), h("th", { scope: "col" }, "Where it's cited"),
         h("th", { scope: "col", class: "ci-flagcol", title: "Flagged by the team: an open issue or something still to add" }, "Issue"))),
@@ -1924,7 +1984,7 @@ function renderCitations(snap, main) {
     h("h1", { class: "v2-serif h2-title" }, "What the Archive has, citation by citation"),
     // Worded for citations anywhere on the web, not just Wikipedia (user, 2026-12-09): today's
     // sources are Wikipedia articles, and the page says so without being built around them.
-    h("p", { class: "h2-lead" }, "Every work we've traced, once each: do we have it, how many links lead to it, and where it's cited."),
+    h("p", { class: "h2-lead" }, "Every work we've traced, once each: is it archived, how many links lead to it, and where it's cited."),
     // User's wording (2026-12-09). The "Go to the article explorer" link went: the menu bar's
     // "By article" does that now.
     h("p", { class: "quiet" }, `Seeded sources from ${sourcesByKind}`,

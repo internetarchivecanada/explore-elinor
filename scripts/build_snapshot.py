@@ -246,8 +246,35 @@ def note_text(note_html):
     s = re.sub(r"<li\b[^>]*>", "\n- ", s, flags=re.I)
     s = re.sub(r"<br\s*/?>|</(p|div|h\d|li|ul|ol|blockquote|tr)>", "\n", s, flags=re.I)
     s = html.unescape(re.sub(r"<[^>]+>", "", s))
+    # A URL pasted as plain text (not a link) loses its query string too: it can carry the same
+    # session tokens as a link does.
+    s = re.sub(r"https?://[^\s)\]>\"']+", lambda m: strip_query(m.group(0)), s)
     lines = [re.sub(r"[ \t]+", " ", line).strip() for line in s.splitlines()]
     return "\n".join(line for line in lines if line)
+
+
+# What a published note shouldn't hold: checked by note_warnings at each build, so a person can
+# look before the snapshot goes public. Phone numbers are matched only in phone-like layouts,
+# since notes are full of dates, ISBNs, page ranges and revision numbers.
+NOTE_CHECKS = [
+    ("an email address", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")),
+    ("a phone number", re.compile(r"\+\d[\d ().-]{7,}\d|\(\d{3}\)\s*\d{3}[-.\s]\d{4}|\b\d{3}[-.]\d{3}[-.]\d{4}\b")),
+    ("a password-like code", re.compile(r"\b(?=[\w-]*\d)(?=[\w-]*[A-Za-z])[\w-]{32,}\b")),
+    ("a word like password or token", re.compile(r"\b(password|passwd|api[ _-]?key|token|secret)\b", re.I)),
+]
+
+
+def note_warnings(text):
+    """List what in a note's text might be private, for a check before publishing.
+
+    Args:
+        text: a note's plain text, as made by note_text (URLs already without query strings).
+    Returns:
+        A list of (what, the matching text) pairs, e.g. [("an email address", "a@b.org")];
+        empty when nothing looks private. URLs are skipped, so long ids in addresses don't count.
+    """
+    without_urls = re.sub(r"https?://\S+", " ", text)
+    return [(what, m.group(0)) for what, rx in NOTE_CHECKS for m in rx.finditer(without_urls)]
 
 
 def read_linkcheck():
@@ -434,6 +461,14 @@ def main():
     print(f"{len(snap['items'])} items, ways: " +
           ", ".join(f"{w['id']} {w['count']}" for w in snap["ways"]) +
           f"; refs matched: {len(matched)}; written to {os.path.relpath(OUT, REPO)}")
+    # Notes on ISSUE records are published as written: flag anything that looks private, so
+    # it can be fixed in Zotero (and the snapshot rebuilt) before it's committed.
+    flagged = [(i["key"], i["title"], what, found) for i in snap["items"]
+               for n in i.get("notes", []) for what, found in note_warnings(n["text"])]
+    for key, title, what, found in flagged:
+        print(f"CHECK NOTE on {key} ({title[:50]}): looks like {what}: {found}", file=sys.stderr)
+    if flagged:
+        print(f"{len(flagged)} thing(s) in published notes to check before committing.", file=sys.stderr)
 
 
 if __name__ == "__main__":
