@@ -184,12 +184,22 @@ h3 { font-size: 1rem; margin: 0 0 0.3em; }
 .fan-line.fan-copy { stroke: var(--st-archived); stroke-width: 2; }
 .fan-line.fan-live { stroke: var(--st-live); }
 .fan-line.fan-gone { stroke: var(--st-gone); stroke-dasharray: 5 4; }
-/* Anything on the Archive gets a grey-green background in the diagram (.fan-on-archive, which
-   also covers an original link on archive.org); the record box's chips (li.fan-copy) share it. */
+/* Archive copies are marked by their green bar and line. The record box's chips also get a
+   grey-green background; the diagram's rows don't, so the cited URL is its only shaded row
+   (user's ask, 2026-12-08). */
 li.fan-copy { border-left-color: var(--st-archived); }
-li.fan-copy, li.fan-on-archive { background: color-mix(in srgb, var(--st-archived) 12%, var(--soft)); }
+/* A thicker bar for Archive copies in the diagram; padding shrinks to keep the text aligned. */
+.fan-rows li.fan-copy { border-left-width: 6px; padding-left: 7px; }
+.link-chips li.fan-copy { background: color-mix(in srgb, var(--st-archived) 12%, var(--soft)); }
 li.fan-live { border-left-color: var(--st-live); }
 li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
+/* The cited URL (the original) stands out from the other links: a slightly thicker bar (thinner
+   than an Archive copy's), a darker label and the only background in the list, a light tint
+   of its own tone (blue works, vermillion gone, plain grey couldn't tell). */
+.fan-rows li.fan-original { border-left-width: 4px; padding-left: 9px; background: var(--soft); }
+.fan-rows li.fan-original .fan-kind { color: var(--ink); font-weight: 600; }
+.fan-rows li.fan-original.fan-live { background: color-mix(in srgb, var(--st-live) 10%, var(--bg)); }
+.fan-rows li.fan-original.fan-gone { background: color-mix(in srgb, var(--st-gone) 10%, var(--bg)); }
 @media (max-width: 720px) { .fan { grid-template-columns: minmax(0, 1fr) 2.5rem minmax(7rem, 10rem); } }
 
 /* Link History (work page, under Convergence; app.js historyTimeline). The band and markers use
@@ -300,6 +310,12 @@ li.fan-gone { border-left-color: var(--st-gone); border-left-style: dashed; }
      border style  kind of source: dashed web, solid anything else (book, journal…)
    Text stays in ink tones; the colours are for marks. */
 .v2-tiles { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 9px; }
+/* Beyond-Wikipedia pages: one small grid per source type (app.js SOURCE_GROUPS). */
+.v2-group { margin: 0 0 18px; }
+.v2-group-head { font-size: 0.95rem; font-weight: 600; margin: 0 0 8px; }
+.v2-group-head .quiet { font-weight: 400; }
+.v2-group-hint { font-size: 0.85rem; }
+.v2-group > p { margin: 0; }
 @media (max-width: 700px) { .v2-tiles { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 /* Long lists (Arendt: 325): smaller squares, more to a row. */
 .v2-tiles-small { grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 4px; }

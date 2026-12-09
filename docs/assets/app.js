@@ -37,6 +37,22 @@ const TYPE_LABELS = {
  */
 const UNDER_REVIEW = new Set(["westin"]);
 
+/**
+ * Source-type groups for the "beyond Wikipedia" pages, in display order (user's choice,
+ * 2026-12-08: books, then chapters, then grey literature). The vision doc's Pool B (works not
+ * yet cited) names grey literature as a core aim: reports, working papers, conference
+ * materials, theses. A work goes in the first group whose test it passes; "other" catches the
+ * rest. `always`: show the group even when empty ("None found yet"), since finding it is the aim.
+ */
+const GREY_TYPES = new Set(["report", "thesis", "conferencePaper", "presentation", "document", "manuscript", "preprint"]);
+const SOURCE_GROUPS = [
+  { id: "books", label: "Books", test: (i) => i.type === "book" },
+  { id: "chapters", label: "Book chapters", test: (i) => i.type === "bookSection" },
+  { id: "grey", label: "Grey literature", hint: "reports, working papers, conference materials, theses",
+    test: (i) => GREY_TYPES.has(i.type), always: true },
+  { id: "other", label: "Other works", test: () => true },
+];
+
 /** Item types whose original lives on the open web and can vanish: the fragile ones. */
 const WEB_TYPES = new Set(["webpage", "blogPost", "newspaperArticle", "magazineArticle",
   "videoRecording", "presentation", "document", "tvBroadcast"]);
@@ -388,7 +404,9 @@ function gauge(share) {
  * original link's check, border style = web source (dashed) or not (solid). An article with no
  * archive pass yet (Arendt, Westin) isn't processed: its tiles keep their number and border
  * style but no colour, and only the chips that don't depend on the pass are offered. Beyond
- * Wikipedia sets are archive-pass finds, so they're coloured like a processed article.
+ * Wikipedia sets are archive-pass finds, so they're coloured like a processed article; their
+ * tiles are split into source-type sections (books, book chapters, grey literature; see
+ * SOURCE_GROUPS), each with its own heading and small grid.
  */
 function renderArticle(snap, main) {
   const way = snap.ways.find((w) => w.id === param("id")) || snap.ways[0];
@@ -397,10 +415,24 @@ function renderArticle(snap, main) {
   const beyond = way.kind === "beyond";
   const processed = beyond || way.archiveChecked;
   document.title = `${way.name} · Explore Elinor`;
-  // Tiles: refs in article order when we have a ref list (data/refs/*.tsv); else the way's items, by title.
+  // Tiles: refs in article order when we have a ref list (data/refs/*.tsv); else the way's items,
+  // by title. Beyond-Wikipedia pages split their items into source-type sections
+  // (SOURCE_GROUPS), numbered on across the sections.
+  const wayItems = way.refs ? [] : snap.items.filter((i) => i.ways.includes(way.id));
+  let sections = null;
+  if (beyond) {
+    const left = new Set(wayItems);
+    let n = 0;
+    sections = SOURCE_GROUPS.map((g) => {
+      const mine = wayItems.filter((i) => left.has(i) && g.test(i));
+      mine.forEach((i) => left.delete(i));
+      return { group: g, tiles: mine.map((i) => ({ label: String(++n), item: i })) };
+    }).filter((s) => s.tiles.length || s.group.always);
+  }
   const tiles = way.refs
     ? way.refs.map((r) => ({ label: String(r.n), ref: r, item: items.get(r.item) }))
-    : snap.items.filter((i) => i.ways.includes(way.id)).map((i, n) => ({ label: String(n + 1), item: i }));
+    : sections ? sections.flatMap((s) => s.tiles)
+      : wayItems.map((i, n) => ({ label: String(n + 1), item: i }));
   const unit = way.refs ? "references" : "items";
   const rev = revisionUrl(way);
   const parent = beyond ? snap.ways.find((w) => w.id === way.parent) : null;
@@ -448,7 +480,9 @@ function renderArticle(snap, main) {
 
   const detail = h("div", { class: "card v2-detail", "aria-live": "polite" },
     h("p", { class: "quiet" }, "Click any square for its details."));
-  const grid = h("div", { class: `v2-tiles${tiles.length > 100 ? " v2-tiles-small" : ""}${processed ? "" : " v2-unprocessed"}` });
+  const tileClass = `v2-tiles${tiles.length > 100 ? " v2-tiles-small" : ""}${processed ? "" : " v2-unprocessed"}`;
+  // With source-type sections the grid is a wrapper of one small grid per section.
+  const grid = h("div", { class: sections ? "v2-groups" : tileClass });
   const chips = h("div", { class: "v2-chips", role: "group", "aria-label": "Spotlight a group" });
 
   /** Dim tiles outside every spotlighted group (shift-click combines: a tile must be in all). */
@@ -509,7 +543,19 @@ function renderArticle(snap, main) {
               : t.item.link && t.item.link.status === "live" ? h("span", { class: "v2-pill v2-pill-live" }, "Original link works") : null)] : undefined,
       }));
     });
-    grid.append(t.button);
+    if (!sections) grid.append(t.button);
+  }
+  if (sections) {
+    for (const s of sections) {
+      const nArchived = s.tiles.filter((t) => stateOf(t.item) === "archived").length;
+      grid.append(h("section", { class: "v2-group" },
+        h("h3", { class: "v2-group-head" }, s.group.label,
+          h("span", { class: "quiet" }, ` · ${s.tiles.length}${s.tiles.length ? ` · ${nArchived} archived` : ""}`),
+          s.group.hint ? h("span", { class: "quiet v2-group-hint" }, ` (${s.group.hint})`) : null),
+        s.tiles.length
+          ? h("div", { class: tileClass }, s.tiles.map((t) => t.button))
+          : h("p", { class: "quiet" }, "None found yet.")));
+    }
   }
 
   const all = h("button", { type: "button", class: "v2-chip v2-chip-all", "aria-pressed": "true" }, `All (${tiles.length})`);
@@ -745,25 +791,27 @@ function siteName(url) {
  * Every URL that stands for this one record: the original link, the DOI, its Archive copies
  * and its other attachment links, each once.
  * @param {Object} item - snapshot item.
- * @returns {{label: string, short: string, text: string, url: string, tone: string}[]} label
+ * @returns {{label: string, short: string, text: string, url: string, tone: string, original: boolean}[]} label
  *   for the work page, short for the record box summary, text to show as the link on the work
  *   page's fan (an Archive copy's attachment title, e.g. "Wayback Machine snapshot
  *   (2018-03-04); Wikipedia accessed 2015-04-15"; otherwise the short URL); tone is a CSS
  *   suffix: "copy" for Archive copies, "gone"/"live" for the original by its link check,
- *   "other" for the rest.
+ *   "other" for the rest; original is true for the record's own URL (the one Wikipedia cites).
  */
 function recordLinks(item) {
   const out = [];
   const seen = new Set();
-  const add = (label, short, url, tone, text) => {
+  const add = (label, short, url, tone, text, original = false) => {
     if (!safeHref(url) || !/^https?:\/\//i.test(url) || seen.has(url)) return;
     seen.add(url);
-    out.push({ label, short: short || siteName(url) || label, text: text || shortUrl(url), url, tone });
+    out.push({ label, short: short || siteName(url) || label, text: text || shortUrl(url), url, tone, original });
   };
   if (item.url) {
     const status = item.link ? item.link.status : null;
-    const label = status === "gone" ? "Original (gone)" : "Original";
-    add(label, label, item.url, status === "gone" ? "gone" : status === "live" ? "live" : "other");
+    const gone = status === "gone";
+    // The work page spells out that this is the URL Wikipedia cites; the record box's chips stay short.
+    add(gone ? "Cited URL (original, gone)" : "Cited URL (original)", gone ? "Original (gone)" : "Original",
+      item.url, gone ? "gone" : status === "live" ? "live" : "other", null, true);
   }
   // Zotero stores a bare DOI ("10.1/x"); some records hold a full doi.org URL instead.
   if (item.doi) add("DOI", "DOI", /^https?:\/\//i.test(item.doi) ? item.doi : `https://doi.org/${item.doi.trim()}`, "other");
@@ -778,20 +826,6 @@ function recordLinks(item) {
     add(k.label, k.short, l.url, "other");
   }
   return out;
-}
-
-/**
- * True when a URL is on the Internet Archive: Wayback, an archive.org item or Open Library.
- * Mirrors build_snapshot.classify_link's "copy" kinds (scholar.archive.org is a search
- * engine, not a copy), so the work page can list an original link that is itself an archive
- * link alongside the attached copies.
- * @param {string} url
- * @returns {boolean}
- */
-function isArchiveUrl(url) {
-  const host = siteName(url).toLowerCase();
-  return host === "archive.org" || (host.endsWith(".archive.org") && host !== "scholar.archive.org")
-    || host === "openlibrary.org" || host.endsWith(".openlibrary.org");
 }
 
 /** A URL without its scheme or trailing slash, for compact display ("web.archive.org/web/…"). */
@@ -910,9 +944,8 @@ function linkFan(snap, item) {
   return h("section", { id: "convergence" }, heading,
     h("figure", { class: "fan" },
       h("ol", { class: "fan-rows" }, links.map((l) =>
-        // fan-on-archive: the grey-green background for anything on the Archive, including an
-        // original link that is itself an archive link (its line keeps the original's tone).
-        h("li", { class: `fan-${l.tone}${isArchiveUrl(l.url) ? " fan-on-archive" : ""}` },
+        // fan-original: the cited URL is the list's only shaded row (thicker bar, tint of its tone).
+        h("li", { class: `fan-${l.tone}${l.original ? " fan-original" : ""}` },
           h("span", { class: "fan-kind" }, l.label),
           // Rows are one line, so a long copy title is cut off: the tooltip carries it in full.
           h("a", { href: l.url, target: "_blank", rel: "noopener", title: l.text === shortUrl(l.url) ? l.url : `${l.text}\n${l.url}` }, l.text)))),
@@ -924,7 +957,7 @@ function linkFan(snap, item) {
         toVersions),
       h("figcaption", { class: "quiet" },
         `${n} link${n > 1 ? "s" : ""} on the left all stand for this one record. `,
-        "Bluish-green lines are Archive copies; a blue line is an original link that works; a dashed vermillion line is an original link that's gone.")));
+        "The highlighted row is the cited URL (the original link). Bluish-green lines are Archive copies; a blue line is an original link that works; a dashed vermillion line is an original link that's gone.")));
 }
 
 /**
