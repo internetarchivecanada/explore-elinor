@@ -2571,6 +2571,12 @@ async function renderAbout(snap) {
   if (dates && data) dates.replaceChildren(`Link History last read the Wayback Machine's captures on ${data.checked}; the link check last ran on ${snap.linksCheckedOn || "(not yet)"}.`);
 }
 
+/**
+ * Identifiers: the page is static HTML, so there's nothing to fill in. It still has a renderer
+ * so it gets the menu bar and footer like every other page.
+ */
+async function renderIds() {}
+
 /** Entry point: load data, draw chrome, then the page named by <body data-page>. */
 async function start() {
   const main = document.querySelector("main");
@@ -2578,7 +2584,7 @@ async function start() {
     const snap = await loadSnapshot();
     const page = document.body.dataset.page;
     renderChrome(snap, page);
-    await ({ home: renderHome, article: renderArticle, browse: renderBrowse, work: renderWork, citations: renderCitations, urls: renderUrls, about: renderAbout })[page](snap, main);
+    await ({ home: renderHome, article: renderArticle, browse: renderBrowse, work: renderWork, citations: renderCitations, urls: renderUrls, about: renderAbout, ids: renderIds })[page](snap, main);
   } catch (err) {
     main.append(h("p", { class: "error" }, `Couldn't load the data snapshot (${err.message}).`));
   }

@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- Explore Elinor identifiers page: the landing page for the project's planned persistent identifiers (works, citations, addresses). While none are minted, the w3id.org placeholder redirect sends every identifier here, so the page says plainly that nothing resolves yet. Static; assets/app.js only draws the menu bar and footer (renderIds). Drafted 2026-12-21. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Content-Security-Policy: scripts, styles and data only from this site; no inline scripts or style attributes. Keep in sync on every page. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'">
+  <!-- Referrer policy: other sites see only this site's address, never a page's path or search terms. -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Identifiers · Explore Elinor</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body data-page="ids">
+  <main>
+    <h1>Citation identifiers</h1>
+    <p class="quiet">Lasting names for cited works, citations and cited addresses</p>
+
+    <div class="notice" role="note">
+      <p><strong>No identifiers have been issued yet.</strong></p>
+      <p>If a link brought you here, the identifier you followed doesn't lead to a record yet. This page
+        describes the plan, and the plan may change.</p>
+    </div>
+
+    <h2>What they will name</h2>
+    <ul class="about-notes">
+      <li><strong>Works:</strong> a cited book, article, web page, video or dataset, whoever holds it.</li>
+      <li><strong>Citations:</strong> one place where a source cites a work: the citing page (a fixed
+        revision of it), the place in it (reference 11, footnote 3), and the date the editor checked the source.</li>
+      <li><strong>Addresses:</strong> a web address that stands for a work, with its own history over time.</li>
+    </ul>
+
+    <h2>Why separate identifiers</h2>
+    <p>Today each record in Explore Elinor is named by its key in a Zotero library. That works for a few hundred
+      records, but the aim is every citation that has a link, on Wikipedia and beyond, and many cited works
+      aren't held by the Internet Archive. Identifiers that belong to the citations themselves, rather than to
+      one library or tool, can outlast any of them.</p>
+
+    <h2>How they will behave</h2>
+    <ul class="about-notes">
+      <li><strong>Meaningless on purpose.</strong> An identifier won't contain a title, a year or a library
+        key, so it never has to change when a record is corrected.</li>
+      <li><strong>Never reused.</strong> Once issued, an identifier names the same thing for good.</li>
+      <li><strong>Merges keep working.</strong> When two records turn out to be the same work, both identifiers
+        lead to the one record.</li>
+      <li><strong>Alongside other identifiers, not instead of them.</strong> Each record will list the work's
+        DOI, ISBN, Wikidata, OpenAlex and Open Library identifiers and its cited URL wherever they exist.</li>
+    </ul>
+
+    <!-- Who stewards the namespace (the Internet Archive for the project, or a neutral home) isn't
+         decided yet (2026-12-21); update this section when it is. -->
+    <h2>Who maintains them</h2>
+    <p>The team behind Explore Elinor, as part of the ReCite project:
+      <a href="https://meta.wikimedia.org/wiki/WikiCite/ReCite" target="_blank" rel="noopener">ReCite on Meta-Wiki ↗</a></p>
+  </main>
+</body>
+</html>
