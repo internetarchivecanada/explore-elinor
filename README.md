@@ -204,3 +204,7 @@ They map to the slide's three claims: citations are fragile, thin, and scattered
 
 The site and the snapshot script never write to Zotero: GET requests to api.zotero.org only.
 Changes to the data are made in Zotero itself.
+
+## License
+
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE](LICENSE).
