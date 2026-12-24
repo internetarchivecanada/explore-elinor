@@ -178,6 +178,25 @@ python3 -m http.server 8000 --directory docs
 
 Then open http://localhost:8000.
 
+### Checks
+
+GitHub Actions (`.github/workflows/checks.yml`) runs these on every pull request and every push
+to `main`:
+
+- **Python:** the scripts have no syntax errors (they are compiled, never run).
+- **JSON:** the files in `data/` and `docs/data/` are valid.
+- **Links:** links between the site's own pages and files work, including `#anchors` and the
+  links `app.js` builds. Other sites aren't contacted.
+- **Secrets:** [gitleaks](https://github.com/gitleaks/gitleaks) finds no keys or passwords
+  anywhere in the git history.
+
+The first three are in `scripts/check_site.py`, which needs only Python and no network:
+
+```sh
+python3 scripts/check_site.py         # all three
+python3 scripts/check_site.py links   # just one: python, json or links
+```
+
 ## Brief
 
 ### First three explorers
